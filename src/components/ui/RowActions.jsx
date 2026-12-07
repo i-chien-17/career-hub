@@ -1,0 +1,25 @@
+import { Eye, Pencil, Trash2 } from 'lucide-react'
+import Button from './Button.jsx'
+
+/**
+ * Consistent View / Edit / Delete row actions (03_UI_Spec §2.3).
+ * Only the actions with a handler are shown. `recordLabel` makes the
+ * accessible names specific, e.g. "Edit Company A · Data Intern".
+ */
+export default function RowActions({ recordLabel, onView, onEdit, onDelete }) {
+  return (
+    <div className="row-actions">
+      {onView && <Button size="sm" variant="ghost" icon={Eye} onClick={onView} aria-label={`View ${recordLabel}`} />}
+      {onEdit && <Button size="sm" variant="ghost" icon={Pencil} onClick={onEdit} aria-label={`Edit ${recordLabel}`} />}
+      {onDelete && (
+        <Button
+          size="sm"
+          variant="ghost-danger"
+          icon={Trash2}
+          onClick={onDelete}
+          aria-label={`Delete ${recordLabel}`}
+        />
+      )}
+    </div>
+  )
+}

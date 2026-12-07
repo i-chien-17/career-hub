@@ -1,0 +1,29 @@
+import { useId } from 'react'
+
+/**
+ * Compact select for list filters. The first option ("All …") has value "".
+ * options: [{ value, label }]; `onChange` receives the string value.
+ */
+export default function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
+  const id = useId()
+  return (
+    <div className="filter-select">
+      <label htmlFor={id} className="visually-hidden">
+        {label}
+      </label>
+      <select
+        id={id}
+        className="select"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="">{allLabel}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
