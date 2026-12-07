@@ -160,7 +160,7 @@ export default function WorkspaceProvider({ children, service: injectedService }
       const current = stateRef.current
       if (current.status !== 'ready') return NOT_READY
       const result = ops.deleteRecord(current.workspace, collection, id)
-      if (!result.ok) return { ok: false, message: 'This record no longer exists.' }
+      if (!result.ok) return { ok: false, notFound: true, message: 'This record no longer exists.' }
       const saved = commit(result.workspace)
       return saved.ok ? { ok: true, cleared: result.cleared } : { ok: false, message: saved.message }
     },
