@@ -1,9 +1,10 @@
-import { Briefcase, Plus, SearchX, X } from 'lucide-react'
+import { Briefcase, Plus, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
 import Button from '../../components/ui/Button.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
+import FilterChip from '../../components/ui/FilterChip.jsx'
 import FilterSelect from '../../components/ui/FilterSelect.jsx'
 import RecordList from '../../components/ui/RecordList.jsx'
 import RowActions from '../../components/ui/RowActions.jsx'
@@ -170,19 +171,7 @@ export default function OpportunitiesPage() {
 
         {(chipGroup || filtered) && (
           <div className="list-meta">
-            {chipGroup && (
-              <span className="chip">
-                {STATUS_GROUPS[chipGroup].label}
-                <button
-                  type="button"
-                  className="chip-remove"
-                  onClick={() => updateQuery({ group: '' })}
-                  aria-label={`Remove filter: ${STATUS_GROUPS[chipGroup].label}`}
-                >
-                  <X size={12} aria-hidden="true" />
-                </button>
-              </span>
-            )}
+            {chipGroup && <FilterChip label={STATUS_GROUPS[chipGroup].label} onRemove={() => updateQuery({ group: '' })} />}
             <p className="list-count" role="status">
               Showing {pluralize(rows.length, 'opportunity', 'opportunities')} of {all.length}
             </p>
