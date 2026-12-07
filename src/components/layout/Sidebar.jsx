@@ -1,0 +1,75 @@
+import {
+  BookOpen,
+  Briefcase,
+  BriefcaseBusiness,
+  CalendarDays,
+  Layers,
+  LayoutDashboard,
+  Settings,
+  X,
+} from 'lucide-react'
+import { NavLink } from 'react-router-dom'
+import { MAIN_NAV_ITEMS, SETTINGS_NAV_ITEM } from '../../config/navigation.js'
+
+const NAV_ICONS = {
+  dashboard: LayoutDashboard,
+  opportunities: Briefcase,
+  knowledge: BookOpen,
+  experience: Layers,
+  calendar: CalendarDays,
+  settings: Settings,
+}
+
+function SidebarLink({ item, onNavigate }) {
+  const Icon = NAV_ICONS[item.key]
+  return (
+    <li>
+      <NavLink
+        to={item.path}
+        end={item.path === '/'}
+        className="sidebar-link"
+        onClick={onNavigate}
+      >
+        <Icon size={18} aria-hidden="true" />
+        <span>{item.label}</span>
+      </NavLink>
+    </li>
+  )
+}
+
+/**
+ * Main navigation. Fixed on desktop; slide-out drawer on mobile (≤ 900px).
+ * 03_UI_Spec §2.1, §1.3.
+ */
+export default function Sidebar({ id, isOpen, onClose, onDismiss, closeButtonRef }) {
+  return (
+    <aside id={id} className={`sidebar${isOpen ? ' is-open' : ''}`} aria-label="Main navigation">
+      <div className="sidebar-header">
+        <NavLink to="/" className="sidebar-brand" onClick={onClose}>
+          <BriefcaseBusiness size={22} className="sidebar-brand-icon" aria-hidden="true" />
+          <span>Career Hub</span>
+        </NavLink>
+        <button
+          ref={closeButtonRef}
+          type="button"
+          className="icon-button sidebar-close"
+          onClick={onDismiss}
+          aria-label="Close navigation"
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+
+      <nav className="sidebar-nav">
+        <ul className="sidebar-list">
+          {MAIN_NAV_ITEMS.map((item) => (
+            <SidebarLink key={item.key} item={item} onNavigate={onClose} />
+          ))}
+        </ul>
+        <ul className="sidebar-list sidebar-list--bottom">
+          <SidebarLink item={SETTINGS_NAV_ITEM} onNavigate={onClose} />
+        </ul>
+      </nav>
+    </aside>
+  )
+}

@@ -2,7 +2,7 @@
 
 個人職涯管理平台 — a personal workspace for career opportunities, knowledge, experience records, and career dates.
 
-> Status: **V0.1 in development** (P0 — environment and repository).
+> Status: **V0.1 in development** (P1 — project scaffold and app shell).
 
 ## Overview
 
@@ -30,13 +30,12 @@ Requirements: Node.js `^20.19.0 || >=22.12.0`, npm, Git.
 ```bash
 npm install
 npm run dev     # start the dev server
-npm test        # run unit tests
+npm test        # run unit tests (Vitest)
 npm run build   # production build
+npm run lint    # lint (oxlint)
 ```
 
 > Windows PowerShell: if `npm` is blocked by the execution policy, use `npm.cmd` instead.
-
-_(Scripts become available from P1.)_
 
 ## Documentation
 
