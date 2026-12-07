@@ -1,0 +1,236 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import * as ops from '../data/workspaceOps.js'
+import { createStorageService } from '../services/storageService.js'
+import * as store from '../services/workspaceStore.js'
+import { WorkspaceContext } from './WorkspaceContext.js'
+import { useToast } from './useToast.js'
+
+const NOT_READY = { ok: false, errors: [], message: 'No workspace is open.' }
+
+/**
+ * Owns the active workspace in memory and persists every change through the
+ * storage service. Record actions return results so forms can show errors:
+ *   createRecord / updateRecord → { ok: true, record } | { ok: false, errors, message? }
+ *   deleteRecord                → { ok: true, cleared } | { ok: false, message }
+ * State only changes after a successful write, so the UI never shows unsaved data as saved.
+ *
+ * Context value:
+ *   status: 'welcome' | 'ready' | 'error' | 'unavailable'
+ *   active: 'personal' | 'demo' | null
+ *   workspace, error, personalExists
+ *   externalChangeCount — increments when another tab changes the active workspace
+ *     (forms use it to show a notice without clearing their input, 02 §C3)
+ */
+export default function WorkspaceProvider({ children, service: injectedService }) {
+  const service = useMemo(() => injectedService ?? createStorageService(), [injectedService])
+  const { showToast } = useToast()
+
+  const [state, setState] = useState(() => store.loadInitialState(service))
+  const [externalChangeCount, setExternalChangeCount] = useState(0)
+
+  // Latest state for actions called before React re-renders (e.g. two quick saves).
+  const stateRef = useRef(state)
+  const apply = useCallback((next) => {
+    stateRef.current = next
+    setState(next)
+  }, [])
+
+  const rememberActive = useCallback(
+    (kind) => {
+      // Meta is a convenience; a failed write must not block switching.
+      service.writeMeta({ ...service.readMeta(), activeWorkspace: kind })
+    },
+    [service],
+  )
+
+  /* ---------------- workspace-level actions ---------------- */
+
+  const open = useCallback(
+    (kind) => {
+      rememberActive(kind)
+      const next = store.openWorkspace(service, kind)
+      apply(next)
+      if (next.status === 'unavailable') showToast({ type: 'error', message: next.error.message })
+      return next
+    },
+    [service, apply, rememberActive, showToast],
+  )
+
+  const createPersonal = useCallback(() => {
+    const result = store.createPersonalWorkspace(service)
+    if (!result.ok) {
+      showToast({ type: 'error', message: `Could not create the Personal workspace. ${result.message}` })
+      return result
+    }
+    open('personal')
+    if (result.created) showToast({ message: 'Personal workspace created.' })
+    return result
+  }, [service, open, showToast])
+
+  const enterDemo = useCallback(() => open('demo'), [open])
+
+  /** Returns { needsPersonal: true } when Personal does not exist yet (UI offers to create it). */
+  const switchWorkspace = useCallback(
+    (kind) => {
+      if (kind === stateRef.current.active) return { ok: true }
+      if (kind === 'personal' && !service.hasWorkspace('personal')) return { ok: false, needsPersonal: true }
+      open(kind)
+      return { ok: true }
+    },
+    [service, open],
+  )
+
+  const resetDemo = useCallback(() => {
+    const result = store.resetDemo(service)
+    if (!result.ok) {
+      showToast({ type: 'error', message: `Could not reset Demo data. ${result.message}` })
+      return result
+    }
+    if (stateRef.current.active === 'demo') apply(store.openWorkspace(service, 'demo'))
+    showToast({ message: 'Demo data has been reset.' })
+    return result
+  }, [service, apply, showToast])
+
+  /** Data error screen: explicit reset after a second confirmation (02 §C2). */
+  const resetActiveWorkspace = useCallback(() => {
+    const kind = stateRef.current.active
+    if (!kind) return { ok: false }
+    const result = store.resetWorkspace(service, kind)
+    if (!result.ok) {
+      showToast({ type: 'error', message: `Could not reset the workspace. ${result.message}` })
+      return result
+    }
+    apply(store.openWorkspace(service, kind))
+    showToast({ message: `${kind === 'demo' ? 'Demo' : 'Personal'} workspace has been reset.` })
+    return result
+  }, [service, apply, showToast])
+
+  /** Stored string exactly as found, for "Download Raw Data". */
+  const getRawData = useCallback(() => {
+    const kind = stateRef.current.active
+    return kind ? service.readRaw(kind) : null
+  }, [service])
+
+  /* ---------------- record actions ---------------- */
+
+  const commit = useCallback(
+    (nextWorkspace) => {
+      const current = stateRef.current
+      const stamped = ops.stampWorkspace(nextWorkspace)
+      const written = service.writeWorkspace(current.active, stamped)
+      if (!written.ok) {
+        showToast({ type: 'error', message: `Could not save. ${written.message}` })
+        return { ok: false, message: written.message }
+      }
+      apply({ ...current, workspace: stamped })
+      return { ok: true }
+    },
+    [service, apply, showToast],
+  )
+
+  const createRecord = useCallback(
+    (collection, input) => {
+      const current = stateRef.current
+      if (current.status !== 'ready') return NOT_READY
+      const result = ops.createRecord(current.workspace, collection, input)
+      if (!result.ok) return result
+      const saved = commit(result.workspace)
+      return saved.ok ? { ok: true, record: result.record } : { ok: false, errors: [], message: saved.message }
+    },
+    [commit],
+  )
+
+  const updateRecord = useCallback(
+    (collection, id, changes) => {
+      const current = stateRef.current
+      if (current.status !== 'ready') return NOT_READY
+      const result = ops.updateRecord(current.workspace, collection, id, changes)
+      if (!result.ok) return result
+      if (!result.changed) return { ok: true, record: result.record, changed: false }
+      const saved = commit(result.workspace)
+      return saved.ok
+        ? { ok: true, record: result.record, changed: true }
+        : { ok: false, errors: [], message: saved.message }
+    },
+    [commit],
+  )
+
+  const deleteRecord = useCallback(
+    (collection, id) => {
+      const current = stateRef.current
+      if (current.status !== 'ready') return NOT_READY
+      const result = ops.deleteRecord(current.workspace, collection, id)
+      if (!result.ok) return { ok: false, message: 'This record no longer exists.' }
+      const saved = commit(result.workspace)
+      return saved.ok ? { ok: true, cleared: result.cleared } : { ok: false, message: saved.message }
+    },
+    [commit],
+  )
+
+  const countReferences = useCallback((collection, id) => {
+    const current = stateRef.current
+    return current.workspace ? ops.countReferences(current.workspace, collection, id) : []
+  }, [])
+
+  /* ---------------- changes from other tabs (02 §C3) ---------------- */
+
+  useEffect(
+    () =>
+      service.subscribe(({ name }) => {
+        const current = stateRef.current
+        if (name === 'meta') return // another tab switched workspace; this tab stays where it is
+
+        const affectsActive = name === 'all' || name === current.active
+        if (!affectsActive || !current.active) {
+          // e.g. Personal created in another tab while this tab shows Demo or Welcome
+          apply({ ...current, personalExists: service.hasWorkspace('personal') })
+          return
+        }
+
+        const next = store.openWorkspace(service, current.active)
+        apply(next)
+        setExternalChangeCount((count) => count + 1)
+        showToast({
+          type: next.status === 'ready' ? 'info' : 'error',
+          message:
+            next.status === 'ready'
+              ? 'Data was updated in another tab.'
+              : 'Data was changed in another tab and can no longer be read here.',
+        })
+      }),
+    [service, apply, showToast],
+  )
+
+  const value = useMemo(
+    () => ({
+      ...state,
+      externalChangeCount,
+      createPersonal,
+      enterDemo,
+      switchWorkspace,
+      resetDemo,
+      resetActiveWorkspace,
+      getRawData,
+      createRecord,
+      updateRecord,
+      deleteRecord,
+      countReferences,
+    }),
+    [
+      state,
+      externalChangeCount,
+      createPersonal,
+      enterDemo,
+      switchWorkspace,
+      resetDemo,
+      resetActiveWorkspace,
+      getRawData,
+      createRecord,
+      updateRecord,
+      deleteRecord,
+      countReferences,
+    ],
+  )
+
+  return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
+}

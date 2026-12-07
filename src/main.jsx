@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import ToastProvider from './state/ToastProvider.jsx'
+import WorkspaceProvider from './state/WorkspaceProvider.jsx'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/layout.css'
@@ -12,7 +13,9 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <ToastProvider>
-        <App />
+        <WorkspaceProvider>
+          <App />
+        </WorkspaceProvider>
       </ToastProvider>
     </BrowserRouter>
   </StrictMode>,

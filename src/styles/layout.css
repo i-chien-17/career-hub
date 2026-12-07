@@ -240,7 +240,114 @@
   gap: var(--space-2);
 }
 
-/* ---------- Temporary placeholder (P1 only; replaced by real pages) ---------- */
+/* ---------- Welcome (02 §A1, 03 §2.4) ---------- */
+.welcome {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6) var(--content-padding-mobile);
+  background: linear-gradient(160deg, var(--color-sidebar) 0%, #2a4a5c 100%);
+}
+
+.welcome-card {
+  width: 100%;
+  max-width: 560px;
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.welcome-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+  color: var(--color-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.welcome-title {
+  font-size: var(--font-size-2xl);
+}
+
+.welcome-description {
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.welcome-note {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  font-size: var(--font-size-sm);
+}
+
+.welcome-note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+@media (max-width: 600px) {
+  .welcome-card {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .welcome-actions .btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Data error screen (02 §C2, 03 §2.5) ---------- */
+.data-error {
+  max-width: 720px;
+  display: grid;
+  gap: var(--space-3);
+  border-top: 3px solid var(--color-danger);
+}
+
+.data-error-icon {
+  color: var(--color-danger);
+}
+
+.data-error-title {
+  font-size: var(--font-size-xl);
+}
+
+.data-error-details {
+  font-size: var(--font-size-sm);
+}
+
+.data-error-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.data-error-details ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.data-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* ---------- Temporary placeholder (replaced by real pages) ---------- */
 .placeholder-panel {
   padding: var(--space-6);
   border: 1px dashed var(--color-border);

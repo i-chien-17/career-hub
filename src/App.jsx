@@ -1,7 +1,7 @@
-import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import WelcomePage from './pages/WelcomePage.jsx'
 import CalendarPage from './pages/calendar/CalendarPage.jsx'
 import DashboardPage from './pages/dashboard/DashboardPage.jsx'
 import ExperiencePage from './pages/experience/ExperiencePage.jsx'
@@ -10,15 +10,14 @@ import KnowledgePage from './pages/knowledge/KnowledgePage.jsx'
 import OpportunitiesPage from './pages/opportunities/OpportunitiesPage.jsx'
 import OpportunityDetailPage from './pages/opportunities/OpportunityDetailPage.jsx'
 import SettingsPage from './pages/settings/SettingsPage.jsx'
+import { useWorkspace } from './state/useWorkspace.js'
 
-// TEMPORARY (P2): component preview, development builds only; removed before P3 ends.
-// `import.meta.env.DEV` is false in production, so this import is dropped from the bundle.
-const ComponentPreviewPage = import.meta.env.DEV
-  ? lazy(() => import('./pages/dev/ComponentPreviewPage.jsx'))
-  : null
-
-/** Route table — 03_UI_Spec §3 and P1 checklist. */
+/** Route table — 03_UI_Spec §3. First visit shows the welcome state (02 §A1). */
 export default function App() {
+  const { status } = useWorkspace()
+
+  if (status === 'welcome') return <WelcomePage />
+
   return (
     <Routes>
       <Route element={<AppLayout />}>
@@ -30,16 +29,6 @@ export default function App() {
         <Route path="experience" element={<ExperiencePage />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="settings" element={<SettingsPage />} />
-        {ComponentPreviewPage && (
-          <Route
-            path="dev/components"
-            element={
-              <Suspense fallback={null}>
-                <ComponentPreviewPage />
-              </Suspense>
-            }
-          />
-        )}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

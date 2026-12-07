@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { getPageTitle } from '../../config/navigation.js'
+import { useWorkspace } from '../../state/useWorkspace.js'
+import DataErrorScreen from '../workspace/DataErrorScreen.jsx'
 import Sidebar from './Sidebar.jsx'
 import TopBar from './TopBar.jsx'
 
@@ -11,14 +13,15 @@ const MOBILE_QUERY = '(max-width: 900px)'
  * App shell: Sidebar + TopBar + routed page content.
  * On mobile the sidebar is a drawer: opened by the menu button, closed by
  * the close button, backdrop click, Esc, navigation, or widening the window.
+ * When the active workspace cannot be read, the data error screen replaces
+ * the page content (the top bar stays so the user can switch workspace).
  */
 export default function AppLayout() {
   const { pathname } = useLocation()
+  const { status } = useWorkspace()
   const title = getPageTitle(pathname)
 
   const [isNavOpen, setIsNavOpen] = useState(false)
-  // UI only in P1; P3 replaces this with the persisted workspace context.
-  const [workspace, setWorkspace] = useState('personal')
 
   const menuButtonRef = useRef(null)
   const closeButtonRef = useRef(null)
@@ -91,15 +94,13 @@ export default function AppLayout() {
       <div className="app-main-column">
         <TopBar
           title={title}
-          workspace={workspace}
-          onWorkspaceChange={setWorkspace}
           isNavOpen={isNavOpen}
           onMenuClick={openNav}
           menuButtonRef={menuButtonRef}
           navId={NAV_ID}
         />
         <main id="main-content" className="app-content" tabIndex={-1}>
-          <Outlet />
+          {status === 'ready' ? <Outlet /> : <DataErrorScreen />}
         </main>
       </div>
     </div>
