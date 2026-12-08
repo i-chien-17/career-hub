@@ -10,6 +10,7 @@ import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.js
 import RecordViewModal from '../../components/workspace/RecordViewModal.jsx'
 import TabSection from '../../components/workspace/TabSection.jsx'
 import { useRecordDialogs } from '../../hooks/useRecordDialogs.js'
+import { useSearchParamState } from '../../hooks/useSearchParamState.js'
 import { formatPeriod, sortByPeriod } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
@@ -32,7 +33,8 @@ const tags = (list, label) => list.length > 0 && <TagList tags={list} label={lab
 
 export default function ProjectsTab() {
   const { workspace } = useWorkspace()
-  const dialogs = useRecordDialogs('projects')
+  const [viewId, setViewId] = useSearchParamState('project')
+  const dialogs = useRecordDialogs('projects', { view: { id: viewId, setId: setViewId } })
   const rows = sortByPeriod(workspace.projects)
 
   const columns = [

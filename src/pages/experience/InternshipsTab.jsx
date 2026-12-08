@@ -10,6 +10,7 @@ import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.js
 import RecordViewModal from '../../components/workspace/RecordViewModal.jsx'
 import TabSection from '../../components/workspace/TabSection.jsx'
 import { useRecordDialogs } from '../../hooks/useRecordDialogs.js'
+import { useSearchParamState } from '../../hooks/useSearchParamState.js'
 import { formatPeriod, mergeUnique, sortByPeriod } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
@@ -19,7 +20,8 @@ const label = (i) => `${i.company} · ${i.position}`
 
 export default function InternshipsTab() {
   const { workspace } = useWorkspace()
-  const dialogs = useRecordDialogs('internships')
+  const [viewId, setViewId] = useSearchParamState('internship')
+  const dialogs = useRecordDialogs('internships', { view: { id: viewId, setId: setViewId } })
   const rows = sortByPeriod(workspace.internships)
 
   const columns = [

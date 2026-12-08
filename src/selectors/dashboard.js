@@ -1,0 +1,93 @@
+/**
+ * Dashboard metrics and lists (02 §B13), computed from the source
+ * collections on every render — no KPI is stored.
+ */
+import { STATUS_GROUPS } from '../data/schema.js'
+import { addDays, compareDateStrings } from '../utils/date.js'
+import { deriveDeadlineItems } from './calendar.js'
+
+export const UPCOMING_WINDOW_DAYS = 14
+const LIST_SIZE = 5
+const RECENT_SIZE = 3
+
+const inGroup = (group) => (opportunity) => STATUS_GROUPS[group].statuses.includes(opportunity.status)
+
+/**
+ * Upcoming Deadlines set: non-terminal derived opportunity deadlines plus
+ * manual "deadline" events with status "upcoming", deduplicated, dated
+ * within [today, today + 14 days] inclusive. Sorted by date, then title.
+ * @returns {{ key, date, title, source: 'opportunity' | 'event', opportunityId?, status?, eventId? }[]}
+ */
+export function getUpcomingDeadlines(workspace, today) {
+  const end = addDays(today, UPCOMING_WINDOW_DAYS)
+  const inWindow = (date) => compareDateStrings(date, today) >= 0 && compareDateStrings(date, end) <= 0
+
+  const derived = deriveDeadlineItems(workspace.opportunities, workspace.calendarEvents)
+    .filter((item) => !item.isTerminal && inWindow(item.date))
+    .map((item) => ({
+      key: `opportunity:${item.opportunityId}`,
+      date: item.date,
+      title: item.title,
+      source: 'opportunity',
+      opportunityId: item.opportunityId,
+      status: item.status,
+    }))
+
+  const manual = workspace.calendarEvents
+    .filter((event) => event.type === 'deadline' && event.status === 'upcoming' && inWindow(event.startDate))
+    .map((event) => ({
+      key: `event:${event.id}`,
+      date: event.startDate,
+      title: event.title,
+      source: 'event',
+      eventId: event.id,
+      opportunityId: event.relatedOpportunityId,
+    }))
+
+  return [...derived, ...manual].sort((a, b) => compareDateStrings(a.date, b.date) || a.title.localeCompare(b.title))
+}
+
+/**
+ * Overdue: opportunities whose deadline is before today and whose status is
+ * in group "open" (not offered/rejected/withdrawn/closed). A deadline equal
+ * to today is not overdue. Most overdue first. Manual events are not included.
+ */
+export function getOverdueOpportunities(opportunities, today) {
+  return opportunities
+    .filter((o) => o.deadline && compareDateStrings(o.deadline, today) < 0 && inGroup('open')(o))
+    .sort((a, b) => compareDateStrings(a.deadline, b.deadline) || a.company.localeCompare(b.company))
+}
+
+export function getDashboardMetrics(workspace, today) {
+  return {
+    savedOpportunities: workspace.opportunities.length,
+    activeApplications: workspace.opportunities.filter(inGroup('active')).length,
+    upcomingDeadlines: getUpcomingDeadlines(workspace, today).length,
+    knowledgeItems: workspace.knowledgeItems.length,
+  }
+}
+
+/** Up to 5 active applications, most recently updated first. */
+export function getApplicationSnapshot(opportunities) {
+  return opportunities
+    .filter(inGroup('active'))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .slice(0, LIST_SIZE)
+}
+
+/** 3 most recent knowledge items by createdAt. */
+export function getRecentKnowledge(knowledgeItems) {
+  return [...knowledgeItems].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, RECENT_SIZE)
+}
+
+/** 3 most recently updated internships or projects combined. */
+export function getRecentExperiences(internships, projects) {
+  return [
+    ...internships.map((record) => ({ kind: 'internship', record, title: `${record.company} · ${record.position}` })),
+    ...projects.map((record) => ({ kind: 'project', record, title: record.name })),
+  ]
+    .sort((a, b) => b.record.updatedAt.localeCompare(a.record.updatedAt))
+    .slice(0, RECENT_SIZE)
+}
+
+export const DASHBOARD_LIST_SIZE = LIST_SIZE

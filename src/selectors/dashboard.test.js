@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest'
+import { createEmptyWorkspace } from '../data/schema.js'
+import {
+  getApplicationSnapshot,
+  getDashboardMetrics,
+  getOverdueOpportunities,
+  getRecentExperiences,
+  getRecentKnowledge,
+  getUpcomingDeadlines,
+} from './dashboard.js'
+
+const TODAY = '2026-12-08'
+const ts = (day) => `2026-12-${String(day).padStart(2, '0')}T00:00:00.000Z`
+const opp = (id, overrides) => ({
+  id,
+  company: `Co ${id}`,
+  position: 'Intern',
+  status: 'saved',
+  deadline: null,
+  createdAt: ts(1),
+  updatedAt: ts(1),
+  ...overrides,
+})
+const ev = (id, overrides) => ({
+  id,
+  title: `Event ${id}`,
+  type: 'deadline',
+  startDate: TODAY,
+  endDate: null,
+  allDay: true,
+  startTime: null,
+  endTime: null,
+  relatedOpportunityId: null,
+  status: 'upcoming',
+  ...overrides,
+})
+const ws = (overrides) => ({ ...createEmptyWorkspace(), ...overrides })
+
+describe('getDashboardMetrics (02 §B13)', () => {
+  it('counts saved, active, upcoming deadlines, and knowledge items', () => {
+    const workspace = ws({
+      opportunities: [
+        opp('a', { status: 'preparing', deadline: '2026-12-10' }),
+        opp('b', { status: 'applied' }),
+        opp('c', { status: 'interviewing' }),
+        opp('d', { status: 'saved' }),
+        opp('e', { status: 'offered', deadline: '2026-12-09' }),
+      ],
+      knowledgeItems: [{ id: 'k1' }, { id: 'k2' }],
+      calendarEvents: [ev('x', { startDate: '2026-12-12' })],
+    })
+    expect(getDashboardMetrics(workspace, TODAY)).toEqual({
+      savedOpportunities: 5,
+      activeApplications: 3, // preparing + applied + interviewing
+      upcomingDeadlines: 2, // a (derived) + x (manual); e is terminal
+      knowledgeItems: 2,
+    })
+  })
+
+  it('an empty workspace gives zeros', () => {
+    expect(getDashboardMetrics(createEmptyWorkspace(), TODAY)).toEqual({
+      savedOpportunities: 0,
+      activeApplications: 0,
+      upcomingDeadlines: 0,
+      knowledgeItems: 0,
+    })
+  })
+})
+
+describe('getUpcomingDeadlines', () => {
+  it('window is [today, today + 14] inclusive', () => {
+    const workspace = ws({
+      opportunities: [
+        opp('yesterday', { deadline: '2026-12-07' }),
+        opp('today', { deadline: '2026-12-08' }),
+        opp('day14', { deadline: '2026-12-22' }),
+        opp('day15', { deadline: '2026-12-23' }),
+      ],
+      calendarEvents: [ev('m-today', { startDate: '2026-12-08' }), ev('m-day15', { startDate: '2026-12-23' })],
+    })
+    expect(getUpcomingDeadlines(workspace, TODAY).map((i) => i.key)).toEqual([
+      'opportunity:today', // same date → by title: "Co today · Intern" < "Event m-today"
+      'event:m-today',
+      'opportunity:day14',
+    ])
+  })
+
+  it('window crosses month and year boundaries', () => {
+    const workspace = ws({ opportunities: [opp('jan', { deadline: '2027-01-05' }), opp('late', { deadline: '2027-01-06' })] })
+    expect(getUpcomingDeadlines(workspace, '2026-12-22').map((i) => i.opportunityId)).toEqual(['jan'])
+  })
+
+  it('no duplicates: a linked manual deadline event replaces the derived item', () => {
+    const workspace = ws({
+      opportunities: [opp('a', { deadline: '2026-12-10', status: 'applied' })],
+      calendarEvents: [ev('m', { startDate: '2026-12-10', relatedOpportunityId: 'a' })],
+    })
+    const items = getUpcomingDeadlines(workspace, TODAY)
+    expect(items.map((i) => i.key)).toEqual(['event:m'])
+    expect(items[0]).toMatchObject({ source: 'event', opportunityId: 'a' })
+  })
+
+  it('excludes terminal opportunities, non-deadline events, and completed/cancelled deadline events', () => {
+    const workspace = ws({
+      opportunities: [opp('r', { deadline: '2026-12-10', status: 'rejected' }), opp('w', { deadline: '2026-12-10', status: 'withdrawn' })],
+      calendarEvents: [
+        ev('interview', { type: 'interview', startDate: '2026-12-10' }),
+        ev('done', { startDate: '2026-12-10', status: 'completed' }),
+        ev('cancelled', { startDate: '2026-12-10', status: 'cancelled' }),
+      ],
+    })
+    expect(getUpcomingDeadlines(workspace, TODAY)).toEqual([])
+  })
+
+  it('a cancelled linked deadline event does not hide the derived item', () => {
+    const workspace = ws({
+      opportunities: [opp('a', { deadline: '2026-12-10' })],
+      calendarEvents: [ev('m', { startDate: '2026-12-10', relatedOpportunityId: 'a', status: 'cancelled' })],
+    })
+    expect(getUpcomingDeadlines(workspace, TODAY).map((i) => i.key)).toEqual(['opportunity:a'])
+  })
+})
+
+describe('getOverdueOpportunities', () => {
+  it('yesterday is overdue, today is not; terminal statuses excluded; most overdue first', () => {
+    const list = [
+      opp('yesterday', { deadline: '2026-12-07', status: 'applied' }),
+      opp('today', { deadline: '2026-12-08', status: 'applied' }),
+      opp('older', { deadline: '2026-11-20', status: 'interviewing' }),
+      opp('saved', { deadline: '2026-12-01', status: 'saved' }),
+      ...['offered', 'rejected', 'withdrawn', 'closed'].map((status) => opp(status, { deadline: '2026-12-01', status })),
+      opp('none', { deadline: null, status: 'applied' }),
+    ]
+    expect(getOverdueOpportunities(list, TODAY).map((o) => o.id)).toEqual(['older', 'saved', 'yesterday'])
+  })
+})
+
+describe('lists', () => {
+  it('application snapshot: active only, most recently updated, max 5', () => {
+    const list = [
+      ...Array.from({ length: 6 }, (_, i) => opp(`a${i}`, { status: 'applied', updatedAt: ts(i + 1) })),
+      opp('saved', { status: 'saved', updatedAt: ts(20) }),
+    ]
+    expect(getApplicationSnapshot(list).map((o) => o.id)).toEqual(['a5', 'a4', 'a3', 'a2', 'a1'])
+  })
+
+  it('recent knowledge: 3 newest by createdAt', () => {
+    const items = [1, 5, 3, 4].map((day) => ({ id: `k${day}`, createdAt: ts(day), updatedAt: ts(30) }))
+    expect(getRecentKnowledge(items).map((k) => k.id)).toEqual(['k5', 'k4', 'k3'])
+  })
+
+  it('recent experiences: internships and projects combined by updatedAt', () => {
+    const internships = [{ id: 'i1', company: 'A', position: 'Intern', updatedAt: ts(3) }]
+    const projects = [
+      { id: 'p1', name: 'P1', updatedAt: ts(5) },
+      { id: 'p2', name: 'P2', updatedAt: ts(1) },
+      { id: 'p3', name: 'P3', updatedAt: ts(4) },
+    ]
+    expect(getRecentExperiences(internships, projects).map((x) => `${x.kind}:${x.record.id}`)).toEqual([
+      'project:p1',
+      'project:p3',
+      'internship:i1',
+    ])
+    expect(getRecentExperiences(internships, [])[0].title).toBe('A · Intern')
+  })
+})
