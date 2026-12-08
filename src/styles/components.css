@@ -1078,3 +1078,32 @@ body:has(dialog[open]) {
 .bullet-list li + li { margin-top: var(--space-1); }
 
 .detail-layout--stack { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Experience Hub ---------- */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link-button.record-link {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.record-subtitle {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.link-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.modal-footer-start { margin-right: auto; }

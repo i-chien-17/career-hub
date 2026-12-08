@@ -3,31 +3,18 @@ import TagInput from '../../components/ui/TagInput.jsx'
 import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { KNOWLEDGE_CATEGORIES, READ_STATUSES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
-import { useToast } from '../../state/useToast.js'
-import { useWorkspace } from '../../state/useWorkspace.js'
+import { useSaveRecord } from '../../hooks/useSaveRecord.js'
 
 const MULTILINE = ['keyTakeaways']
-const NOT_FOUND_MESSAGE =
-  'This knowledge item was deleted in another tab, so it can no longer be saved. Copy anything you need, then cancel.'
-
 /** Add / edit knowledge item (03 §3.3). Render only while open. record: existing or null. */
 export default function KnowledgeFormModal({ record, onClose }) {
-  const { createRecord, updateRecord } = useWorkspace()
-  const { showToast } = useToast()
+  const save = useSaveRecord('knowledgeItems', 'knowledge item')
   const form = useRecordForm('knowledgeItems', record, { multiline: MULTILINE })
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
 
   const handleSubmit = () => {
-    const input = form.toInput()
-    const result = editing ? updateRecord('knowledgeItems', record.id, input) : createRecord('knowledgeItems', input)
-    if (result.notFound) {
-      form.applyResult({ ok: false, errors: [], message: NOT_FOUND_MESSAGE })
-      return
-    }
-    if (!form.applyResult(result)) return
-    showToast({ message: editing ? (result.changed === false ? 'No changes to save.' : 'Knowledge item saved.') : 'Knowledge item added.' })
-    onClose()
+    if (save(form, record)) onClose()
   }
 
   return (

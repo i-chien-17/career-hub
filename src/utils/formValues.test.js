@@ -78,3 +78,39 @@ describe('opportunity form → createRecord (P4 validation)', () => {
     expect(ok.record).toMatchObject({ company: 'A', resumeVersionId: null, sourceUrl: null, tags: ['x'] })
   })
 })
+
+describe('experience forms → createRecord (P6 validation)', () => {
+  const submit = (collection, changes, multiline = []) => {
+    const values = { ...toFormValues(collection, null, { multiline }), ...changes }
+    return createRecord(createEmptyWorkspace(), collection, fromFormValues(values, { multiline }), {
+      now: new Date('2026-12-08T00:00:00Z'),
+      createId: () => 'rec-1',
+    })
+  }
+
+  it('internship: responsibilities are one per line; an empty end date (ongoing) is allowed', () => {
+    const result = submit(
+      'internships',
+      { company: 'A', position: 'Intern', startDate: '2026-06-01', endDate: '', responsibilities: 'Built dashboards\n\n Wrote SQL ' },
+      ['responsibilities'],
+    )
+    expect(result.ok).toBe(true)
+    expect(result.record).toMatchObject({ endDate: null, responsibilities: ['Built dashboards', 'Wrote SQL'] })
+  })
+
+  it('internship and project: end date earlier than start date cannot be saved', () => {
+    for (const [collection, required] of [['internships', { company: 'A', position: 'B' }], ['projects', { name: 'P' }]]) {
+      const result = submit(collection, { ...required, startDate: '2026-06-02', endDate: '2026-06-01' })
+      expect(result.ok).toBe(false)
+      expect(result.errors.map((e) => e.field)).toEqual(['endDate'])
+    }
+  })
+
+  it('project and profile links accept only http(s) URLs', () => {
+    const project = submit('projects', { name: 'P', githubUrl: 'javascript:alert(1)', demoUrl: 'ftp://example.com' })
+    expect(project.errors.map((e) => e.field).sort()).toEqual(['demoUrl', 'githubUrl'])
+    const profile = submit('profileItems', { type: 'github', title: 'Code', url: 'data:text/html,hi' })
+    expect(profile.errors.map((e) => e.field)).toEqual(['url'])
+    expect(submit('profileItems', { type: '', title: '' }).errors.map((e) => e.field).sort()).toEqual(['title', 'type'])
+  })
+})

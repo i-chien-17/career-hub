@@ -2,6 +2,7 @@ import { ArrowLeft, FileSearch, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
+import BulletList from '../../components/ui/BulletList.jsx'
 import Button from '../../components/ui/Button.jsx'
 import DetailList from '../../components/ui/DetailList.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
@@ -91,13 +92,7 @@ export default function KnowledgeDetailPage() {
               {
                 label: 'Key takeaways',
                 wide: true,
-                value: item.keyTakeaways.length > 0 && (
-                  <ul className="bullet-list">
-                    {item.keyTakeaways.map((takeaway, index) => (
-                      <li key={index}>{takeaway}</li>
-                    ))}
-                  </ul>
-                ),
+                value: item.keyTakeaways.length > 0 && <BulletList items={item.keyTakeaways} />,
               },
               { label: 'Personal notes', value: item.personalNotes, wide: true },
             ]}

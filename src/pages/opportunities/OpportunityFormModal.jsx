@@ -4,20 +4,17 @@ import TagInput from '../../components/ui/TagInput.jsx'
 import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { OPPORTUNITY_CATEGORIES, OPPORTUNITY_STATUSES, WORK_MODES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
-import { useToast } from '../../state/useToast.js'
+import { useSaveRecord } from '../../hooks/useSaveRecord.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
-
-const NOT_FOUND_MESSAGE =
-  'This opportunity was deleted in another tab, so it can no longer be saved. Copy anything you need, then cancel.'
 
 /**
  * Add / edit opportunity (03 §3.2). Render only while open:
  *   {editing && <OpportunityFormModal record={…} onClose={…} />}
  * record: existing opportunity, or null to create one.
  */
-export default function OpportunityFormModal({ record, onClose, onSaved }) {
-  const { workspace, createRecord, updateRecord } = useWorkspace()
-  const { showToast } = useToast()
+export default function OpportunityFormModal({ record, onClose }) {
+  const { workspace } = useWorkspace()
+  const save = useSaveRecord('opportunities', 'opportunity')
   const form = useRecordForm('opportunities', record)
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
@@ -27,16 +24,7 @@ export default function OpportunityFormModal({ record, onClose, onSaved }) {
   const resumeMissing = values.resumeVersionId && !resumes.some((r) => r.id === values.resumeVersionId)
 
   const handleSubmit = () => {
-    const input = form.toInput()
-    const result = editing ? updateRecord('opportunities', record.id, input) : createRecord('opportunities', input)
-    if (result.notFound) {
-      form.applyResult({ ok: false, errors: [], message: NOT_FOUND_MESSAGE })
-      return
-    }
-    if (!form.applyResult(result)) return
-    showToast({ message: editing ? (result.changed === false ? 'No changes to save.' : 'Opportunity saved.') : 'Opportunity added.' })
-    onSaved?.(result.record)
-    onClose()
+    if (save(form, record)) onClose()
   }
 
   return (

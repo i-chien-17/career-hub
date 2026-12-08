@@ -1,11 +1,12 @@
 import { FileText, Plus } from 'lucide-react'
-import { useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import ExternalLink from '../../components/ui/ExternalLink.jsx'
 import RecordList from '../../components/ui/RecordList.jsx'
 import RowActions from '../../components/ui/RowActions.jsx'
 import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.jsx'
+import TabSection from '../../components/workspace/TabSection.jsx'
+import { useRecordDialogs } from '../../hooks/useRecordDialogs.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { compareDateStrings } from '../../utils/date.js'
 import { formatDate, pluralize } from '../../utils/format.js'
@@ -17,8 +18,7 @@ import ResumeVersionFormModal from './ResumeVersionFormModal.jsx'
  */
 export default function ResumeLibraryTab() {
   const { workspace } = useWorkspace()
-  const [formRecord, setFormRecord] = useState(undefined) // undefined: closed, null: new
-  const [deleting, setDeleting] = useState(null)
+  const dialogs = useRecordDialogs('resumeVersions')
 
   const usage = {}
   for (const opportunity of workspace.opportunities) {
@@ -52,24 +52,17 @@ export default function ResumeLibraryTab() {
       key: 'actions',
       header: 'Actions',
       actions: true,
-      render: (r) => <RowActions recordLabel={r.name} onEdit={() => setFormRecord(r)} onDelete={() => setDeleting(r)} />,
+      render: (r) => <RowActions recordLabel={r.name} onEdit={() => dialogs.openEdit(r)} onDelete={() => dialogs.openDelete(r)} />,
     },
   ]
 
   return (
-    <section aria-labelledby="resume-library-title">
-      <div className="section-header">
-        <div>
-          <h2 id="resume-library-title" className="section-title">
-            Resume Library
-          </h2>
-          <p className="section-description">Keep track of resume versions and which applications used them.</p>
-        </div>
-        <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
-          Add Resume Version
-        </Button>
-      </div>
-
+    <TabSection
+      title="Resume Library"
+      description="Keep track of resume versions and which applications used them."
+      addLabel="Add Resume Version"
+      onAdd={dialogs.openCreate}
+    >
       <RecordList
         columns={columns}
         rows={rows}
@@ -80,7 +73,7 @@ export default function ResumeLibraryTab() {
             title="No resume versions yet"
             description="Add a version to select it when you apply for an opportunity."
             action={
-              <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
+              <Button variant="primary" icon={Plus} onClick={dialogs.openCreate}>
                 Add Resume Version
               </Button>
             }
@@ -88,18 +81,18 @@ export default function ResumeLibraryTab() {
         }
       />
 
-      {formRecord !== undefined && <ResumeVersionFormModal record={formRecord} onClose={() => setFormRecord(undefined)} />}
+      {dialogs.formOpen && <ResumeVersionFormModal record={dialogs.formRecord} onClose={dialogs.closeForm} />}
 
       <DeleteRecordDialog
-        open={Boolean(deleting)}
+        open={Boolean(dialogs.deleting)}
         collection="resumeVersions"
-        record={deleting}
+        record={dialogs.deleting}
         recordNoun="resume version"
-        recordLabel={deleting?.name}
-        onCancel={() => setDeleting(null)}
-        onDeleted={() => setDeleting(null)}
+        recordLabel={dialogs.deleting?.name}
+        onCancel={dialogs.closeDelete}
+        onDeleted={dialogs.closeDelete}
       />
-    </section>
+    </TabSection>
   )
 }
 
