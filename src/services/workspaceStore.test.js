@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { createRecord } from '../data/workspaceOps.js'
+import { parseBackup } from '../data/backup.js'
 import { STORAGE_KEYS } from '../data/schema.js'
 import { createMemoryStorage } from '../test/memoryStorage.js'
 import { createStorageService } from './storageService.js'
 import {
   createPersonalWorkspace,
   ensureDemo,
+  exportPersonal,
+  importPersonal,
+  readPersonalSummary,
   loadInitialState,
   openWorkspace,
   resetDemo,
@@ -160,5 +164,98 @@ describe('unavailable storage', () => {
   it('reports unavailable instead of throwing', () => {
     const service = createStorageService({ storage: null, eventTarget: null })
     expect(loadInitialState(service).status).toBe('unavailable')
+  })
+})
+
+describe('backup (02 §A7): always the Personal workspace', () => {
+  it('export needs a Personal workspace', () => {
+    const { service } = setup()
+    expect(exportPersonal(service, { now: DAY1 })).toMatchObject({ ok: false, message: expect.stringMatching(/no Personal workspace/) })
+  })
+
+  it('exports Personal (not Demo) while Demo is active, and records lastExportAt', () => {
+    const { service } = setup()
+    createPersonalWorkspace(service, { now: DAY1 })
+    ensureDemo(service, { now: DAY1 })
+    service.writeMeta({ ...service.readMeta(), activeWorkspace: 'demo' })
+
+    const result = exportPersonal(service, { now: DAY2 })
+    expect(result.ok).toBe(true)
+    expect(result.filename).toBe('career-hub-personal-2027-01-20.json')
+    const parsed = parseBackup(result.text)
+    expect(parsed.ok).toBe(true)
+    expect(parsed.summary.total).toBe(0) // the empty Personal workspace, not the Demo sample data
+    expect(service.readMeta()).toMatchObject({ activeWorkspace: 'demo', lastExportAt: DAY2.toISOString() })
+  })
+
+  it('does not export corrupted Personal data', () => {
+    const { service } = setup({ [STORAGE_KEYS.personal]: '{broken' })
+    expect(exportPersonal(service).ok).toBe(false)
+  })
+
+  it('import replaces Personal in one write, leaves Demo byte-identical, switches to Personal', () => {
+    const { service, storage } = setup()
+    createPersonalWorkspace(service, { now: DAY1 })
+    ensureDemo(service, { now: DAY1 })
+    const demoBefore = storage.getItem(STORAGE_KEYS.demo)
+
+    // Back up the Demo data and import it as Personal (valid, non-empty workspace).
+    const parsed = parseBackup(storage.getItem(STORAGE_KEYS.demo))
+    expect(importPersonal(service, parsed.workspace, { now: DAY2 })).toEqual({ ok: true })
+
+    expect(storage.getItem(STORAGE_KEYS.demo)).toBe(demoBefore)
+    expect(service.readWorkspace('personal').workspace).toEqual(parsed.workspace)
+    expect(service.readMeta()).toMatchObject({ activeWorkspace: 'personal', lastImportAt: DAY2.toISOString() })
+  })
+
+  it('a failed write changes nothing', () => {
+    const { service, storage } = setup()
+    createPersonalWorkspace(service, { now: DAY1 })
+    const before = storage.snapshot()
+    storage.failWrites = true
+    const parsed = parseBackup(JSON.stringify({ ...JSON.parse(before[STORAGE_KEYS.personal]) }))
+    const result = importPersonal(service, parsed.workspace, { now: DAY2 })
+    expect(result.ok).toBe(false)
+    expect(storage.snapshot()).toEqual(before)
+  })
+})
+
+describe('readPersonalSummary (import confirmation)', () => {
+  it('counts Personal records while Demo is active, without writing anything', () => {
+    const { service, storage } = setup()
+    ensureDemo(service, { now: DAY1 })
+    // Personal with real records: import a copy of the Demo data as Personal.
+    const demo = parseBackup(storage.getItem(STORAGE_KEYS.demo)).workspace
+    importPersonal(service, demo, { now: DAY1 })
+    service.writeMeta({ ...service.readMeta(), activeWorkspace: 'demo' })
+    const before = storage.snapshot()
+
+    const summary = readPersonalSummary(service)
+    expect(summary.status).toBe('ok')
+    expect(summary.counts.opportunities).toBe(demo.opportunities.length)
+    expect(summary.counts.calendarEvents).toBe(demo.calendarEvents.length)
+    expect(summary.total).toBe(Object.values(summary.counts).reduce((a, b) => a + b, 0))
+    expect(summary.total).toBeGreaterThan(0)
+    expect(storage.snapshot()).toEqual(before)
+  })
+
+  it('counts an empty Personal workspace as zero records', () => {
+    const { service } = setup()
+    createPersonalWorkspace(service, { now: DAY1 })
+    const summary = readPersonalSummary(service)
+    expect(summary).toMatchObject({ status: 'ok', total: 0 })
+    expect(Object.values(summary.counts).every((n) => n === 0)).toBe(true)
+  })
+
+  it('reports missing when there is no Personal workspace', () => {
+    const { service } = setup()
+    ensureDemo(service, { now: DAY1 })
+    expect(readPersonalSummary(service)).toEqual({ status: 'missing' })
+  })
+
+  it('reports unreadable for corrupted Personal data and leaves it untouched', () => {
+    const { service, storage } = setup({ [STORAGE_KEYS.personal]: '{broken' })
+    expect(readPersonalSummary(service).status).toBe('unreadable')
+    expect(storage.getItem(STORAGE_KEYS.personal)).toBe('{broken')
   })
 })

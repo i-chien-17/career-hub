@@ -20,6 +20,7 @@ const NOT_READY = { ok: false, errors: [], message: 'No workspace is open.' }
  *   workspace, error, personalExists
  *   externalChangeCount — increments when another tab changes the active workspace
  *     (forms use it to show a notice without clearing their input, 02 §C3)
+ *   meta — { activeWorkspace, lastExportAt, lastImportAt } for Settings
  */
 export default function WorkspaceProvider({ children, service: injectedService }) {
   const service = useMemo(() => injectedService ?? createStorageService(), [injectedService])
@@ -27,6 +28,8 @@ export default function WorkspaceProvider({ children, service: injectedService }
 
   const [state, setState] = useState(() => store.loadInitialState(service))
   const [externalChangeCount, setExternalChangeCount] = useState(0)
+  const [meta, setMeta] = useState(() => service.readMeta())
+  const refreshMeta = useCallback(() => setMeta(service.readMeta()), [service])
 
   // Latest state for actions called before React re-renders (e.g. two quick saves).
   const stateRef = useRef(state)
@@ -39,8 +42,9 @@ export default function WorkspaceProvider({ children, service: injectedService }
     (kind) => {
       // Meta is a convenience; a failed write must not block switching.
       service.writeMeta({ ...service.readMeta(), activeWorkspace: kind })
+      refreshMeta()
     },
-    [service],
+    [service, refreshMeta],
   )
 
   /* ---------------- workspace-level actions ---------------- */
@@ -111,6 +115,34 @@ export default function WorkspaceProvider({ children, service: injectedService }
     return kind ? service.readRaw(kind) : null
   }, [service])
 
+  /* ---------------- backup (02 §A7): always Personal ---------------- */
+
+  /** Returns { ok, filename, text } for the caller to download. */
+  const exportPersonal = useCallback(() => {
+    const result = store.exportPersonal(service)
+    refreshMeta()
+    return result
+  }, [service, refreshMeta])
+
+  /** Current Personal record counts (whichever workspace is active). */
+  const getPersonalSummary = useCallback(() => store.readPersonalSummary(service), [service])
+
+  /** Replaces Personal with an already validated workspace, then switches to it. */
+  const importPersonal = useCallback(
+    (workspace) => {
+      const result = store.importPersonal(service, workspace)
+      if (!result.ok) {
+        showToast({ type: 'error', message: `Import failed. Your data was not changed. ${result.message}` })
+        return result
+      }
+      apply(store.openWorkspace(service, 'personal'))
+      refreshMeta()
+      showToast({ message: 'Backup imported into the Personal workspace.' })
+      return result
+    },
+    [service, apply, refreshMeta, showToast],
+  )
+
   /* ---------------- record actions ---------------- */
 
   const commit = useCallback(
@@ -178,7 +210,12 @@ export default function WorkspaceProvider({ children, service: injectedService }
     () =>
       service.subscribe(({ name }) => {
         const current = stateRef.current
-        if (name === 'meta') return // another tab switched workspace; this tab stays where it is
+        if (name === 'meta') {
+          // Another tab switched workspace or exported/imported; this tab stays where it is.
+          setMeta(service.readMeta())
+          return
+        }
+        if (name === 'all') setMeta(service.readMeta())
 
         const affectsActive = name === 'all' || name === current.active
         if (!affectsActive || !current.active) {
@@ -205,6 +242,10 @@ export default function WorkspaceProvider({ children, service: injectedService }
     () => ({
       ...state,
       externalChangeCount,
+      meta,
+      exportPersonal,
+      importPersonal,
+      getPersonalSummary,
       createPersonal,
       enterDemo,
       switchWorkspace,
@@ -219,6 +260,10 @@ export default function WorkspaceProvider({ children, service: injectedService }
     [
       state,
       externalChangeCount,
+      meta,
+      exportPersonal,
+      importPersonal,
+      getPersonalSummary,
       createPersonal,
       enterDemo,
       switchWorkspace,

@@ -12,8 +12,10 @@
  * Isolation rule: functions that act on one workspace only ever write that
  * workspace's key. Nothing here deletes stored data.
  */
+import { countRecords, exportFilename, serializeWorkspace, totalRecords } from '../data/backup.js'
 import { buildDemoWorkspace } from '../data/demoData.js'
 import { createEmptyWorkspace } from '../data/schema.js'
+import { getLocalToday } from '../utils/date.js'
 
 function state(service, fields) {
   return {
@@ -110,4 +112,49 @@ export function loadInitialState(service, { now = new Date() } = {}) {
   if (activeWorkspace) return openWorkspace(service, activeWorkspace, { now })
   if (service.hasWorkspace('personal')) return openWorkspace(service, 'personal', { now })
   return state(service, { status: 'welcome', active: null })
+}
+
+/* ---------------- backup (02 §A7): always the Personal workspace ---------------- */
+
+/**
+ * Builds the Personal export from storage (works while Demo is active).
+ * Records lastExportAt in meta; a failed meta write does not block the export.
+ * @returns {{ ok: true, filename, text } | { ok: false, message }}
+ */
+export function exportPersonal(service, { now = new Date() } = {}) {
+  const result = service.readWorkspace('personal')
+  if (result.status === 'missing') return { ok: false, message: 'There is no Personal workspace to export yet.' }
+  if (result.status !== 'ok') {
+    return { ok: false, message: 'Personal data cannot be read, so it cannot be exported. Open the Personal workspace to download the raw data.' }
+  }
+  service.writeMeta({ ...service.readMeta(), lastExportAt: now.toISOString() })
+  return { ok: true, filename: exportFilename(getLocalToday(now)), text: serializeWorkspace(result.workspace) }
+}
+
+/**
+ * Current Personal record counts for the import confirmation, read from
+ * storage so it works whichever workspace is active. Read-only.
+ * @returns {{ status: 'ok', counts: object, total: number }
+ *         | { status: 'missing' }
+ *         | { status: 'unreadable', message: string }}
+ */
+export function readPersonalSummary(service) {
+  const result = service.readWorkspace('personal')
+  if (result.status === 'missing') return { status: 'missing' }
+  if (result.status !== 'ok') {
+    return { status: 'unreadable', message: 'The current Personal data cannot be read, so its records cannot be counted.' }
+  }
+  return { status: 'ok', counts: countRecords(result.workspace), total: totalRecords(result.workspace) }
+}
+
+/**
+ * Replaces the Personal workspace with an already validated workspace in a
+ * single write (02 §A7 step 5). Demo is never touched. On failure nothing
+ * changes. Records lastImportAt and makes Personal the active workspace.
+ */
+export function importPersonal(service, workspace, { now = new Date() } = {}) {
+  const written = service.writeWorkspace('personal', workspace)
+  if (!written.ok) return { ok: false, message: written.message }
+  service.writeMeta({ ...service.readMeta(), activeWorkspace: 'personal', lastImportAt: now.toISOString() })
+  return { ok: true }
 }

@@ -1,14 +1,150 @@
+import { Download, HardDrive, RotateCcw, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
 import PageHeader from '../../components/layout/PageHeader.jsx'
-import PlaceholderPanel from '../PlaceholderPanel.jsx'
+import Button from '../../components/ui/Button.jsx'
+import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx'
+import { useToast } from '../../state/useToast.js'
+import { useWorkspace } from '../../state/useWorkspace.js'
+import { downloadTextFile } from '../../utils/download.js'
+import { formatTimestamp } from '../../utils/format.js'
+import ImportBackup from './ImportBackup.jsx'
 
+const formatWhen = (iso) => {
+  if (!iso) return 'Never'
+  const time = new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+  return `${formatTimestamp(iso)}, ${time}`
+}
+
+/** Settings (03 §3.6): data management, workspaces and Demo, privacy and storage. */
 export default function SettingsPage() {
+  const { active, personalExists, meta, exportPersonal, switchWorkspace, createPersonal, resetDemo } = useWorkspace()
+  const { showToast } = useToast()
+  const [confirmingReset, setConfirmingReset] = useState(false)
+
+  const handleExport = () => {
+    const result = exportPersonal()
+    if (!result.ok) {
+      showToast({ type: 'error', message: result.message })
+      return
+    }
+    downloadTextFile(result.filename, result.text, 'application/json')
+    showToast({ message: `Downloaded ${result.filename}.` })
+  }
+
+  const handleSwitch = (kind) => {
+    const result = switchWorkspace(kind)
+    if (result.needsPersonal) createPersonal()
+  }
+
   return (
     <>
-      <PageHeader
-        title="Settings"
-        description="Data management, workspaces, and storage information."
+      <PageHeader title="Settings" description="Data management, workspaces, and storage information." />
+
+      <div className="settings-sections">
+        <section className="card settings-section" aria-labelledby="settings-data">
+          <h2 id="settings-data" className="section-title">
+            <HardDrive size={18} aria-hidden="true" />
+            Data Management
+          </h2>
+          <p className="settings-note">
+            Export and import always use your <strong>Personal</strong> workspace, even while you are viewing Demo.
+          </p>
+
+          <div className="settings-action">
+            <div>
+              <h3 className="settings-action-title">Export Personal data</h3>
+              <p className="settings-action-text">
+                Downloads a JSON backup of every Personal record. Last export: <strong>{formatWhen(meta.lastExportAt)}</strong>
+              </p>
+              {!personalExists && <p className="form-hint">Create a Personal workspace first to export it.</p>}
+            </div>
+            <div className="settings-action-controls">
+              <Button icon={Download} onClick={handleExport} disabled={!personalExists}>
+                Export Personal Data
+              </Button>
+            </div>
+          </div>
+
+          <ImportBackup />
+          <p className="settings-meta">
+            Last import: <strong>{formatWhen(meta.lastImportAt)}</strong>
+          </p>
+        </section>
+
+        <section className="card settings-section" aria-labelledby="settings-workspace">
+          <h2 id="settings-workspace" className="section-title">
+            <RotateCcw size={18} aria-hidden="true" />
+            Workspace and Demo
+          </h2>
+
+          <div className="settings-action">
+            <div>
+              <h3 className="settings-action-title">Current workspace</h3>
+              <p className="settings-action-text">
+                You are using the <strong>{active === 'demo' ? 'Demo' : 'Personal'}</strong> workspace. Personal and Demo data are stored
+                separately and never mix.
+              </p>
+            </div>
+            <div className="settings-action-controls">
+              <div className="segmented" role="group" aria-label="Workspace">
+                {[
+                  ['personal', 'Personal'],
+                  ['demo', 'Demo'],
+                ].map(([kind, label]) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className="segmented-option segmented-button"
+                    aria-pressed={active === kind}
+                    onClick={() => handleSwitch(kind)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          {!personalExists && <p className="form-hint">Choosing Personal creates an empty Personal workspace.</p>}
+
+          <div className="settings-action">
+            <div>
+              <h3 className="settings-action-title">Reset Demo data</h3>
+              <p className="settings-action-text">
+                Restores the original sample data. Your Personal workspace is not affected.
+              </p>
+            </div>
+            <div className="settings-action-controls">
+              <Button icon={RotateCcw} onClick={() => setConfirmingReset(true)}>
+                Reset Demo Data
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        <section className="card settings-section" aria-labelledby="settings-privacy">
+          <h2 id="settings-privacy" className="section-title">
+            <ShieldCheck size={18} aria-hidden="true" />
+            Privacy and Storage
+          </h2>
+          <ul className="settings-list">
+            <li>Career Hub stores your data only in this browser’s LocalStorage. There is no account, server, or cloud sync, and nothing is sent anywhere.</li>
+            <li>Clearing browsing data, using private/incognito mode, or switching to another browser or device can remove your data or make it unavailable.</li>
+            <li>Export a JSON backup regularly and keep it somewhere safe. You can import it later in this or another browser.</li>
+          </ul>
+        </section>
+      </div>
+
+      <ConfirmDialog
+        open={confirmingReset}
+        title="Reset Demo data?"
+        message="All changes in the Demo workspace will be replaced with the original sample data. Your Personal workspace is not affected."
+        confirmLabel="Reset Demo Data"
+        onCancel={() => setConfirmingReset(false)}
+        onConfirm={() => {
+          resetDemo()
+          setConfirmingReset(false)
+        }}
       />
-      <PlaceholderPanel phase="P10">Export, import, Demo reset, and storage information will appear here.</PlaceholderPanel>
     </>
   )
 }
