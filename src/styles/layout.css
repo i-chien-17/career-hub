@@ -134,10 +134,6 @@
   background: var(--color-accent);
 }
 
-.sidebar-close {
-  display: none;
-}
-
 .sidebar-backdrop {
   display: none;
 }
@@ -183,7 +179,9 @@
   background: var(--color-primary-soft);
 }
 
-.topbar-menu-button {
+/* Drawer-only buttons; declared after .icon-button so display: none wins on desktop. */
+.topbar-menu-button,
+.sidebar-close {
   display: none;
 }
 

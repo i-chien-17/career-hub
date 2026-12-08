@@ -435,6 +435,7 @@
 
 /* ---------- RecordList ---------- */
 .record-list {
+  position: relative; /* contains visually-hidden headers so they can't widen the page */
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
