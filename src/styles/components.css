@@ -155,7 +155,7 @@
 .input::placeholder,
 .textarea::placeholder,
 .tag-input-field::placeholder {
-  color: #9aa3ad;
+  color: #6b7280;
 }
 
 .form-field--invalid .input,
@@ -237,7 +237,7 @@
 .badge--success { background: #e6f4ea; color: #2f6b3f; }
 .badge--warning { background: var(--color-accent-soft); color: #8a5a12; }
 .badge--danger { background: var(--color-danger-soft); color: #9b3b3b; }
-.badge--muted { background: #f1f3f5; color: #7b8590; }
+.badge--muted { background: #f1f3f5; color: #5f6873; }
 
 .tag-list {
   list-style: none;
@@ -777,7 +777,7 @@ body:has(dialog[open]) {
   padding: 0 6px;
   border-radius: 999px;
   background: #f1f3f5;
-  color: var(--color-text-secondary);
+  color: #5f6873;
   font-size: var(--font-size-xs);
   text-align: center;
 }
@@ -1261,7 +1261,7 @@ body:has(dialog[open]) {
 }
 
 .month-day--outside { background: #fafbfc; }
-.month-day--outside .month-day-number { color: #9aa3ad; }
+.month-day--outside .month-day-number { color: #6b7280; }
 
 .month-day-header { display: flex; justify-content: flex-start; }
 
@@ -1360,7 +1360,13 @@ body:has(dialog[open]) {
   cursor: default;
 }
 
-.cal-chip--muted { opacity: 0.6; }
+.cal-chip--muted,
+.cal-chip--derived.cal-chip--muted {
+  /* Explicit colours instead of opacity, so text keeps ≥ 4.5:1 contrast. */
+  border-color: var(--color-border);
+  background: #f1f3f5;
+  color: #5f6873;
+}
 .cal-chip--cancelled .cal-chip-title { text-decoration: line-through; }
 
 .agenda { padding: var(--space-4); }

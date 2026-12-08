@@ -2,7 +2,7 @@
 
 個人職涯管理平台 — a personal workspace for career opportunities, knowledge, experience records, and career dates.
 
-> Status: **V0.1 in development** (P10 — Settings and data management).
+> Status: **V0.1 in development** (P11 — Quality assurance).
 
 ## Overview
 

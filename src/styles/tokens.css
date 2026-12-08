@@ -11,17 +11,17 @@
   --color-sidebar-text-active: #ffffff;
   --color-sidebar-hover: rgba(255, 255, 255, 0.06);
   --color-sidebar-active: rgba(57, 125, 120, 0.35);
-  --color-primary: #397d78;
-  --color-primary-hover: #2f6a66;
+  --color-primary: #33716c; /* ≥ 4.5:1 on white and on primary-soft (WCAG AA) */
+  --color-primary-hover: #2a5f5b;
   --color-primary-soft: #e6f1f0;
   --color-accent: #e7b66a;
   --color-accent-soft: #fbf1e1;
   --color-text: #202b35;
   --color-text-secondary: #6b7280;
   --color-border: #e5e9ed;
-  --color-danger: #c65b5b;
+  --color-danger: #af4848; /* ≥ 4.5:1 on white and on danger-soft */
   --color-danger-soft: #f8e7e7;
-  --color-focus: #397d78;
+  --color-focus: #33716c;
   --color-overlay: rgba(15, 25, 33, 0.45);
 
   /* Typography */
