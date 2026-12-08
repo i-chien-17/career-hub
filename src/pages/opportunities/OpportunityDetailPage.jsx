@@ -196,7 +196,9 @@ export default function OpportunityDetailPage() {
             <ul className="related-list">
               {events.map((event) => (
                 <li key={event.id}>
-                  <span className="related-title">{event.title}</span>
+                  <Link className="related-title" to={`/calendar?month=${event.startDate.slice(0, 7)}&event=${event.id}`}>
+                    {event.title}
+                  </Link>
                   <span className="text-muted">
                     {getLabel(EVENT_TYPES, event.type)} · {formatDate(event.startDate)}
                     {event.allDay || !event.startTime ? '' : ` ${event.startTime}`}

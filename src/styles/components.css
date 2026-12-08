@@ -1190,3 +1190,244 @@ body:has(dialog[open]) {
 
 .publishing-copy-actions .form-hint { margin: 0; }
 .publishing-hint { margin-top: calc(var(--space-2) * -1); }
+
+/* ---------- Career Calendar ---------- */
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.checkbox input { width: 16px; height: 16px; margin: 0; accent-color: var(--color-primary); }
+.checkbox--sm { font-weight: 400; color: var(--color-text-secondary); }
+
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.calendar-month { padding: var(--space-4); }
+
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.calendar-nav { display: inline-flex; align-items: center; gap: var(--space-1); }
+
+.calendar-month-label {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.calendar-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 0 auto;
+  font-size: var(--font-size-xs);
+}
+
+.month-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.month-grid th {
+  padding: var(--space-1) 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.month-grid abbr { text-decoration: none; }
+
+.month-day {
+  height: 112px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.month-day--outside { background: #fafbfc; }
+.month-day--outside .month-day-number { color: #9aa3ad; }
+
+.month-day-header { display: flex; justify-content: flex-start; }
+
+.month-day-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.month-day-add { opacity: 0; transition: opacity var(--transition-fast); }
+.month-day-number:hover { background: var(--color-primary-soft); }
+.month-day-number:hover .month-day-add,
+.month-day-number:focus-visible .month-day-add { opacity: 1; }
+
+.month-day--today .month-day-number {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.month-day-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.month-day-more {
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.month-day-more:hover { text-decoration: underline; }
+
+.month-day-count { display: none; }
+
+/* Item chips: type colour + text label; status also shown by icon/strike-through. */
+.cal-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: #eef1f4;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cal-chip:hover { filter: brightness(0.96); }
+.cal-chip svg { flex-shrink: 0; }
+.cal-chip-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-chip-time { flex-shrink: 0; font-weight: 600; }
+
+.cal-chip--interview { background: #e7f0fb; color: #244d78; }
+.cal-chip--career_event { background: #efe9fb; color: #4b3a7a; }
+.cal-chip--workshop { background: #e6f4ea; color: #2a5f37; }
+.cal-chip--task { background: var(--color-accent-soft); color: #6f4810; }
+.cal-chip--deadline { background: var(--color-danger-soft); color: #8a3333; }
+
+/* Derived opportunity deadlines: outlined, flag icon. */
+.cal-chip--derived,
+.cal-chip--legend {
+  border-color: #d89a9a;
+  background: var(--color-surface);
+  color: #8a3333;
+}
+
+.cal-chip--legend {
+  display: inline-flex;
+  width: auto;
+  cursor: default;
+}
+
+.cal-chip--muted { opacity: 0.6; }
+.cal-chip--cancelled .cal-chip-title { text-decoration: line-through; }
+
+.agenda { padding: var(--space-4); }
+
+.agenda-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.agenda-header .section-title { margin: 0; }
+
+.agenda-groups,
+.agenda-items,
+.day-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda-group + .agenda-group { margin-top: var(--space-3); }
+
+.agenda-date {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.agenda-items { display: flex; flex-direction: column; gap: 4px; }
+.agenda .cal-chip { padding: 4px 8px; font-size: var(--font-size-sm); }
+
+.day-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.day-list li { display: flex; flex-direction: column; gap: 2px; }
+.day-list .cal-chip { padding: 6px 8px; font-size: var(--font-size-sm); }
+.day-list-time { font-size: var(--font-size-xs); }
+
+@media (max-width: 1100px) {
+  .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Narrow screens: agenda first; the grid shows counts instead of chips (03 §3.5). */
+@media (max-width: 700px) {
+  .agenda { order: -1; }
+  .calendar-month { padding: var(--space-3) var(--space-2); }
+  .calendar-legend { margin-left: 0; }
+  .month-day { height: 64px; padding: 2px; }
+  .month-day-items { display: none; }
+  .month-day-number { min-width: 24px; height: 24px; padding: 0 4px; }
+  .month-day-add { display: none; }
+
+  .month-day-count {
+    display: block;
+    margin: 2px auto 0;
+    min-width: 24px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    cursor: pointer;
+  }
+}

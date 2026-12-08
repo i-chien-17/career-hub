@@ -114,3 +114,39 @@ describe('experience forms → createRecord (P6 validation)', () => {
     expect(submit('profileItems', { type: '', title: '' }).errors.map((e) => e.field).sort()).toEqual(['title', 'type'])
   })
 })
+
+describe('event form → createRecord (P8 all-day / timed validation)', () => {
+  const submit = (changes) => {
+    const values = { ...toFormValues('calendarEvents', null, { defaults: { startDate: '2026-12-10' } }), ...changes }
+    return createRecord(createEmptyWorkspace(), 'calendarEvents', fromFormValues(values), { createId: () => 'e1' })
+  }
+  const fields = (result) => (result.ok ? [] : result.errors.map((e) => e.field).sort())
+
+  it('a new event starts all-day, upcoming, with the clicked date prefilled', () => {
+    const values = toFormValues('calendarEvents', null, { defaults: { startDate: '2026-12-10' } })
+    expect(values).toMatchObject({ allDay: true, status: 'upcoming', startDate: '2026-12-10', startTime: '', endDate: '' })
+  })
+
+  it('all-day: times left in the hidden inputs are cleared on save', () => {
+    const result = submit({ title: 'Fair', type: 'career_event', allDay: true, startTime: '10:00', endTime: '12:00' })
+    expect(result.ok).toBe(true)
+    expect(result.record).toMatchObject({ allDay: true, startTime: null, endTime: null, endDate: null, startDate: '2026-12-10' })
+  })
+
+  it('timed: start time is required; end time is optional', () => {
+    expect(fields(submit({ title: 'Call', type: 'interview', allDay: false }))).toEqual(['startTime'])
+    const ok = submit({ title: 'Call', type: 'interview', allDay: false, startTime: '14:00' })
+    expect(ok.ok).toBe(true)
+    expect(ok.record).toMatchObject({ startTime: '14:00', endTime: null })
+  })
+
+  it('same-day end time before start time is rejected; across days it is allowed', () => {
+    expect(fields(submit({ title: 'X', type: 'other', allDay: false, startTime: '14:00', endTime: '13:00' }))).toEqual(['endTime'])
+    expect(submit({ title: 'X', type: 'other', allDay: false, startTime: '22:00', endTime: '01:00', endDate: '2026-12-11' }).ok).toBe(true)
+  })
+
+  it('end date before start date, missing title/type, and invalid times are rejected', () => {
+    expect(fields(submit({ title: '', type: '', endDate: '2026-12-09' }))).toEqual(['endDate', 'title', 'type'])
+    expect(fields(submit({ title: 'X', type: 'other', allDay: false, startTime: '25:00' }))).toEqual(['startTime'])
+  })
+})
