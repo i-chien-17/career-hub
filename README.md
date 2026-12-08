@@ -4,7 +4,7 @@
 
 > Status: **V0.1** (MVP)
 
-**Live demo:** _URL added after the first Vercel deployment._ Open it and choose **Explore Demo** to try the app with fictional sample data.
+**Live demo:** https://career-hub-web-psi.vercel.app — open it and choose **Explore Demo** to try the app with fictional sample data.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
