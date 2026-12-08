@@ -1,11 +1,11 @@
 import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
 import Tabs from '../../components/ui/Tabs.jsx'
-import PlaceholderPanel from '../PlaceholderPanel.jsx'
 import CareerProfileTab from './CareerProfileTab.jsx'
 import InternshipsTab from './InternshipsTab.jsx'
 import ProjectsTab from './ProjectsTab.jsx'
 import ResumeLibraryTab from './ResumeLibraryTab.jsx'
+import ReviewsTab from './ReviewsTab.jsx'
 
 /** Tab order and URL keys (03 §3.4). */
 const EXPERIENCE_TABS = [
@@ -48,7 +48,7 @@ function ExperienceTabContent({ tab }) {
     case 'resumes':
       return <ResumeLibraryTab />
     case 'reviews':
-      return <PlaceholderPanel phase="P7">Interview and work reviews will appear here.</PlaceholderPanel>
+      return <ReviewsTab />
     case 'projects':
       return <ProjectsTab />
     case 'profile':

@@ -149,6 +149,12 @@ Must-have:
 - Consider cloud database, accounts, and cross-device synchronization.
 - Consider advanced analytics.
 
+### Backlog (V0.2 or later, not scheduled)
+
+| Feature | Priority | Target | Design direction | Match criteria |
+|---|---|---|---|---|
+| Potential Duplicate Opportunity Detection | Medium-low | V0.2 or later | Soft reminder only; never blocks adding the opportunity | Company, Position, Job URL, Location, Source, Posted date |
+
 ## 6. Out of Scope for V0.1
 
 - Direct scraping of LinkedIn, Facebook, LINE, 104, or 1111.

@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, FileSearch, MessagesSquare, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, CalendarDays, FileSearch, MessagesSquare, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
@@ -21,9 +21,11 @@ import {
   isTerminalStatus,
 } from '../../data/schema.js'
 import { opportunityLabel } from '../../selectors/opportunities.js'
+import { describeInterviewStage } from '../../selectors/reviews.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { compareDateStrings, getLocalToday } from '../../utils/date.js'
 import { describeDeadline, formatDate, formatTimestamp } from '../../utils/format.js'
+import ReviewFormModal from '../experience/ReviewFormModal.jsx'
 import OpportunityFormModal from './OpportunityFormModal.jsx'
 
 export default function OpportunityDetailPage() {
@@ -32,6 +34,7 @@ export default function OpportunityDetailPage() {
   const { workspace } = useWorkspace()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [addingReview, setAddingReview] = useState(false)
 
   const opportunity = workspace.opportunities.find((o) => o.id === id)
 
@@ -160,17 +163,22 @@ export default function OpportunityDetailPage() {
         </section>
 
         <section className="card detail-section" aria-labelledby="related-reviews">
-          <h2 id="related-reviews" className="section-title">
-            Related reviews
-          </h2>
+          <div className="section-heading-row">
+            <h2 id="related-reviews" className="section-title">
+              Related reviews
+            </h2>
+            <Button size="sm" icon={Plus} onClick={() => setAddingReview(true)}>
+              Add Interview Review
+            </Button>
+          </div>
           {reviews.length ? (
             <ul className="related-list">
               {reviews.map((review) => (
                 <li key={review.id}>
-                  <span className="related-title">
+                  <Link className="related-title" to={`/experience?tab=reviews&review=${review.id}`}>
                     {getLabel(REVIEW_TYPES, review.type)} review
-                    {review.stage ? ` · ${review.stage}` : ''}
-                  </span>
+                    {describeInterviewStage(review) ? ` · ${describeInterviewStage(review)}` : ''}
+                  </Link>
                   <span className="text-muted">{formatDate(review.date)}</span>
                 </li>
               ))}
@@ -208,6 +216,14 @@ export default function OpportunityDetailPage() {
       </p>
 
       {editing && <OpportunityFormModal record={opportunity} onClose={() => setEditing(false)} />}
+
+      {addingReview && (
+        <ReviewFormModal
+          record={null}
+          defaults={{ type: 'interview', opportunityId: opportunity.id, company: opportunity.company, position: opportunity.position }}
+          onClose={() => setAddingReview(false)}
+        />
+      )}
 
       <DeleteRecordDialog
         open={deleting}

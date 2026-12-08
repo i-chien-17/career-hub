@@ -6,10 +6,15 @@ import { useWorkspace } from '../state/useWorkspace.js'
  * pages without a dedicated detail route (Experience Hub tabs).
  * The viewed record is looked up by id on every render, so it shows edits
  * immediately and closes by itself if the record disappears (e.g. another tab).
+ *
+ * Optional `view: { id, setId }` keeps the viewed id outside (e.g. in the URL,
+ * so other pages can link to a record's view).
  */
-export function useRecordDialogs(collection) {
+export function useRecordDialogs(collection, { view } = {}) {
   const { workspace } = useWorkspace()
-  const [viewingId, setViewingId] = useState(null)
+  const [localViewingId, setLocalViewingId] = useState(null)
+  const viewingId = view ? view.id : localViewingId
+  const setViewingId = view ? view.setId : setLocalViewingId
   const [formRecord, setFormRecord] = useState(undefined) // undefined: closed, null: new, object: edit
   const [deleting, setDeleting] = useState(null)
 
