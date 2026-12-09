@@ -150,7 +150,7 @@ export default function OpportunityDetailPage() {
               { label: 'Applied date', value: formatDate(opportunity.appliedDate) },
               {
                 label: 'Resume version',
-                value: resume && <Link to="/experience?tab=resumes">{resume.name}</Link>,
+                value: resume && <Link to={`/experience?tab=resumes&resume=${resume.id}`}>{resume.name}</Link>,
               },
               { label: 'Cover letter notes', value: opportunity.coverLetterNotes, wide: true },
               { label: 'Result', value: opportunity.result, wide: true },

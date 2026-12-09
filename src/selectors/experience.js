@@ -63,3 +63,13 @@ export function mergeUnique(...lists) {
   }
   return result
 }
+
+/**
+ * Opportunities that use a resume version (V0.2 P6-2), most recently
+ * updated first.
+ */
+export function getResumeUsage(opportunities, resumeVersionId) {
+  return opportunities
+    .filter((o) => o.resumeVersionId === resumeVersionId)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+}

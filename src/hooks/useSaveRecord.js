@@ -9,6 +9,8 @@ const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
  *
  * const save = useSaveRecord('projects', 'project')
  * if (save(form, record)) onClose()
+ *
+ * Returns the saved record (truthy) or false.
  */
 export function useSaveRecord(collection, noun) {
   const { createRecord, updateRecord } = useWorkspace()
@@ -28,6 +30,6 @@ export function useSaveRecord(collection, noun) {
     if (!form.applyResult(result)) return false
     const message = !record ? `${capitalize(noun)} added.` : result.changed === false ? 'No changes to save.' : `${capitalize(noun)} saved.`
     showToast({ message })
-    return true
+    return result.record ?? true
   }
 }

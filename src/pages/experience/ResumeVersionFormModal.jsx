@@ -3,15 +3,22 @@ import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
 import { useSaveRecord } from '../../hooks/useSaveRecord.js'
 
-/** Add / edit resume version. Render only while open. record: existing or null. */
-export default function ResumeVersionFormModal({ record, onClose }) {
+/**
+ * Add / edit resume version. Render only while open. record: existing or null.
+ * onSaved(record) runs after a successful save, before onClose — the
+ * Opportunity form uses it to select a version created there (D13).
+ */
+export default function ResumeVersionFormModal({ record, onClose, onSaved }) {
   const save = useSaveRecord('resumeVersions', 'resume version')
   const form = useRecordForm('resumeVersions', record)
   const { bind, errors } = form
   const editing = Boolean(record)
 
   const handleSubmit = () => {
-    if (save(form, record)) onClose()
+    const saved = save(form, record)
+    if (!saved) return
+    onSaved?.(saved)
+    onClose()
   }
 
   return (

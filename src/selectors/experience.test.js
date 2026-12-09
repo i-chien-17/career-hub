@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPeriod, mergeUnique, sortByPeriod, sortProfileItems } from './experience.js'
+import { formatPeriod, getResumeUsage, mergeUnique, sortByPeriod, sortProfileItems } from './experience.js'
 
 describe('formatPeriod', () => {
   it('formats full, open-ended, end-only, single-day, and empty periods', () => {
@@ -55,5 +55,14 @@ describe('mergeUnique', () => {
   it('merges lists without case-insensitive duplicates, keeping commas inside items', () => {
     expect(mergeUnique(['Excel', 'SQL'], ['sql', 'Data cleaning, basic'])).toEqual(['Excel', 'SQL', 'Data cleaning, basic'])
     expect(mergeUnique([], [])).toEqual([])
+  })
+})
+
+describe('getResumeUsage (V0.2 P6-2)', () => {
+  it('lists opportunities using a version, most recently updated first', () => {
+    const o = (id, resumeVersionId, updatedAt) => ({ id, resumeVersionId, updatedAt })
+    const list = [o('a', 'r1', '2026-12-01T00:00:00.000Z'), o('b', 'r2', '2026-12-05T00:00:00.000Z'), o('c', 'r1', '2026-12-03T00:00:00.000Z'), o('d', null, '2026-12-09T00:00:00.000Z')]
+    expect(getResumeUsage(list, 'r1').map((x) => x.id)).toEqual(['c', 'a'])
+    expect(getResumeUsage(list, 'zz')).toEqual([])
   })
 })
