@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronLeft, ChevronRight, Plus, RotateCcw, XCircle } from 'lucide-react'
+import { CheckCircle2, ChevronLeft, ChevronRight, Download, Plus, RotateCcw, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
@@ -31,6 +31,7 @@ import { formatDate, formatTimestamp } from '../../utils/format.js'
 import AgendaPanel from './AgendaPanel.jsx'
 import CalendarItemChip from './CalendarItemChip.jsx'
 import EventFormModal from './EventFormModal.jsx'
+import ExportCalendarModal from './ExportCalendarModal.jsx'
 import MonthGrid from './MonthGrid.jsx'
 
 /**
@@ -45,6 +46,7 @@ export default function CalendarPage() {
   const [formDefaults, setFormDefaults] = useState(null)
   const [dayOpen, setDayOpen] = useState(null)
   const [includeCancelled, setIncludeCancelled] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   const setParam = (changes) => {
     const next = new URLSearchParams(searchParams)
@@ -104,9 +106,14 @@ export default function CalendarPage() {
         title="Career Calendar"
         description="Deadlines, interviews, enterprise events, and tasks in one place."
         actions={
-          <Button variant="primary" icon={Plus} onClick={() => openCreate()}>
-            Add Event
-          </Button>
+          <>
+            <Button icon={Download} onClick={() => setExporting(true)}>
+              Export .ics
+            </Button>
+            <Button variant="primary" icon={Plus} onClick={() => openCreate()}>
+              Add Event
+            </Button>
+          </>
         }
       />
 
@@ -244,6 +251,8 @@ export default function CalendarPage() {
           onClose={dialogs.closeForm}
         />
       )}
+
+      {exporting && <ExportCalendarModal onClose={() => setExporting(false)} />}
 
       <DeleteRecordDialog
         open={Boolean(dialogs.deleting)}

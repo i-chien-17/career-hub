@@ -1828,3 +1828,19 @@ ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--sp
 .event-status--cancelled { background-color: #f1f3f5; color: #5f6873; }
 
 .detail-summary-link { display: inline-flex; align-items: center; gap: var(--space-1); }
+
+/* ---------- V0.2 Calendar .ics export ---------- */
+
+.export-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.export-fieldset { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.export-fieldset .form-hint { margin: 0; }
+.export-dates { margin-top: var(--space-1); }
+.export-summary {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--font-size-sm);
+}
+.export-summary p { margin: 0; }
+.export-total { font-weight: 600; }
+.export-empty { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); }
