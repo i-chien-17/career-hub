@@ -2,13 +2,15 @@
  * Opportunity list logic (pure): URL query parsing, filtering, sorting
  * (03 §3.2, 02 §B3 status groups).
  */
-import { OPPORTUNITY_CATEGORIES, OPPORTUNITY_STATUSES, STATUS_GROUPS } from '../data/schema.js'
+import { DEFAULT_EVALUATION_WEIGHTS, OPPORTUNITY_CATEGORIES, OPPORTUNITY_STATUSES, STATUS_GROUPS } from '../data/schema.js'
 import { compareDateStrings } from '../utils/date.js'
+import { compareByScore } from './evaluation.js'
 
 export const SORT_OPTIONS = [
   { value: 'updated', label: 'Recently updated' },
   { value: 'created', label: 'Recently added' },
   { value: 'deadline', label: 'Deadline (soonest first)' },
+  { value: 'score', label: 'Priority score (highest first)' },
 ]
 
 export const DEADLINE_FILTERS = [
@@ -88,10 +90,15 @@ export function filterOpportunities(opportunities, query, today) {
   })
 }
 
-/** Returns a new sorted array. Records without a deadline sort last. */
-export function sortOpportunities(opportunities, sort) {
+/**
+ * Returns a new sorted array. Records without a deadline sort last.
+ * "score" uses the workspace weights; not-evaluated records sort last.
+ */
+export function sortOpportunities(opportunities, sort, weights = DEFAULT_EVALUATION_WEIGHTS) {
   const list = [...opportunities]
   switch (sort) {
+    case 'score':
+      return list.sort((a, b) => compareByScore(a, b, weights))
     case 'deadline':
       return list.sort((a, b) => {
         if (!a.deadline && !b.deadline) return b.updatedAt.localeCompare(a.updatedAt)

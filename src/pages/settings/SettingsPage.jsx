@@ -1,5 +1,6 @@
 import { Download, HardDrive, RotateCcw, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
 import Button from '../../components/ui/Button.jsx'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx'
@@ -7,6 +8,7 @@ import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { downloadTextFile } from '../../utils/download.js'
 import { formatTimestamp } from '../../utils/format.js'
+import EvaluationWeights from './EvaluationWeights.jsx'
 import ImportBackup from './ImportBackup.jsx'
 
 const formatWhen = (iso) => {
@@ -20,6 +22,14 @@ export default function SettingsPage() {
   const { active, personalExists, meta, exportPersonal, switchWorkspace, createPersonal, resetDemo } = useWorkspace()
   const { showToast } = useToast()
   const [confirmingReset, setConfirmingReset] = useState(false)
+  const { hash } = useLocation()
+
+  // Links such as "Adjust weights" point to /settings#evaluation-weights.
+  useEffect(() => {
+    if (!hash) return
+    const target = document.getElementById(hash.slice(1))
+    target?.closest('section')?.scrollIntoView({ block: 'start' })
+  }, [hash])
 
   const handleExport = () => {
     const result = exportPersonal()
@@ -38,7 +48,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Data management, workspaces, and storage information." />
+      <PageHeader title="Settings" description="Data management, workspaces, evaluation weights, and storage information." />
 
       <div className="settings-sections">
         <section className="card settings-section" aria-labelledby="settings-data">
@@ -120,6 +130,8 @@ export default function SettingsPage() {
             </div>
           </div>
         </section>
+
+        <EvaluationWeights />
 
         <section className="card settings-section" aria-labelledby="settings-privacy">
           <h2 id="settings-privacy" className="section-title">

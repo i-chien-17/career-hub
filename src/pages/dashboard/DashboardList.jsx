@@ -5,8 +5,9 @@ import { Link } from 'react-router-dom'
 /**
  * Dashboard list card: title, optional "View all" link, rows or an empty state.
  * rows: [{ key, to, primary, secondary?, aside? }] — every row is a link.
+ * footer: optional note below the rows (shown with rows only).
  */
-export default function DashboardList({ title, viewAllTo, viewAllLabel = 'View all', rows, empty, tone, headerExtra }) {
+export default function DashboardList({ title, viewAllTo, viewAllLabel = 'View all', rows, empty, tone, headerExtra, footer }) {
   const titleId = useId()
   return (
     <section className={`card dashboard-list${tone ? ` dashboard-list--${tone}` : ''}`} aria-labelledby={titleId}>
@@ -39,6 +40,7 @@ export default function DashboardList({ title, viewAllTo, viewAllLabel = 'View a
       ) : (
         empty
       )}
+      {rows.length > 0 && footer && <div className="dashboard-list-footer">{footer}</div>}
     </section>
   )
 }

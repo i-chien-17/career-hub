@@ -8,6 +8,7 @@ import FilterChip from '../../components/ui/FilterChip.jsx'
 import FilterSelect from '../../components/ui/FilterSelect.jsx'
 import RecordList from '../../components/ui/RecordList.jsx'
 import RowActions from '../../components/ui/RowActions.jsx'
+import ScoreBadge from '../../components/ui/ScoreBadge.jsx'
 import SearchInput from '../../components/ui/SearchInput.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import Tabs from '../../components/ui/Tabs.jsx'
@@ -21,6 +22,7 @@ import {
   getLabel,
   isTerminalStatus,
 } from '../../data/schema.js'
+import { computePriorityScore, weightsOf } from '../../selectors/evaluation.js'
 import {
   DEADLINE_FILTERS,
   DEFAULT_QUERY,
@@ -52,7 +54,8 @@ export default function OpportunitiesPage() {
   const today = getLocalToday()
   const all = workspace.opportunities
 
-  const rows = sortOpportunities(filterOpportunities(all, query, today), query.sort)
+  const weights = weightsOf(workspace)
+  const rows = sortOpportunities(filterOpportunities(all, query, today), query.sort, weights)
   const groupCounts = useMemo(() => countByGroup(all, QUICK_TAB_GROUPS), [all])
 
   const updateQuery = (changes) => {
@@ -86,6 +89,8 @@ export default function OpportunitiesPage() {
         <StatusBadge label={getLabel(OPPORTUNITY_STATUSES, o.status)} tone={STATUS_TONES.opportunity[o.status]} />
       ),
     },
+    // Score and deadline stay separate columns: priority is not urgency (04 §3.1).
+    { key: 'score', header: 'Score', render: (o) => <ScoreBadge score={computePriorityScore(o, weights)} size="sm" /> },
     { key: 'deadline', header: 'Deadline', render: (o) => <DeadlineCell opportunity={o} today={today} /> },
     { key: 'updatedAt', header: 'Last updated', render: (o) => formatTimestamp(o.updatedAt) },
     {

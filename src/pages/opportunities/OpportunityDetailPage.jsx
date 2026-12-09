@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button.jsx'
 import DetailList from '../../components/ui/DetailList.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import ExternalLink from '../../components/ui/ExternalLink.jsx'
+import ScoreBadge from '../../components/ui/ScoreBadge.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import TagList from '../../components/ui/TagList.jsx'
 import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.jsx'
@@ -20,19 +21,21 @@ import {
   getLabel,
   isTerminalStatus,
 } from '../../data/schema.js'
+import { computePriorityScore, weightsOf } from '../../selectors/evaluation.js'
 import { opportunityLabel } from '../../selectors/opportunities.js'
 import { describeInterviewStage } from '../../selectors/reviews.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { compareDateStrings, getLocalToday } from '../../utils/date.js'
 import { describeDeadline, formatDate, formatTimestamp } from '../../utils/format.js'
 import ReviewFormModal from '../experience/ReviewFormModal.jsx'
+import EvaluationSection from './EvaluationSection.jsx'
 import OpportunityFormModal from './OpportunityFormModal.jsx'
 
 export default function OpportunityDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { workspace } = useWorkspace()
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(null) // null: closed; 'details' | 'evaluation': where the form starts
   const [deleting, setDeleting] = useState(false)
   const [addingReview, setAddingReview] = useState(false)
 
@@ -67,6 +70,8 @@ export default function OpportunityDetailPage() {
     .filter((e) => e.relatedOpportunityId === id)
     .sort((a, b) => compareDateStrings(a.startDate, b.startDate))
   const deadlineHint = isTerminalStatus(opportunity.status) ? null : describeDeadline(opportunity.deadline, today)
+  const weights = weightsOf(workspace)
+  const score = computePriorityScore(opportunity, weights)
 
   return (
     <>
@@ -80,7 +85,7 @@ export default function OpportunityDetailPage() {
         description={opportunity.position}
         actions={
           <>
-            <Button icon={Pencil} onClick={() => setEditing(true)}>
+            <Button icon={Pencil} onClick={() => setEditing('details')}>
               Edit
             </Button>
             <Button variant="danger" icon={Trash2} onClick={() => setDeleting(true)}>
@@ -96,6 +101,9 @@ export default function OpportunityDetailPage() {
           tone={STATUS_TONES.opportunity[opportunity.status]}
         />
         <span>{getLabel(OPPORTUNITY_CATEGORIES, opportunity.category)}</span>
+        <span className="detail-summary-score">
+          Priority <ScoreBadge score={score} size="sm" />
+        </span>
         {opportunity.deadline && (
           <span>
             Deadline {formatDate(opportunity.deadline)}
@@ -149,6 +157,8 @@ export default function OpportunityDetailPage() {
             ]}
           />
         </section>
+
+        <EvaluationSection opportunity={opportunity} weights={weights} onEvaluate={() => setEditing('evaluation')} />
 
         <section className="card detail-section" aria-labelledby="notes-info">
           <h2 id="notes-info" className="section-title">
@@ -217,7 +227,13 @@ export default function OpportunityDetailPage() {
         Added {formatTimestamp(opportunity.createdAt)} · Last updated {formatTimestamp(opportunity.updatedAt)}
       </p>
 
-      {editing && <OpportunityFormModal record={opportunity} onClose={() => setEditing(false)} />}
+      {editing && (
+        <OpportunityFormModal
+          record={opportunity}
+          startAt={editing === 'evaluation' ? 'evaluation' : undefined}
+          onClose={() => setEditing(null)}
+        />
+      )}
 
       {addingReview && (
         <ReviewFormModal

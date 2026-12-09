@@ -20,7 +20,8 @@ const NOT_READY = { ok: false, errors: [], message: 'No workspace is open.' }
  *   workspace, error, personalExists
  *   externalChangeCount — increments when another tab changes the active workspace
  *     (forms use it to show a notice without clearing their input, 02 §C3)
- *   meta — { activeWorkspace, lastExportAt, lastImportAt } for Settings
+ *   meta — { activeWorkspace, lastExportAt, lastImportAt, dismissedTips } for Settings
+ *   updateEvaluationWeights(weights) — saves the active workspace's evaluation weights
  */
 export default function WorkspaceProvider({ children, service: injectedService }) {
   const service = useMemo(() => injectedService ?? createStorageService(), [injectedService])
@@ -199,6 +200,19 @@ export default function WorkspaceProvider({ children, service: injectedService }
     [commit],
   )
 
+  /** Workspace evaluation weights (V0.2): { ok, changed } | { ok: false, errors, message? } */
+  const updateEvaluationWeights = useCallback(
+    (weights) => {
+      const current = stateRef.current
+      if (current.status !== 'ready') return NOT_READY
+      const result = ops.updateEvaluationWeights(current.workspace, weights)
+      if (!result.ok || !result.changed) return result
+      const saved = commit(result.workspace)
+      return saved.ok ? { ok: true, changed: true } : { ok: false, errors: [], message: saved.message }
+    },
+    [commit],
+  )
+
   const countReferences = useCallback((collection, id) => {
     const current = stateRef.current
     return current.workspace ? ops.countReferences(current.workspace, collection, id) : []
@@ -256,6 +270,7 @@ export default function WorkspaceProvider({ children, service: injectedService }
       updateRecord,
       deleteRecord,
       countReferences,
+      updateEvaluationWeights,
     }),
     [
       state,
@@ -274,6 +289,7 @@ export default function WorkspaceProvider({ children, service: injectedService }
       updateRecord,
       deleteRecord,
       countReferences,
+      updateEvaluationWeights,
     ],
   )
 

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import FormField from '../../components/ui/FormField.jsx'
 import TagInput from '../../components/ui/TagInput.jsx'
@@ -5,19 +6,32 @@ import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { OPPORTUNITY_CATEGORIES, OPPORTUNITY_STATUSES, WORK_MODES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
 import { useSaveRecord } from '../../hooks/useSaveRecord.js'
+import { weightsOf } from '../../selectors/evaluation.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
+import EvaluationFields from './EvaluationFields.jsx'
 
 /**
  * Add / edit opportunity (03 §3.2). Render only while open:
  *   {editing && <OpportunityFormModal record={…} onClose={…} />}
  * record: existing opportunity, or null to create one.
+ * startAt: 'evaluation' scrolls to and focuses the Evaluation section on open.
  */
-export default function OpportunityFormModal({ record, onClose }) {
+export default function OpportunityFormModal({ record, onClose, startAt }) {
   const { workspace } = useWorkspace()
   const save = useSaveRecord('opportunities', 'opportunity')
   const form = useRecordForm('opportunities', record)
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
+
+  // Runs after the modal has opened and focused its first field.
+  useEffect(() => {
+    if (startAt !== 'evaluation') return
+    const section = form.formRef.current?.querySelector('#opportunity-evaluation')
+    section?.scrollIntoView?.({ block: 'start' })
+    // Like Tab into a radio group: the checked option, or the first one.
+    const target = section?.querySelector('input:checked') ?? section?.querySelector('input')
+    target?.focus({ preventScroll: true })
+  }, [startAt, form.formRef])
 
   const resumes = [...workspace.resumeVersions].sort((a, b) => a.name.localeCompare(b.name))
   // A reference removed in another tab must not stay selected invisibly.
@@ -142,6 +156,18 @@ export default function OpportunityFormModal({ record, onClose }) {
             <textarea className="textarea" rows={2} {...bind('result')} />
           </FormField>
         </div>
+      </fieldset>
+
+      <fieldset className="form-section" id="opportunity-evaluation">
+        <legend className="form-section-title">Evaluation</legend>
+        <EvaluationFields
+          values={values}
+          errors={errors}
+          bind={bind}
+          setField={setField}
+          weights={weightsOf(workspace)}
+          onLeave={onClose}
+        />
       </fieldset>
 
       <fieldset className="form-section">

@@ -207,11 +207,21 @@ export const RATING_MAX = 5
 
 /** The five dimensions, in display order. `key` names the weight, `field` the rating. */
 export const EVALUATION_DIMENSIONS = [
-  { key: 'interest', field: 'interestRating', label: 'Interest' },
-  { key: 'skillMatch', field: 'skillMatchRating', label: 'Skill Match' },
-  { key: 'careerValue', field: 'careerValueRating', label: 'Career Value' },
-  { key: 'workingConditions', field: 'workingConditionsRating', label: 'Working Conditions' },
-  { key: 'applicationFeasibility', field: 'applicationFeasibilityRating', label: 'Application Feasibility' },
+  { key: 'interest', field: 'interestRating', label: 'Interest', description: 'Interest in the industry, role, and day-to-day work.' },
+  { key: 'skillMatch', field: 'skillMatchRating', label: 'Skill Match', description: 'How well your skills and experience match the requirements.' },
+  { key: 'careerValue', field: 'careerValueRating', label: 'Career Value', description: 'Value for your long-term skills, experience, and growth.' },
+  {
+    key: 'workingConditions',
+    field: 'workingConditionsRating',
+    label: 'Working Conditions',
+    description: 'Pay, location, hours, work mode, and similar conditions.',
+  },
+  {
+    key: 'applicationFeasibility',
+    field: 'applicationFeasibilityRating',
+    label: 'Application Feasibility',
+    description: 'Eligibility, preparation effort, and the time you can invest.',
+  },
 ]
 
 /** Whole-number percentages summing to 100. */

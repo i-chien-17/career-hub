@@ -1,8 +1,10 @@
-import { AlertTriangle, BookOpen, Briefcase, CalendarClock, Plus, Send } from 'lucide-react'
+import { AlertTriangle, BookOpen, Briefcase, CalendarClock, Gauge, Plus, Send } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
 import Button from '../../components/ui/Button.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
+import ScoreBadge from '../../components/ui/ScoreBadge.jsx'
 import StatCard from '../../components/ui/StatCard.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import { KNOWLEDGE_CATEGORIES, OPPORTUNITY_STATUSES, STATUS_TONES, getLabel } from '../../data/schema.js'
@@ -16,10 +18,11 @@ import {
   getRecentKnowledge,
   getUpcomingDeadlines,
 } from '../../selectors/dashboard.js'
+import { getTopPriorities, weightsOf } from '../../selectors/evaluation.js'
 import { formatPeriod } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { getLocalToday } from '../../utils/date.js'
-import { describeDeadline, formatShortDate, formatTimestamp } from '../../utils/format.js'
+import { describeDeadline, formatShortDate, formatTimestamp, pluralize } from '../../utils/format.js'
 import EventFormModal from '../calendar/EventFormModal.jsx'
 import InternshipFormModal from '../experience/InternshipFormModal.jsx'
 import ProjectFormModal from '../experience/ProjectFormModal.jsx'
@@ -63,6 +66,7 @@ export default function DashboardPage() {
   const snapshot = getApplicationSnapshot(workspace.opportunities)
   const recentKnowledge = getRecentKnowledge(workspace.knowledgeItems)
   const recentExperiences = getRecentExperiences(workspace.internships, workspace.projects)
+  const priorities = getTopPriorities(workspace.opportunities, weightsOf(workspace), DASHBOARD_LIST_SIZE)
 
   const AddForm = adding ? FORMS[adding] : null
   const addButton = (kind, label) => (
@@ -130,6 +134,50 @@ export default function DashboardPage() {
       )}
 
       <div className="dashboard-columns">
+        <DashboardList
+          title="Top Priorities"
+          viewAllTo="/opportunities?group=open&sort=score"
+          viewAllLabel={priorities.total > DASHBOARD_LIST_SIZE ? `View all ${priorities.total}` : 'View all'}
+          rows={priorities.items.map(({ opportunity: o, score }) => {
+            const hint = o.deadline ? describeDeadline(o.deadline, today) : null
+            return {
+              key: o.id,
+              to: `/opportunities/${o.id}`,
+              primary: `${o.company} · ${o.position}`,
+              // Score (priority) and deadline (urgency) are shown side by side, never combined.
+              secondary: hint ? (
+                <>
+                  Deadline {formatShortDate(o.deadline)} · <span className={`deadline-hint--${hint.tone}`}>{hint.label}</span>
+                </>
+              ) : (
+                'No deadline'
+              ),
+              aside: <ScoreBadge score={score} size="sm" />,
+            }
+          })}
+          footer={
+            priorities.notEvaluated > 0 && (
+              <p className="text-muted">
+                {pluralize(priorities.notEvaluated, 'open opportunity is', 'open opportunities are')} not evaluated yet.{' '}
+                <Link to="/opportunities?group=open">Review them</Link>
+              </p>
+            )
+          }
+          empty={
+            <EmptyState
+              compact
+              icon={Gauge}
+              title="No evaluated opportunities"
+              description="Rate an open opportunity on five dimensions to see your top priorities here."
+              action={
+                <Link className="btn btn--secondary btn--sm" to="/opportunities?group=open">
+                  Go to Opportunities
+                </Link>
+              }
+            />
+          }
+        />
+
         <DashboardList
           title="Upcoming Deadlines"
           viewAllTo="/calendar"
