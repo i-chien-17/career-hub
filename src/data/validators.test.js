@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyWorkspace } from './schema.js'
-import { errorsByField, fieldLabel, normalizeRecord, validateRecord, validateWorkspace } from './validators.js'
+import { collectionFieldLabel, errorsByField, fieldLabel, normalizeRecord, validateRecord, validateWorkspace } from './validators.js'
 
 const TS = '2026-12-01T08:00:00.000Z'
 const sys = (id) => ({ id, createdAt: TS, updatedAt: TS })
@@ -10,6 +10,25 @@ describe('fieldLabel', () => {
     expect(fieldLabel('jobUrl')).toBe('Job URL')
     expect(fieldLabel('startDate')).toBe('Start date')
     expect(fieldLabel('resumeVersionId')).toBe('Resume version')
+  })
+})
+
+describe('collectionFieldLabel', () => {
+  it('uses the form wording for collection-specific fields', () => {
+    expect(collectionFieldLabel('resumeVersions', 'name')).toBe('Version name')
+    expect(collectionFieldLabel('projects', 'name')).toBe('Project name')
+    expect(collectionFieldLabel('resumeVersions', 'externalUrl')).toBe('File link')
+    expect(collectionFieldLabel('inboxItems', 'url')).toBe('Link')
+    expect(collectionFieldLabel('opportunities', 'jobUrl')).toBe('Job URL')
+  })
+
+  it('names the form field in required and URL errors', () => {
+    const resume = validateRecord('resumeVersions', normalizeRecord('resumeVersions', { name: '' }))
+    expect(errorsByField(resume).name).toBe('Version name is required.')
+    const project = validateRecord('projects', normalizeRecord('projects', {}))
+    expect(errorsByField(project).name).toBe('Project name is required.')
+    const link = validateRecord('resumeVersions', normalizeRecord('resumeVersions', { name: 'v1', externalUrl: 'ftp://x' }))
+    expect(errorsByField(link).externalUrl).toBe('File link must be a full http:// or https:// URL.')
   })
 })
 

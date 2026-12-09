@@ -115,7 +115,7 @@ export default function EnterpriseEventsPage() {
         <div className="toolbar">
           <SearchInput
             label="Search events"
-            placeholder="Search name, organizer, location, or notes…"
+            placeholder="Search title, organizer, location, or notes…"
             value={query.q}
             onChange={(q) => updateQuery({ q })}
           />

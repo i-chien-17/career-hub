@@ -39,6 +39,24 @@ const LABEL_OVERRIDES = {
   evaluatedAt: 'Evaluated at',
 }
 
+/**
+ * Labels that differ per collection, matching the form field labels, so an
+ * error says "Version name is required." next to the "Version name" field.
+ */
+const COLLECTION_LABEL_OVERRIDES = {
+  calendarEvents: { type: 'Event type' },
+  enterpriseEvents: { type: 'Event type', organizer: 'Company or organizer' },
+  projects: { name: 'Project name', role: 'Your role' },
+  resumeVersions: { name: 'Version name', externalUrl: 'File link' },
+  reviews: { publishPlatform: 'Platform', publishUrl: 'Published URL' },
+  inboxItems: { url: 'Link' },
+}
+
+/** fieldLabel, but using the form's wording for the given collection. */
+export function collectionFieldLabel(collection, field) {
+  return COLLECTION_LABEL_OVERRIDES[collection]?.[field] ?? fieldLabel(field)
+}
+
 /** "jobUrl" → "Job URL", "startDate" → "Start date". */
 export function fieldLabel(field) {
   if (LABEL_OVERRIDES[field]) return LABEL_OVERRIDES[field]
@@ -121,8 +139,8 @@ export function normalizeRecord(collection, input, { clearInapplicable = false }
 /* Record validation                                                   */
 /* ------------------------------------------------------------------ */
 
-function checkField(field, definition, value) {
-  const label = fieldLabel(field)
+function checkField(collection, field, definition, value) {
+  const label = collectionFieldLabel(collection, field)
   const isEmpty = value === null || value === undefined || (Array.isArray(value) && value.length === 0)
 
   if (definition.required && isEmpty) return `${label} is required.`
@@ -205,7 +223,7 @@ function crossFieldErrors(collection, record) {
     const typeLabel = record.type === 'work' ? 'work reviews' : 'interview reviews'
     for (const field of notApplicable) {
       const empty = JSON.stringify(record[field]) === JSON.stringify(defaultValueFor(definitions[field]))
-      if (!empty) add(field, `${fieldLabel(field)} does not apply to ${typeLabel}.`)
+      if (!empty) add(field, `${collectionFieldLabel(collection, field)} does not apply to ${typeLabel}.`)
     }
   }
 
@@ -234,7 +252,7 @@ export function validateRecord(collection, record, { workspace, requireSystemFie
   }
 
   for (const [field, definition] of Object.entries(definitions)) {
-    const message = checkField(field, definition, record[field])
+    const message = checkField(collection, field, definition, record[field])
     if (message) errors.push({ field, message })
   }
 

@@ -1,20 +1,24 @@
+import { lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import WelcomePage from './pages/WelcomePage.jsx'
-import CalendarPage from './pages/calendar/CalendarPage.jsx'
 import DashboardPage from './pages/dashboard/DashboardPage.jsx'
-import EnterpriseEventDetailPage from './pages/events/EnterpriseEventDetailPage.jsx'
-import EnterpriseEventsPage from './pages/events/EnterpriseEventsPage.jsx'
-import InboxPage from './pages/inbox/InboxPage.jsx'
-import ExperiencePage from './pages/experience/ExperiencePage.jsx'
-import KnowledgeDetailPage from './pages/knowledge/KnowledgeDetailPage.jsx'
-import KnowledgePage from './pages/knowledge/KnowledgePage.jsx'
-import OpportunitiesPage from './pages/opportunities/OpportunitiesPage.jsx'
-import OpportunityDetailPage from './pages/opportunities/OpportunityDetailPage.jsx'
-import HelpPage from './pages/help/HelpPage.jsx'
-import SettingsPage from './pages/settings/SettingsPage.jsx'
 import { useWorkspace } from './state/useWorkspace.js'
+
+// Dashboard (the landing page) and the welcome screen load with the app; every
+// other page is fetched when first opened (code splitting, V0.2 P9).
+const CalendarPage = lazy(() => import('./pages/calendar/CalendarPage.jsx'))
+const EnterpriseEventDetailPage = lazy(() => import('./pages/events/EnterpriseEventDetailPage.jsx'))
+const EnterpriseEventsPage = lazy(() => import('./pages/events/EnterpriseEventsPage.jsx'))
+const ExperiencePage = lazy(() => import('./pages/experience/ExperiencePage.jsx'))
+const HelpPage = lazy(() => import('./pages/help/HelpPage.jsx'))
+const InboxPage = lazy(() => import('./pages/inbox/InboxPage.jsx'))
+const KnowledgeDetailPage = lazy(() => import('./pages/knowledge/KnowledgeDetailPage.jsx'))
+const KnowledgePage = lazy(() => import('./pages/knowledge/KnowledgePage.jsx'))
+const OpportunitiesPage = lazy(() => import('./pages/opportunities/OpportunitiesPage.jsx'))
+const OpportunityDetailPage = lazy(() => import('./pages/opportunities/OpportunityDetailPage.jsx'))
+const SettingsPage = lazy(() => import('./pages/settings/SettingsPage.jsx'))
 
 /** Route table — 03_UI_Spec §3. First visit shows the welcome state (02 §A1). */
 export default function App() {

@@ -1,18 +1,33 @@
 import { describe, expect, it } from 'vitest'
-import { MAIN_NAV_ITEMS, NOT_FOUND_TITLE, SETTINGS_NAV_ITEM, getPageTitle } from './navigation.js'
+import { MAIN_NAV_ITEMS, NAV_GROUPS, NOT_FOUND_TITLE, SETTINGS_NAV_ITEM, getPageTitle, groupNavItems } from './navigation.js'
 
 describe('navigation config', () => {
-  it('lists main navigation in the order defined by the UI spec', () => {
+  it('lists main navigation in the order defined by D18', () => {
     expect(MAIN_NAV_ITEMS.map((item) => item.label)).toEqual([
       'Dashboard',
       'Opportunities',
+      'Enterprise Events',
       'Knowledge Library',
       'Experience Hub',
-      'Career Calendar',
-      'Enterprise Events',
       'Career Inbox',
+      'Career Calendar',
     ])
     expect(SETTINGS_NAV_ITEM.path).toBe('/settings')
+  })
+
+  it('groups the sidebar: Dashboard first, then Job Search, Growth, Planning', () => {
+    expect(groupNavItems().map(({ group, items }) => [group?.label ?? null, items.map((item) => item.label)])).toEqual([
+      [null, ['Dashboard']],
+      ['Job Search', ['Opportunities', 'Enterprise Events']],
+      ['Growth', ['Knowledge Library', 'Experience Hub']],
+      ['Planning', ['Career Inbox', 'Career Calendar']],
+    ])
+  })
+
+  it('puts every item in a known group or none', () => {
+    const keys = new Set(NAV_GROUPS.map((group) => group.key))
+    expect(MAIN_NAV_ITEMS.every((item) => !item.group || keys.has(item.group))).toBe(true)
+    expect(groupNavItems([{ key: 'x', label: 'X', path: '/x' }])).toEqual([{ group: null, items: [{ key: 'x', label: 'X', path: '/x' }] }])
   })
 })
 

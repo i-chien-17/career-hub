@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { MAIN_NAV_ITEMS, SETTINGS_NAV_ITEM } from '../../config/navigation.js'
+import { SETTINGS_NAV_ITEM, groupNavItems } from '../../config/navigation.js'
 
 const NAV_ICONS = {
   dashboard: LayoutDashboard,
@@ -65,11 +65,20 @@ export default function Sidebar({ id, isOpen, onClose, onDismiss, closeButtonRef
       </div>
 
       <nav className="sidebar-nav">
-        <ul className="sidebar-list">
-          {MAIN_NAV_ITEMS.map((item) => (
-            <SidebarLink key={item.key} item={item} onNavigate={onClose} />
-          ))}
-        </ul>
+        {groupNavItems().map(({ group, items }) => (
+          <div key={group?.key ?? 'main'} className="sidebar-group">
+            {group && (
+              <p id={`nav-group-${group.key}`} className="sidebar-group-label">
+                {group.label}
+              </p>
+            )}
+            <ul className="sidebar-list" aria-labelledby={group ? `nav-group-${group.key}` : undefined}>
+              {items.map((item) => (
+                <SidebarLink key={item.key} item={item} onNavigate={onClose} />
+              ))}
+            </ul>
+          </div>
+        ))}
         <ul className="sidebar-list sidebar-list--bottom">
           <SidebarLink item={SETTINGS_NAV_ITEM} onNavigate={onClose} />
         </ul>

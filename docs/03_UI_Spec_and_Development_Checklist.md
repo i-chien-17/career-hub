@@ -78,6 +78,8 @@ Order:
 6. Career Calendar
 7. Settings (anchored near the bottom)
 
+> V0.2 update: the sidebar is grouped (Dashboard; Job Search; Growth; Planning) — see 04_V0.2_Product_Spec §9.2 D18.
+
 The current page should have a clear selected state. Each navigation item should have a consistent icon and text label.
 
 ### 2.2 Top bar

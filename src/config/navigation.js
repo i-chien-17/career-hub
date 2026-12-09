@@ -1,17 +1,32 @@
 /**
  * Navigation and page-title configuration (pure data + functions, no React).
- * Order follows 03_UI_Spec §2.1.
+ * Order follows 03_UI_Spec §2.1, regrouped in V0.2 (04 §9.2 D18).
  */
 
 export const MAIN_NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', path: '/' },
-  { key: 'opportunities', label: 'Opportunities', path: '/opportunities' },
-  { key: 'knowledge', label: 'Knowledge Library', path: '/knowledge' },
-  { key: 'experience', label: 'Experience Hub', path: '/experience' },
-  { key: 'calendar', label: 'Career Calendar', path: '/calendar' },
-  { key: 'events', label: 'Enterprise Events', path: '/events' },
-  { key: 'inbox', label: 'Career Inbox', path: '/inbox' },
+  { key: 'opportunities', label: 'Opportunities', path: '/opportunities', group: 'jobSearch' },
+  { key: 'events', label: 'Enterprise Events', path: '/events', group: 'jobSearch' },
+  { key: 'knowledge', label: 'Knowledge Library', path: '/knowledge', group: 'growth' },
+  { key: 'experience', label: 'Experience Hub', path: '/experience', group: 'growth' },
+  { key: 'inbox', label: 'Career Inbox', path: '/inbox', group: 'planning' },
+  { key: 'calendar', label: 'Career Calendar', path: '/calendar', group: 'planning' },
 ]
+
+/** Sidebar sections (V0.2 D18). Items without a group (Dashboard) come first, unheaded. */
+export const NAV_GROUPS = [
+  { key: 'jobSearch', label: 'Job Search' },
+  { key: 'growth', label: 'Growth' },
+  { key: 'planning', label: 'Planning' },
+]
+
+/** [{ group: null | { key, label }, items }] in display order. */
+export function groupNavItems(items = MAIN_NAV_ITEMS) {
+  return [
+    { group: null, items: items.filter((item) => !item.group) },
+    ...NAV_GROUPS.map((group) => ({ group, items: items.filter((item) => item.group === group.key) })),
+  ].filter((section) => section.items.length > 0)
+}
 
 /** Anchored near the bottom of the sidebar. */
 export const SETTINGS_NAV_ITEM = { key: 'settings', label: 'Settings', path: '/settings' }

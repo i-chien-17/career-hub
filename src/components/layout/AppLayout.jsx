@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { getPageTitle } from '../../config/navigation.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import DataErrorScreen from '../workspace/DataErrorScreen.jsx'
+import PageErrorBoundary from './PageErrorBoundary.jsx'
 import Sidebar from './Sidebar.jsx'
 import TopBar from './TopBar.jsx'
 
@@ -100,7 +101,21 @@ export default function AppLayout() {
           navId={NAV_ID}
         />
         <main id="main-content" className="app-content" tabIndex={-1}>
-          {status === 'ready' ? <Outlet /> : <DataErrorScreen />}
+          {status === 'ready' ? (
+            <PageErrorBoundary resetKey={pathname}>
+              <Suspense
+                fallback={
+                  <p className="page-loading" role="status">
+                    Loading…
+                  </p>
+                }
+              >
+                <Outlet />
+              </Suspense>
+            </PageErrorBoundary>
+          ) : (
+            <DataErrorScreen />
+          )}
         </main>
       </div>
     </div>

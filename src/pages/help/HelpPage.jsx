@@ -18,15 +18,15 @@ const SECTIONS = [
 const MODULES = [
   { to: '/', name: 'Dashboard', text: "Today's priorities, upcoming deadlines and events, and recent activity. Quick Add creates any record." },
   { to: '/opportunities', name: 'Opportunities', text: 'Jobs, internships, and programs you track, with status, deadline, and an optional evaluation.' },
+  { to: '/events', name: 'Enterprise Events', text: 'Company briefings, career fairs, company visits, and workshops, with registration deadlines.' },
   { to: '/knowledge', name: 'Knowledge Library', text: 'Articles, industry research, and skill notes, linkable to your internships and projects.' },
   {
     to: '/experience',
     name: 'Experience Hub',
     text: 'Internships, projects, reviews (lessons learned), resume versions, and your career profile.',
   },
-  { to: '/calendar', name: 'Career Calendar', text: 'A month view of everything with a date. It can be exported as an .ics file.' },
-  { to: '/events', name: 'Enterprise Events', text: 'Company briefings, career fairs, company visits, and workshops, with registration deadlines.' },
   { to: '/inbox', name: 'Career Inbox', text: 'A quick place for ideas, questions, and resources to sort out later.' },
+  { to: '/calendar', name: 'Career Calendar', text: 'A month view of everything with a date. It can be exported as an .ics file.' },
   { to: '/settings', name: 'Settings', text: 'Backups, workspaces, evaluation weights, and these tips.' },
 ]
 
