@@ -15,6 +15,7 @@ import { formatPeriod, sortByPeriod } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
 import ProjectFormModal from './ProjectFormModal.jsx'
+import RelatedKnowledge from './RelatedKnowledge.jsx'
 
 // Projects have no "ongoing" meaning for a missing end date (02 §B6).
 const period = (p) => formatPeriod(p.startDate, p.endDate, { openEndLabel: null })
@@ -98,21 +99,24 @@ export default function ProjectsTab() {
         onDelete={dialogs.openDelete}
       >
         {viewing && (
-          <DetailList
-            items={[
-              { label: 'Objective', value: viewing.objective, wide: true },
-              { label: 'Contribution', value: viewing.contribution, wide: true },
-              { label: 'Methods', value: tags(viewing.methods, 'Methods') },
-              { label: 'Tools', value: tags(viewing.tools, 'Tools') },
-              { label: 'Skills', value: tags(viewing.skills, 'Skills') },
-              { label: 'Results', value: viewing.results, wide: true },
-              { label: 'Reflection', value: viewing.reflection, wide: true },
-              { label: 'GitHub', value: viewing.githubUrl && <ExternalLink href={viewing.githubUrl} /> },
-              { label: 'Demo', value: viewing.demoUrl && <ExternalLink href={viewing.demoUrl} /> },
-              { label: 'Tags', value: tags(viewing.tags, 'Tags'), wide: true },
-              { label: 'Last updated', value: formatTimestamp(viewing.updatedAt) },
-            ]}
-          />
+          <>
+            <DetailList
+              items={[
+                { label: 'Objective', value: viewing.objective, wide: true },
+                { label: 'Contribution', value: viewing.contribution, wide: true },
+                { label: 'Methods', value: tags(viewing.methods, 'Methods') },
+                { label: 'Tools', value: tags(viewing.tools, 'Tools') },
+                { label: 'Skills', value: tags(viewing.skills, 'Skills') },
+                { label: 'Results', value: viewing.results, wide: true },
+                { label: 'Reflection', value: viewing.reflection, wide: true },
+                { label: 'GitHub', value: viewing.githubUrl && <ExternalLink href={viewing.githubUrl} /> },
+                { label: 'Demo', value: viewing.demoUrl && <ExternalLink href={viewing.demoUrl} /> },
+                { label: 'Tags', value: tags(viewing.tags, 'Tags'), wide: true },
+                { label: 'Last updated', value: formatTimestamp(viewing.updatedAt) },
+              ]}
+            />
+            <RelatedKnowledge collection="projects" record={viewing} />
+          </>
         )}
       </RecordViewModal>
 

@@ -8,7 +8,18 @@ import DetailList from '../../components/ui/DetailList.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import ExternalLink from '../../components/ui/ExternalLink.jsx'
 import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.jsx'
+import LinkedRecords from '../../components/workspace/LinkedRecords.jsx'
 import { KNOWLEDGE_CATEGORIES, getLabel } from '../../data/schema.js'
+import { useKnowledgeLink } from '../../hooks/useKnowledgeLink.js'
+import {
+  experienceHref,
+  experienceKey,
+  experienceLabel,
+  experiencePeriod,
+  getLinkedExperiences,
+  linkableExperienceOptions,
+  parseExperienceKey,
+} from '../../selectors/knowledgeLinks.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
 import KnowledgeFormModal from './KnowledgeFormModal.jsx'
@@ -21,6 +32,7 @@ export default function KnowledgeDetailPage() {
   const { workspace } = useWorkspace()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const setLink = useKnowledgeLink()
 
   const item = workspace.knowledgeItems.find((k) => k.id === id)
 
@@ -116,6 +128,35 @@ export default function KnowledgeDetailPage() {
           />
         </section>
 
+        <LinkedRecords
+          className="card detail-section"
+          title="Related experience"
+          addLabel="Add Related Experience"
+          selectLabel="Internship or project"
+          emptyText="No internships or projects linked yet. Link the experience this article informed."
+          noOptionsText={
+            workspace.internships.length + workspace.projects.length === 0
+              ? 'There are no internships or projects yet. Add one in Experience Hub first.'
+              : 'All internships and projects are already linked.'
+          }
+          items={getLinkedExperiences(workspace, item).map(({ collection, record }) => ({
+            key: experienceKey(collection, record.id),
+            href: experienceHref(collection, record.id),
+            label: experienceLabel(collection, record),
+            meta: [collection === 'internships' ? 'Internship' : 'Project', experiencePeriod(collection, record)]
+              .filter(Boolean)
+              .join(' · '),
+          }))}
+          groups={linkableExperienceOptions(workspace, item)}
+          onAdd={(value) => {
+            const { collection, id: experienceId } = parseExperienceKey(value)
+            return setLink(item.id, collection, experienceId, true)
+          }}
+          onRemove={(key) => {
+            const { collection, id: experienceId } = parseExperienceKey(key)
+            return setLink(item.id, collection, experienceId, false)
+          }}
+        />
       </div>
 
       <p className="record-timestamps text-muted">

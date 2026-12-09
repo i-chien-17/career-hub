@@ -15,6 +15,7 @@ import { formatPeriod, mergeUnique, sortByPeriod } from '../../selectors/experie
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
 import InternshipFormModal from './InternshipFormModal.jsx'
+import RelatedKnowledge from './RelatedKnowledge.jsx'
 
 const label = (i) => `${i.company} · ${i.position}`
 
@@ -93,20 +94,23 @@ export default function InternshipsTab() {
         onDelete={dialogs.openDelete}
       >
         {viewing && (
-          <DetailList
-            items={[
-              { label: 'Description', value: viewing.description, wide: true },
-              { label: 'Responsibilities', value: viewing.responsibilities.length > 0 && <BulletList items={viewing.responsibilities} />, wide: true },
-              { label: 'Tools', value: viewing.tools.length > 0 && <TagList tags={viewing.tools} label="Tools" /> },
-              { label: 'Skills', value: viewing.skills.length > 0 && <TagList tags={viewing.skills} label="Skills" /> },
-              { label: 'Problems', value: viewing.problems, wide: true },
-              { label: 'Solutions', value: viewing.solutions, wide: true },
-              { label: 'Outcomes', value: viewing.outcomes, wide: true },
-              { label: 'Reflection', value: viewing.reflection, wide: true },
-              { label: 'Tags', value: viewing.tags.length > 0 && <TagList tags={viewing.tags} />, wide: true },
-              { label: 'Last updated', value: formatTimestamp(viewing.updatedAt) },
-            ]}
-          />
+          <>
+            <DetailList
+              items={[
+                { label: 'Description', value: viewing.description, wide: true },
+                { label: 'Responsibilities', value: viewing.responsibilities.length > 0 && <BulletList items={viewing.responsibilities} />, wide: true },
+                { label: 'Tools', value: viewing.tools.length > 0 && <TagList tags={viewing.tools} label="Tools" /> },
+                { label: 'Skills', value: viewing.skills.length > 0 && <TagList tags={viewing.skills} label="Skills" /> },
+                { label: 'Problems', value: viewing.problems, wide: true },
+                { label: 'Solutions', value: viewing.solutions, wide: true },
+                { label: 'Outcomes', value: viewing.outcomes, wide: true },
+                { label: 'Reflection', value: viewing.reflection, wide: true },
+                { label: 'Tags', value: viewing.tags.length > 0 && <TagList tags={viewing.tags} />, wide: true },
+                { label: 'Last updated', value: formatTimestamp(viewing.updatedAt) },
+              ]}
+            />
+            <RelatedKnowledge collection="internships" record={viewing} />
+          </>
         )}
       </RecordViewModal>
 
