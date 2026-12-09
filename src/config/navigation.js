@@ -16,6 +16,9 @@ export const MAIN_NAV_ITEMS = [
 /** Anchored near the bottom of the sidebar. */
 export const SETTINGS_NAV_ITEM = { key: 'settings', label: 'Settings', path: '/settings' }
 
+/** Not in the sidebar; reached from Settings and first-use tips (04 §3.6). */
+export const HELP_PAGE = { key: 'help', label: 'Help & Guide', path: '/help' }
+
 export const NOT_FOUND_TITLE = 'Page Not Found'
 
 const DETAIL_TITLES = {
@@ -37,7 +40,7 @@ export function getPageTitle(pathname) {
   if (segments.length === 0) return 'Dashboard'
 
   const [section, id, ...rest] = segments
-  const item = [...MAIN_NAV_ITEMS, SETTINGS_NAV_ITEM].find((nav) => nav.path === `/${section}`)
+  const item = [...MAIN_NAV_ITEMS, SETTINGS_NAV_ITEM, HELP_PAGE].find((nav) => nav.path === `/${section}`)
   if (!item) return NOT_FOUND_TITLE
 
   if (id === undefined) return item.label

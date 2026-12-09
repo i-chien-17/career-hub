@@ -28,6 +28,7 @@ describe('getPageTitle', () => {
     ['/events', 'Enterprise Events'],
     ['/inbox', 'Career Inbox'],
     ['/settings', 'Settings'],
+    ['/help', 'Help & Guide'],
   ])('returns the section title for %j', (pathname, title) => {
     expect(getPageTitle(pathname)).toBe(title)
   })
@@ -42,6 +43,7 @@ describe('getPageTitle', () => {
     expect(getPageTitle('/unknown')).toBe(NOT_FOUND_TITLE)
     expect(getPageTitle('/calendar/2026')).toBe(NOT_FOUND_TITLE)
     expect(getPageTitle('/inbox/123')).toBe(NOT_FOUND_TITLE)
+    expect(getPageTitle('/help/evaluation')).toBe(NOT_FOUND_TITLE)
     expect(getPageTitle('/opportunities/1/extra')).toBe(NOT_FOUND_TITLE)
   })
 })

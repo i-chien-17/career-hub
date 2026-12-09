@@ -45,6 +45,8 @@ import KnowledgeFormModal from '../knowledge/KnowledgeFormModal.jsx'
 import OpportunityFormModal from '../opportunities/OpportunityFormModal.jsx'
 import DashboardList from './DashboardList.jsx'
 import QuickAdd from './QuickAdd.jsx'
+import TipBanner from '../../components/ui/TipBanner.jsx'
+import { TIP_IDS } from '../../config/tips.js'
 
 const FORMS = {
   opportunity: OpportunityFormModal,
@@ -131,6 +133,11 @@ export default function DashboardPage() {
           </Button>
         }
       />
+
+      <TipBanner id={TIP_IDS.welcome} title="New to Career Hub?" learnMoreTo="/help">
+        The guide explains what each section is for, how the Priority Score works, and how to back up your data — everything is
+        stored only in this browser.
+      </TipBanner>
 
       <div className="stat-grid">
         <StatCard label="Saved Opportunities" value={metrics.savedOpportunities} icon={Briefcase} to="/opportunities" hint="All tracked opportunities" />

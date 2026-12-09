@@ -1899,3 +1899,82 @@ ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--sp
 
 /* ---------- V0.2 Dashboard additions (D17) ---------- */
 .dashboard-count--neutral { background: var(--color-primary-soft); color: var(--color-primary-hover); }
+
+/* ---------- First-use tips (V0.2 §3.6) ---------- */
+.tip-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  border: 1px solid var(--color-primary-soft);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.tip-banner-icon { flex-shrink: 0; margin-top: 2px; color: var(--color-primary); }
+.tip-banner-body { flex: 1 1 auto; min-width: 0; }
+.tip-banner-title { margin: 0 0 var(--space-1); font-weight: 600; }
+.tip-banner-text { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.tip-banner-link { color: var(--color-primary); font-weight: 500; white-space: nowrap; }
+.tip-banner-close { flex-shrink: 0; width: 32px; height: 32px; margin-top: -4px; color: var(--color-text-secondary); }
+.tip-banner-close:hover { background: var(--color-bg); color: var(--color-text); }
+
+/* ---------- Help & Guide ---------- */
+.help-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: var(--space-4);
+  align-items: start;
+  max-width: 1100px;
+}
+
+.help-toc { order: 2; position: sticky; top: var(--space-4); }
+.help-toc-title { margin: 0 0 var(--space-2); font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-secondary); }
+.help-toc ol { margin: 0; padding-left: 1.2em; font-size: var(--font-size-sm); }
+.help-toc li + li { margin-top: var(--space-2); }
+.help-toc a { display: inline-block; color: var(--color-primary); }
+
+.help-sections { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.help-section { scroll-margin-top: var(--space-4); line-height: 1.6; }
+.help-section p { margin: 0 0 var(--space-3); }
+.help-section ul { margin: 0; padding-left: 1.2em; }
+.help-section li + li { margin-top: var(--space-2); }
+.help-section a { color: var(--color-primary); }
+
+.help-callout {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+.help-modules { display: grid; gap: var(--space-3); margin: 0; }
+.help-modules dt { font-weight: 600; }
+.help-modules dd { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+
+.help-table {
+  width: 100%;
+  margin-bottom: var(--space-3);
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+.help-table th,
+.help-table td { padding: var(--space-2); border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.help-table thead th { color: var(--color-text-secondary); font-size: var(--font-size-xs); font-weight: 600; }
+.help-table tbody th { font-weight: 600; white-space: nowrap; }
+.help-table td:last-child { text-align: right; white-space: nowrap; }
+.help-table thead th:last-child { text-align: right; }
+
+@media (max-width: 900px) {
+  .help-layout { grid-template-columns: minmax(0, 1fr); }
+  .help-toc { order: 0; position: static; }
+}
+
+@media (max-width: 560px) {
+  .help-table thead { display: none; }
+  .help-table tr { display: grid; grid-template-columns: 1fr auto; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
+  .help-table th,
+  .help-table td { padding: 2px 0; border: 0; }
+  .help-table td:not(:last-child) { grid-column: 1 / -1; grid-row: 2; color: var(--color-text-secondary); }
+}

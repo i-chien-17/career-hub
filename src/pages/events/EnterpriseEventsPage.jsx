@@ -28,6 +28,8 @@ import { pluralize } from '../../utils/format.js'
 import EnterpriseEventFormModal from './EnterpriseEventFormModal.jsx'
 import EventStatusSelect from './EventStatusSelect.jsx'
 import RegistrationCell from './RegistrationCell.jsx'
+import TipBanner from '../../components/ui/TipBanner.jsx'
+import { TIP_IDS } from '../../config/tips.js'
 
 /**
  * Enterprise Events list (V0.2 §3.3). Filters live in the URL:
@@ -103,6 +105,11 @@ export default function EnterpriseEventsPage() {
           </Button>
         }
       />
+
+      <TipBanner id={TIP_IDS.events} title="Enterprise events and the calendar" learnMoreTo="/help#calendar-and-events">
+        Events you add here, and their registration deadlines, show up on the Career Calendar automatically. Use your notes for
+        preparation before the event and your reflection afterwards.
+      </TipBanner>
 
       <div className="list-panel">
         <div className="toolbar">

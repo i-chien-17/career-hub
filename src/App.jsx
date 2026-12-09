@@ -12,6 +12,7 @@ import KnowledgeDetailPage from './pages/knowledge/KnowledgeDetailPage.jsx'
 import KnowledgePage from './pages/knowledge/KnowledgePage.jsx'
 import OpportunitiesPage from './pages/opportunities/OpportunitiesPage.jsx'
 import OpportunityDetailPage from './pages/opportunities/OpportunityDetailPage.jsx'
+import HelpPage from './pages/help/HelpPage.jsx'
 import SettingsPage from './pages/settings/SettingsPage.jsx'
 import { useWorkspace } from './state/useWorkspace.js'
 
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="events/:id" element={<EnterpriseEventDetailPage />} />
         <Route path="inbox" element={<InboxPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="help" element={<HelpPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

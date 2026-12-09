@@ -33,6 +33,8 @@ import CalendarItemChip from './CalendarItemChip.jsx'
 import EventFormModal from './EventFormModal.jsx'
 import ExportCalendarModal from './ExportCalendarModal.jsx'
 import MonthGrid from './MonthGrid.jsx'
+import TipBanner from '../../components/ui/TipBanner.jsx'
+import { TIP_IDS } from '../../config/tips.js'
 
 /**
  * Career Calendar (03 §3.5). URL: ?month=YYYY-MM (default: this month),
@@ -116,6 +118,11 @@ export default function CalendarPage() {
           </>
         }
       />
+
+      <TipBanner id={TIP_IDS.calendar} title="What appears on this calendar" learnMoreTo="/help#calendar-and-events">
+        Events you add here are calendar events. Enterprise events and opportunity deadlines are added automatically from their own
+        sections, so there is no need to enter them twice.
+      </TipBanner>
 
       <div className="calendar-layout">
         <section className="card calendar-month" aria-labelledby="calendar-month-label">

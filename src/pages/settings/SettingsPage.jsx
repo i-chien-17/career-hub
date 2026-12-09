@@ -1,6 +1,6 @@
-import { Download, HardDrive, RotateCcw, ShieldCheck } from 'lucide-react'
+import { BookOpenText, Download, HardDrive, Lightbulb, RotateCcw, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
 import Button from '../../components/ui/Button.jsx'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx'
@@ -19,7 +19,7 @@ const formatWhen = (iso) => {
 
 /** Settings (03 §3.6): data management, workspaces and Demo, privacy and storage. */
 export default function SettingsPage() {
-  const { active, personalExists, meta, exportPersonal, switchWorkspace, createPersonal, resetDemo } = useWorkspace()
+  const { active, personalExists, meta, exportPersonal, switchWorkspace, createPersonal, resetDemo, resetTips } = useWorkspace()
   const { showToast } = useToast()
   const [confirmingReset, setConfirmingReset] = useState(false)
   const { hash } = useLocation()
@@ -51,6 +51,49 @@ export default function SettingsPage() {
       <PageHeader title="Settings" description="Data management, workspaces, evaluation weights, and storage information." />
 
       <div className="settings-sections">
+        <section className="card settings-section" aria-labelledby="settings-help">
+          <h2 id="settings-help" className="section-title">
+            <BookOpenText size={18} aria-hidden="true" />
+            Help and Guide
+          </h2>
+          <div className="settings-action">
+            <div>
+              <h3 className="settings-action-title">Usage guide</h3>
+              <p className="settings-action-text">
+                What each section is for, how the Priority Score works, calendar export, and how your data is stored.
+              </p>
+            </div>
+            <div className="settings-action-controls">
+              <Link className="btn btn--secondary btn--md" to="/help">
+                <BookOpenText size={16} aria-hidden="true" />
+                Open Help &amp; Guide
+              </Link>
+            </div>
+          </div>
+          <div className="settings-action">
+            <div>
+              <h3 className="settings-action-title">First-use tips</h3>
+              <p className="settings-action-text">
+                {meta.dismissedTips.length > 0
+                  ? `You have closed ${meta.dismissedTips.length} ${meta.dismissedTips.length === 1 ? 'tip' : 'tips'}. Show them again on their pages.`
+                  : 'Short tips appear on some pages until you close them.'}
+              </p>
+            </div>
+            <div className="settings-action-controls">
+              <Button
+                icon={Lightbulb}
+                disabled={meta.dismissedTips.length === 0}
+                onClick={() => {
+                  resetTips()
+                  showToast({ message: 'Tips will be shown again.' })
+                }}
+              >
+                Show Tips Again
+              </Button>
+            </div>
+          </div>
+        </section>
+
         <section className="card settings-section" aria-labelledby="settings-data">
           <h2 id="settings-data" className="section-title">
             <HardDrive size={18} aria-hidden="true" />

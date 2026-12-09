@@ -39,6 +39,8 @@ import { useWorkspace } from '../../state/useWorkspace.js'
 import { getLocalToday } from '../../utils/date.js'
 import { describeDeadline, formatDate, formatTimestamp, pluralize } from '../../utils/format.js'
 import OpportunityFormModal from './OpportunityFormModal.jsx'
+import TipBanner from '../../components/ui/TipBanner.jsx'
+import { TIP_IDS } from '../../config/tips.js'
 
 /** Groups that are not quick tabs appear as a removable chip (03 §3.2). */
 const CHIP_GROUPS = Object.keys(STATUS_GROUPS).filter((key) => !QUICK_TAB_GROUPS.includes(key))
@@ -122,6 +124,11 @@ export default function OpportunitiesPage() {
           </Button>
         }
       />
+
+      <TipBanner id={TIP_IDS.evaluation} title="About the Priority Score" learnMoreTo="/help#evaluation">
+        Rate an opportunity on five dimensions to get a score from 20 to 100. It reflects how much you want to pursue it — not
+        your chance of getting an offer.
+      </TipBanner>
 
       <Tabs
         tabs={tabs}

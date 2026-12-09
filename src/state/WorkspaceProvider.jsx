@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { addDismissedTip } from '../config/tips.js'
 import * as ops from '../data/workspaceOps.js'
 import { createStorageService } from '../services/storageService.js'
 import * as store from '../services/workspaceStore.js'
@@ -22,6 +23,8 @@ const NOT_READY = { ok: false, errors: [], message: 'No workspace is open.' }
  *     (forms use it to show a notice without clearing their input, 02 §C3)
  *   meta — { activeWorkspace, lastExportAt, lastImportAt, dismissedTips } for Settings
  *   updateEvaluationWeights(weights) — saves the active workspace's evaluation weights
+ *   dismissTip(id) / resetTips() — first-use tips (meta.dismissedTips); a failed
+ *     write still hides the tip for this session so it never blocks the page
  */
 export default function WorkspaceProvider({ children, service: injectedService }) {
   const service = useMemo(() => injectedService ?? createStorageService(), [injectedService])
@@ -218,6 +221,20 @@ export default function WorkspaceProvider({ children, service: injectedService }
     return current.workspace ? ops.countReferences(current.workspace, collection, id) : []
   }, [])
 
+  /* ---------------- first-use tips (04 §3.6) ---------------- */
+
+  const writeDismissedTips = useCallback(
+    (update) => {
+      const stored = service.readMeta()
+      service.writeMeta({ ...stored, dismissedTips: update(stored.dismissedTips) })
+      setMeta((previous) => ({ ...previous, dismissedTips: update(previous.dismissedTips) }))
+    },
+    [service],
+  )
+
+  const dismissTip = useCallback((id) => writeDismissedTips((list) => addDismissedTip(list, id)), [writeDismissedTips])
+  const resetTips = useCallback(() => writeDismissedTips(() => []), [writeDismissedTips])
+
   /* ---------------- changes from other tabs (02 §C3) ---------------- */
 
   useEffect(
@@ -271,6 +288,8 @@ export default function WorkspaceProvider({ children, service: injectedService }
       deleteRecord,
       countReferences,
       updateEvaluationWeights,
+      dismissTip,
+      resetTips,
     }),
     [
       state,
@@ -290,6 +309,8 @@ export default function WorkspaceProvider({ children, service: injectedService }
       deleteRecord,
       countReferences,
       updateEvaluationWeights,
+      dismissTip,
+      resetTips,
     ],
   )
 
