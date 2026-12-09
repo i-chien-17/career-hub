@@ -68,6 +68,22 @@ describe('getDashboardMetrics (02 §B13)', () => {
 })
 
 describe('getUpcomingDeadlines', () => {
+  it('includes registration deadlines of saved enterprise events only (V0.2)', () => {
+    const ee = (id, overrides) => ({ id, title: `Fair ${id}`, startDate: '2026-12-30', registrationDeadline: '2026-12-10', status: 'saved', ...overrides })
+    const workspace = ws({
+      enterpriseEvents: [
+        ee('saved'),
+        ee('registered', { status: 'registered' }),
+        ee('cancelled', { status: 'cancelled' }),
+        ee('late', { registrationDeadline: '2026-12-23' }),
+        ee('none', { registrationDeadline: null }),
+      ],
+    })
+    const items = getUpcomingDeadlines(workspace, TODAY)
+    expect(items).toEqual([{ key: 'registration:saved', date: '2026-12-10', title: 'Fair saved', source: 'registration', eventId: 'saved' }])
+    expect(getDashboardMetrics(workspace, TODAY).upcomingDeadlines).toBe(1)
+  })
+
   it('window is [today, today + 14] inclusive', () => {
     const workspace = ws({
       opportunities: [

@@ -1090,7 +1090,8 @@ body:has(dialog[open]) {
   cursor: pointer;
 }
 
-.link-button.record-link {
+.link-button.record-link,
+.record-link--stacked {
   display: inline-flex;
   flex-direction: column;
 }
@@ -1799,3 +1800,31 @@ body:has(dialog[open]) {
 }
 
 .linked-records-empty { margin: 0; font-size: var(--font-size-sm); }
+
+/* ---------- V0.2 Enterprise Events ---------- */
+
+/* Enterprise events on the calendar: solid teal; registration deadlines: outlined teal. */
+.cal-chip--enterprise { background: #e1f2f1; color: #1f5550; }
+.cal-chip--derived.cal-chip--registration,
+.cal-chip--legend.cal-chip--registration {
+  border-color: #7fb3ae;
+  background: var(--color-surface);
+  color: #1f5550;
+}
+.cal-chip--legend.cal-chip--enterprise { border-color: transparent; }
+
+ul.calendar-legend {
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--space-1); }
+
+.event-status { font-weight: 500; }
+.event-status--saved { background-color: #f1f3f5; }
+.event-status--registered { background-color: var(--color-primary-soft); color: var(--color-primary-hover); }
+.event-status--attended { background-color: #e6f4ea; color: #2f6b3f; }
+.event-status--cancelled { background-color: #f1f3f5; color: #5f6873; }
+
+.detail-summary-link { display: inline-flex; align-items: center; gap: var(--space-1); }

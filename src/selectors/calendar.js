@@ -92,35 +92,74 @@ export function deriveDeadlineItems(opportunities, events) {
 }
 
 /**
- * Common shape for the grid and agenda:
- * { key, kind: 'event' | 'deadline', title, startDate, endDate, allDay,
- *   startTime, endTime, event?, deadline? }
+ * Registration deadlines of enterprise events (V0.2 D9): read-only derived
+ * items. Cancelled events have none. `isDone` (already registered, attended)
+ * mutes the item and keeps it out of the agenda, like closed deadlines.
  */
-export function toCalendarItems(events, deadlines) {
+export function deriveRegistrationItems(enterpriseEvents) {
+  return enterpriseEvents
+    .filter((e) => e.status !== 'cancelled' && isValidDateString(e.registrationDeadline))
+    .map((e) => ({
+      source: 'registration',
+      eventId: e.id,
+      date: e.registrationDeadline,
+      title: e.title,
+      status: e.status,
+      isDone: e.status !== 'saved',
+    }))
+}
+
+const spanOf = (record) => ({
+  startDate: record.startDate,
+  endDate: record.endDate && compareDateStrings(record.endDate, record.startDate) > 0 ? record.endDate : record.startDate,
+  allDay: record.allDay,
+  startTime: record.allDay ? null : record.startTime,
+  endTime: record.allDay ? null : record.endTime,
+})
+
+const oneDay = (date) => ({ startDate: date, endDate: date, allDay: true, startTime: null, endTime: null })
+
+/**
+ * Common shape for the grid and agenda:
+ * { key, kind, title, startDate, endDate, allDay, startTime, endTime, … }
+ *   kind 'event'        → calendar event (event)
+ *   kind 'deadline'     → derived opportunity deadline (deadline)
+ *   kind 'enterprise'   → enterprise event projected read-only (enterpriseEvent, V0.2 §3.3)
+ *   kind 'registration' → derived registration deadline (registration, D9)
+ * Enterprise events are never copied into calendarEvents.
+ */
+export function toCalendarItems(events, deadlines, enterpriseEvents = [], registrations = []) {
   return [
-    ...events.map((event) => ({
-      key: `event:${event.id}`,
-      kind: 'event',
-      title: event.title,
-      startDate: event.startDate,
-      endDate: event.endDate && compareDateStrings(event.endDate, event.startDate) > 0 ? event.endDate : event.startDate,
-      allDay: event.allDay,
-      startTime: event.allDay ? null : event.startTime,
-      endTime: event.allDay ? null : event.endTime,
-      event,
-    })),
+    ...events.map((event) => ({ key: `event:${event.id}`, kind: 'event', title: event.title, ...spanOf(event), event })),
     ...deadlines.map((deadline) => ({
       key: `deadline:${deadline.opportunityId}`,
       kind: 'deadline',
       title: deadline.title,
-      startDate: deadline.date,
-      endDate: deadline.date,
-      allDay: true,
-      startTime: null,
-      endTime: null,
+      ...oneDay(deadline.date),
       deadline,
     })),
+    ...enterpriseEvents.map((enterpriseEvent) => ({
+      key: `enterprise:${enterpriseEvent.id}`,
+      kind: 'enterprise',
+      title: enterpriseEvent.title,
+      ...spanOf(enterpriseEvent),
+      enterpriseEvent,
+    })),
+    ...registrations.map((registration) => ({
+      key: `registration:${registration.eventId}`,
+      kind: 'registration',
+      title: registration.title,
+      ...oneDay(registration.date),
+      registration,
+    })),
   ]
+}
+
+/** All calendar items of a workspace: events, opportunity deadlines, enterprise events, registrations. */
+export function buildWorkspaceCalendarItems(workspace) {
+  const events = workspace.calendarEvents
+  const enterprise = workspace.enterpriseEvents ?? []
+  return toCalendarItems(events, deriveDeadlineItems(workspace.opportunities, events), enterprise, deriveRegistrationItems(enterprise))
 }
 
 /** Sort: start date, then all-day before timed, then start time, then title (03 §3.5, 02 §B10). */
@@ -155,14 +194,27 @@ export function placeItemsByDay(items, from, to) {
 
 /**
  * Upcoming agenda (03 §3.5, 02 §B13): items still running today or later.
- * Cancelled events are excluded unless includeCancelled; terminal-status
- * derived deadlines are always excluded.
+ * Cancelled events (calendar and enterprise) are excluded unless
+ * includeCancelled; terminal-status derived deadlines and registration
+ * deadlines that are done are always excluded.
  */
 export function buildAgenda(items, today, { includeCancelled = false } = {}) {
   return items
     .filter((item) => compareDateStrings(item.endDate, today) >= 0)
-    .filter((item) => (item.kind === 'deadline' ? !item.deadline.isTerminal : includeCancelled || item.event.status !== 'cancelled'))
+    .filter((item) => {
+      if (item.kind === 'deadline') return !item.deadline.isTerminal
+      if (item.kind === 'registration') return !item.registration.isDone
+      return includeCancelled || itemStatus(item) !== 'cancelled'
+    })
     .sort(compareItems)
+}
+
+/** Status of the record behind an item (null for derived opportunity deadlines). */
+export function itemStatus(item) {
+  if (item.kind === 'event') return item.event.status
+  if (item.kind === 'enterprise') return item.enterpriseEvent.status
+  if (item.kind === 'registration') return item.registration.status
+  return null
 }
 
 /** "All day", "10:00", or "10:00–11:30". */

@@ -9,6 +9,7 @@ describe('navigation config', () => {
       'Knowledge Library',
       'Experience Hub',
       'Career Calendar',
+      'Enterprise Events',
     ])
     expect(SETTINGS_NAV_ITEM.path).toBe('/settings')
   })
@@ -23,6 +24,7 @@ describe('getPageTitle', () => {
     ['/knowledge', 'Knowledge Library'],
     ['/experience', 'Experience Hub'],
     ['/calendar', 'Career Calendar'],
+    ['/events', 'Enterprise Events'],
     ['/settings', 'Settings'],
   ])('returns the section title for %j', (pathname, title) => {
     expect(getPageTitle(pathname)).toBe(title)
@@ -31,6 +33,7 @@ describe('getPageTitle', () => {
   it('returns detail titles for supported detail routes', () => {
     expect(getPageTitle('/opportunities/123')).toBe('Opportunity Details')
     expect(getPageTitle('/knowledge/abc')).toBe('Knowledge Details')
+    expect(getPageTitle('/events/e1')).toBe('Event Details')
   })
 
   it('returns the not-found title for unknown or unsupported paths', () => {

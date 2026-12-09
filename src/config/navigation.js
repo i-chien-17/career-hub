@@ -9,6 +9,7 @@ export const MAIN_NAV_ITEMS = [
   { key: 'knowledge', label: 'Knowledge Library', path: '/knowledge' },
   { key: 'experience', label: 'Experience Hub', path: '/experience' },
   { key: 'calendar', label: 'Career Calendar', path: '/calendar' },
+  { key: 'events', label: 'Enterprise Events', path: '/events' },
 ]
 
 /** Anchored near the bottom of the sidebar. */
@@ -19,6 +20,7 @@ export const NOT_FOUND_TITLE = 'Page Not Found'
 const DETAIL_TITLES = {
   opportunities: 'Opportunity Details',
   knowledge: 'Knowledge Details',
+  events: 'Event Details',
 }
 
 /**

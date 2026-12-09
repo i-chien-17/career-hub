@@ -4,7 +4,7 @@
  */
 import { STATUS_GROUPS } from '../data/schema.js'
 import { addDays, compareDateStrings } from '../utils/date.js'
-import { deriveDeadlineItems } from './calendar.js'
+import { deriveDeadlineItems, deriveRegistrationItems } from './calendar.js'
 
 export const UPCOMING_WINDOW_DAYS = 14
 const LIST_SIZE = 5
@@ -14,9 +14,10 @@ const inGroup = (group) => (opportunity) => STATUS_GROUPS[group].statuses.includ
 
 /**
  * Upcoming Deadlines set: non-terminal derived opportunity deadlines plus
- * manual "deadline" events with status "upcoming", deduplicated, dated
+ * manual "deadline" events with status "upcoming", deduplicated, plus
+ * registration deadlines of enterprise events still "saved" (V0.2), dated
  * within [today, today + 14 days] inclusive. Sorted by date, then title.
- * @returns {{ key, date, title, source: 'opportunity' | 'event', opportunityId?, status?, eventId? }[]}
+ * @returns {{ key, date, title, source: 'opportunity' | 'event' | 'registration', opportunityId?, status?, eventId? }[]}
  */
 export function getUpcomingDeadlines(workspace, today) {
   const end = addDays(today, UPCOMING_WINDOW_DAYS)
@@ -44,7 +45,18 @@ export function getUpcomingDeadlines(workspace, today) {
       opportunityId: event.relatedOpportunityId,
     }))
 
-  return [...derived, ...manual].sort((a, b) => compareDateStrings(a.date, b.date) || a.title.localeCompare(b.title))
+  // Only events not yet registered still need action (same rule as the calendar agenda).
+  const registrations = deriveRegistrationItems(workspace.enterpriseEvents ?? [])
+    .filter((item) => !item.isDone && inWindow(item.date))
+    .map((item) => ({
+      key: `registration:${item.eventId}`,
+      date: item.date,
+      title: item.title,
+      source: 'registration',
+      eventId: item.eventId,
+    }))
+
+  return [...derived, ...manual, ...registrations].sort((a, b) => compareDateStrings(a.date, b.date) || a.title.localeCompare(b.title))
 }
 
 /**

@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Building2,
   Briefcase,
   BriefcaseBusiness,
   CalendarDays,
@@ -17,6 +18,7 @@ const NAV_ICONS = {
   knowledge: BookOpen,
   experience: Layers,
   calendar: CalendarDays,
+  events: Building2,
   settings: Settings,
 }
 

@@ -14,7 +14,7 @@ import { useRecordDialogs } from '../../hooks/useRecordDialogs.js'
 import {
   buildAgenda,
   buildMonthGrid,
-  deriveDeadlineItems,
+  buildWorkspaceCalendarItems,
   formatItemTime,
   formatMonthLabel,
   formatMonthParam,
@@ -22,7 +22,6 @@ import {
   parseMonth,
   placeItemsByDay,
   shiftMonth,
-  toCalendarItems,
 } from '../../selectors/calendar.js'
 import { opportunityLabel } from '../../selectors/opportunities.js'
 import { useToast } from '../../state/useToast.js'
@@ -67,8 +66,8 @@ export default function CalendarPage() {
   const rangeStart = weeks[0][0].date
   const rangeEnd = weeks.at(-1).at(-1).date
 
-  const events = workspace.calendarEvents
-  const items = toCalendarItems(events, deriveDeadlineItems(workspace.opportunities, events))
+  // Enterprise events and registration deadlines are projected read-only (V0.2 §3.3, D9).
+  const items = buildWorkspaceCalendarItems(workspace)
   const byDay = placeItemsByDay(items, rangeStart, rangeEnd)
   const agenda = buildAgenda(items, today, { includeCancelled })
   const monthLabel = formatMonthLabel(month)
@@ -78,6 +77,8 @@ export default function CalendarPage() {
   const openItem = (item) => {
     setDayOpen(null)
     if (item.kind === 'deadline') navigate(`/opportunities/${item.deadline.opportunityId}`)
+    else if (item.kind === 'enterprise') navigate(`/events/${item.enterpriseEvent.id}`)
+    else if (item.kind === 'registration') navigate(`/events/${item.registration.eventId}`)
     else dialogs.openView(item.event)
   }
 
@@ -101,7 +102,7 @@ export default function CalendarPage() {
     <>
       <PageHeader
         title="Career Calendar"
-        description="Deadlines, interviews, career events, and tasks in one place."
+        description="Deadlines, interviews, enterprise events, and tasks in one place."
         actions={
           <Button variant="primary" icon={Plus} onClick={() => openCreate()}>
             Add Event
@@ -122,12 +123,26 @@ export default function CalendarPage() {
             <h2 id="calendar-month-label" className="calendar-month-label" aria-live="polite">
               {monthLabel}
             </h2>
-            <p className="calendar-legend">
-              <span className="cal-chip cal-chip--derived cal-chip--legend" aria-hidden="true">
-                Deadline
-              </span>
-              <span className="text-muted">= from Opportunities (read-only)</span>
-            </p>
+            <ul className="calendar-legend" aria-label="Items shown from other pages">
+              <li>
+                <span className="cal-chip cal-chip--derived cal-chip--legend" aria-hidden="true">
+                  Deadline
+                </span>
+                <span className="text-muted">from Opportunities</span>
+              </li>
+              <li>
+                <span className="cal-chip cal-chip--enterprise cal-chip--legend" aria-hidden="true">
+                  Event
+                </span>
+                <span className="text-muted">from Enterprise Events</span>
+              </li>
+              <li>
+                <span className="cal-chip cal-chip--derived cal-chip--registration cal-chip--legend" aria-hidden="true">
+                  Registration
+                </span>
+                <span className="text-muted">deadline of an enterprise event</span>
+              </li>
+            </ul>
           </div>
 
           <MonthGrid

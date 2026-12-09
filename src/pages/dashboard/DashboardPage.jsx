@@ -189,7 +189,9 @@ export default function DashboardPage() {
               to:
                 item.source === 'opportunity'
                   ? `/opportunities/${item.opportunityId}`
-                  : `/calendar?month=${item.date.slice(0, 7)}&event=${item.eventId}`,
+                  : item.source === 'registration'
+                    ? `/events/${item.eventId}`
+                    : `/calendar?month=${item.date.slice(0, 7)}&event=${item.eventId}`,
               primary: item.title,
               secondary: (
                 <>
@@ -199,6 +201,8 @@ export default function DashboardPage() {
               aside:
                 item.source === 'opportunity' ? (
                   opportunityBadge(item.status)
+                ) : item.source === 'registration' ? (
+                  <StatusBadge label="Registration" tone="primary" />
                 ) : (
                   <StatusBadge label="Calendar event" tone="info" />
                 ),
@@ -209,7 +213,7 @@ export default function DashboardPage() {
               compact
               icon={CalendarClock}
               title={`No deadlines in the next ${UPCOMING_WINDOW_DAYS} days`}
-              description="Deadlines from opportunities and deadline events appear here."
+              description="Deadlines from opportunities, deadline events, and event registrations appear here."
               action={addButton('event', 'Add Event')}
             />
           }
