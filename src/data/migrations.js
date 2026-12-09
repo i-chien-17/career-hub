@@ -1,17 +1,41 @@
 /**
- * Schema migration strategy (02 §C1). V0.1 supports only schemaVersion 1.
+ * Schema migration strategy (02 §C1, 05_V0.2_P0_Inventory §3.7).
  *
- * Future versions add an entry to MIGRATIONS: { from: 1, to: 2, migrate(data) }.
+ * Each entry upgrades one version: { from, to, migrate(data) }.
  * migrateWorkspace applies them in order until SCHEMA_VERSION is reached.
- * Migrations are system actions and must not change any record's updatedAt.
+ * Migrations are system actions: they never change a record's updatedAt or
+ * the workspace's lastUpdatedAt, and never mutate their input. Data already at
+ * SCHEMA_VERSION is returned as is, so migrating twice is harmless.
+ *
+ * Stored data is migrated in memory when read; it is written back in the new
+ * format only on the next deliberate save.
  */
-import { SCHEMA_VERSION } from './schema.js'
+import { createDefaultSettings, SCHEMA_VERSION } from './schema.js'
 
-const MIGRATIONS = []
+/** Collections introduced by schema 2. */
+const V2_COLLECTIONS = ['enterpriseEvents', 'inboxItems']
+
+export const MIGRATIONS = [
+  {
+    from: 1,
+    to: 2,
+    // New record fields (ratings, evaluation notes, knowledge links) are filled
+    // with their defaults by validateWorkspace, like any missing optional field.
+    migrate(data) {
+      const next = { ...data, schemaVersion: 2 }
+      if (next.settings === undefined) next.settings = createDefaultSettings()
+      for (const collection of V2_COLLECTIONS) {
+        if (next[collection] === undefined) next[collection] = []
+      }
+      return next
+    },
+  },
+]
 
 /**
  * @param {unknown} data parsed JSON
- * @returns {{ ok: true, data: object } | { ok: false, code: string, message: string }}
+ * @returns {{ ok: true, data: object, fromVersion: number } | { ok: false, code: string, message: string }}
+ *   fromVersion: the schema version the data had before migrating
  */
 export function migrateWorkspace(data) {
   if (data === null || typeof data !== 'object' || Array.isArray(data)) {
@@ -39,5 +63,5 @@ export function migrateWorkspace(data) {
     current = step.migrate(current)
     version = step.to
   }
-  return { ok: true, data: current }
+  return { ok: true, data: current, fromVersion: data.schemaVersion }
 }

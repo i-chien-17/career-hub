@@ -7,6 +7,7 @@ const NOUNS = {
   opportunities: ['opportunity', 'opportunities'],
   reviews: ['review', 'reviews'],
   calendarEvents: ['calendar event', 'calendar events'],
+  knowledgeItems: ['knowledge item', 'knowledge items'],
 }
 
 /**

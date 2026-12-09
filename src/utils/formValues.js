@@ -4,7 +4,7 @@
  * Form state:
  *   - text/date/time/url/ref/enum/int → string ('' when empty)
  *   - bool → boolean
- *   - TagInput lists → string[]
+ *   - TagInput lists and reference lists (refList) → string[]
  *   - multiline lists (one item per line) → string
  * The data layer (normalizeRecord) trims values and turns '' into null.
  */
@@ -33,7 +33,7 @@ export function toFormValues(collection, record, { multiline = [], defaults = {}
   for (const [field, definition] of Object.entries(FIELD_DEFINITIONS[collection])) {
     const value = record ? record[field] : (defaults[field] ?? defaultValueFor(definition))
     if (multiline.includes(field)) values[field] = listToLines(value)
-    else if (definition.kind === 'list') values[field] = Array.isArray(value) ? value : []
+    else if (definition.kind === 'list' || definition.kind === 'refList') values[field] = Array.isArray(value) ? value : []
     else if (definition.kind === 'bool') values[field] = Boolean(value)
     else values[field] = value === null || value === undefined ? '' : String(value)
   }

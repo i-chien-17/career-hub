@@ -1,11 +1,18 @@
 /**
- * V0.1 data schema — single source of truth for 02_User_Flow_and_Data_Structure Part B.
+ * Data schema — single source of truth for 02_User_Flow_and_Data_Structure Part B,
+ * extended for V0.2 (04_V0.2_Product_Spec, 05_V0.2_P0_Inventory §3).
  * Pure data: enums (value + UI label), status groups, field definitions per
- * collection, references, storage keys, and the empty workspace.
+ * collection, references, storage keys, workspace settings, and the empty workspace.
+ *
+ * Schema history:
+ *   1 — V0.1
+ *   2 — V0.2: opportunity evaluation fields, workspace `settings`,
+ *       knowledge–experience links, enterpriseEvents, inboxItems
  */
 
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
+/** Key names keep their `_v1` suffix: it versions the key, not the data format (see schemaVersion). */
 export const STORAGE_KEYS = Object.freeze({
   personal: 'career_hub_personal_v1',
   demo: 'career_hub_demo_v1',
@@ -23,6 +30,8 @@ export const COLLECTIONS = [
   'resumeVersions',
   'profileItems',
   'calendarEvents',
+  'enterpriseEvents',
+  'inboxItems',
 ]
 
 /* ------------------------------------------------------------------ */
@@ -115,6 +124,29 @@ export const EVENT_STATUSES = options([
   ['cancelled', 'Cancelled'],
 ])
 
+export const ENTERPRISE_EVENT_TYPES = options([
+  ['company_briefing', 'Company Briefing'],
+  ['career_fair', 'Career Fair'],
+  ['company_visit', 'Company Visit'],
+  ['workshop', 'Workshop'],
+  ['other', 'Other'],
+])
+
+export const ENTERPRISE_EVENT_STATUSES = options([
+  ['saved', 'Saved'],
+  ['registered', 'Registered'],
+  ['attended', 'Attended'],
+  ['cancelled', 'Cancelled'],
+])
+
+export const INBOX_TYPES = options([
+  ['idea', 'Idea'],
+  ['question', 'Question'],
+  ['goal', 'Goal'],
+  ['resource', 'Resource'],
+  ['other', 'Other'],
+])
+
 /** UI label for an enum value; falls back to the raw value. */
 export function getLabel(optionList, value) {
   return optionList.find((option) => option.value === value)?.label ?? value ?? ''
@@ -163,7 +195,33 @@ export const STATUS_TONES = {
   readStatus: { to_read: 'neutral', reading: 'info', completed: 'success' },
   event: { upcoming: 'primary', completed: 'success', cancelled: 'muted' },
   publish: { draft: 'neutral', ready: 'warning', published: 'success' },
+  enterpriseEvent: { saved: 'neutral', registered: 'primary', attended: 'success', cancelled: 'muted' },
 }
+
+/* ------------------------------------------------------------------ */
+/* Opportunity evaluation (04 §3.1, decisions D2, D11, D12)            */
+/* ------------------------------------------------------------------ */
+
+export const RATING_MIN = 1
+export const RATING_MAX = 5
+
+/** The five dimensions, in display order. `key` names the weight, `field` the rating. */
+export const EVALUATION_DIMENSIONS = [
+  { key: 'interest', field: 'interestRating', label: 'Interest' },
+  { key: 'skillMatch', field: 'skillMatchRating', label: 'Skill Match' },
+  { key: 'careerValue', field: 'careerValueRating', label: 'Career Value' },
+  { key: 'workingConditions', field: 'workingConditionsRating', label: 'Working Conditions' },
+  { key: 'applicationFeasibility', field: 'applicationFeasibilityRating', label: 'Application Feasibility' },
+]
+
+/** Whole-number percentages summing to 100. */
+export const DEFAULT_EVALUATION_WEIGHTS = Object.freeze({
+  interest: 25,
+  skillMatch: 25,
+  careerValue: 20,
+  workingConditions: 15,
+  applicationFeasibility: 15,
+})
 
 /* ------------------------------------------------------------------ */
 /* Field definitions (02 §B3–§B10)                                     */
@@ -177,8 +235,13 @@ export const STATUS_TONES = {
  *   url    http(s) URL | null
  *   list   string[]            (items trimmed; empty items removed)
  *   bool   boolean
- *   int    integer ≥ `min` | null
+ *   int    integer ≥ `min` (and ≤ `max` when set) | null
  *   ref    id string | null    (points to `collection`)
+ *   refList id string[]        (points to `collection`; items unique)
+ *   timestamp ISO timestamp | null
+ *
+ * `system: true` marks fields the data layer sets itself; user input for
+ * them is ignored (e.g. opportunities.evaluatedAt).
  */
 const text = (extra = {}) => ({ kind: 'text', ...extra })
 const enumOf = (optionList, extra = {}) => ({
@@ -191,8 +254,11 @@ const time = () => ({ kind: 'time' })
 const url = () => ({ kind: 'url' })
 const list = () => ({ kind: 'list' })
 const bool = (defaultValue) => ({ kind: 'bool', default: defaultValue })
-const int = (min) => ({ kind: 'int', min })
+const int = (min, max) => ({ kind: 'int', min, ...(max === undefined ? {} : { max }) })
 const ref = (collection) => ({ kind: 'ref', collection })
+const refList = (collection) => ({ kind: 'refList', collection })
+const timestamp = (extra = {}) => ({ kind: 'timestamp', ...extra })
+const rating = () => int(RATING_MIN, RATING_MAX)
 
 export const FIELD_DEFINITIONS = {
   opportunities: {
@@ -215,6 +281,14 @@ export const FIELD_DEFINITIONS = {
     result: text(),
     notes: text(),
     tags: list(),
+    // evaluation (V0.2)
+    interestRating: rating(),
+    skillMatchRating: rating(),
+    careerValueRating: rating(),
+    workingConditionsRating: rating(),
+    applicationFeasibilityRating: rating(),
+    evaluationNotes: text(),
+    evaluatedAt: timestamp({ system: true }),
   },
   knowledgeItems: {
     title: text({ required: true }),
@@ -229,6 +303,9 @@ export const FIELD_DEFINITIONS = {
     keyTakeaways: list(),
     personalNotes: text(),
     tags: list(),
+    // knowledge–experience links (V0.2, D7): stored here only
+    relatedInternshipIds: refList('internships'),
+    relatedProjectIds: refList('projects'),
   },
   internships: {
     company: text({ required: true }),
@@ -315,7 +392,32 @@ export const FIELD_DEFINITIONS = {
     relatedOpportunityId: ref('opportunities'),
     status: enumOf(EVENT_STATUSES, { default: 'upcoming' }),
   },
+  enterpriseEvents: {
+    title: text({ required: true }),
+    organizer: text(),
+    type: enumOf(ENTERPRISE_EVENT_TYPES, { required: true }),
+    sourceUrl: url(),
+    location: text(),
+    startDate: date({ required: true }),
+    endDate: date(),
+    allDay: bool(true),
+    startTime: time(),
+    endTime: time(),
+    registrationDeadline: date(),
+    status: enumOf(ENTERPRISE_EVENT_STATUSES, { default: 'saved' }),
+    notes: text(),
+    tags: list(),
+  },
+  inboxItems: {
+    content: text({ required: true }),
+    type: enumOf(INBOX_TYPES, { default: 'other' }),
+    url: url(),
+    archivedAt: timestamp(),
+  },
 }
+
+/** Opportunity rating fields, in dimension order. */
+export const RATING_FIELDS = EVALUATION_DIMENSIONS.map((dimension) => dimension.field)
 
 /** Review fields that apply to only one type (02 §B7). */
 export const REVIEW_INTERVIEW_ONLY_FIELDS = ['opportunityId', 'stage', 'round', 'format', 'process', 'questions']
@@ -328,11 +430,20 @@ export const SYSTEM_FIELDS = ['id', 'createdAt', 'updatedAt']
 /* References (02 §B11)                                                */
 /* ------------------------------------------------------------------ */
 
+/** many: the field is a refList; deleting the target removes the ID from the list. */
 export const REFERENCES = [
   { from: 'opportunities', field: 'resumeVersionId', to: 'resumeVersions' },
   { from: 'reviews', field: 'opportunityId', to: 'opportunities' },
   { from: 'calendarEvents', field: 'relatedOpportunityId', to: 'opportunities' },
+  { from: 'knowledgeItems', field: 'relatedInternshipIds', to: 'internships', many: true },
+  { from: 'knowledgeItems', field: 'relatedProjectIds', to: 'projects', many: true },
 ]
+
+/** Does `record` point to `id` through `reference`? */
+export function referencesId(reference, record, id) {
+  const value = record?.[reference.field]
+  return reference.many ? Array.isArray(value) && value.includes(id) : value === id
+}
 
 /* ------------------------------------------------------------------ */
 /* Defaults                                                            */
@@ -340,20 +451,28 @@ export const REFERENCES = [
 
 /** Default value for one field definition (null, [], false/true, or enum default). */
 export function defaultValueFor(definition) {
-  if (definition.kind === 'list') return []
+  if (definition.kind === 'list' || definition.kind === 'refList') return []
   if (definition.kind === 'bool') return definition.default ?? false
   if (definition.default !== undefined) return definition.default
   return null
 }
 
+/** Workspace-level settings (V0.2, D11): stored per workspace and exported with it. */
+export function createDefaultSettings() {
+  return { opportunityEvaluationWeights: { ...DEFAULT_EVALUATION_WEIGHTS } }
+}
+
 /** A fresh empty workspace root object (02 §B1). */
 export function createEmptyWorkspace() {
-  const workspace = { schemaVersion: SCHEMA_VERSION, lastUpdatedAt: null }
+  const workspace = { schemaVersion: SCHEMA_VERSION, lastUpdatedAt: null, settings: createDefaultSettings() }
   for (const collection of COLLECTIONS) workspace[collection] = []
   return workspace
 }
 
-/** Default app meta object (02 §B1). */
+/**
+ * Default app meta object (02 §B1). Shared by both workspaces, never exported.
+ * dismissedTips (V0.2): ids of first-use tips the user closed.
+ */
 export function createDefaultMeta() {
-  return { activeWorkspace: null, lastExportAt: null, lastImportAt: null }
+  return { activeWorkspace: null, lastExportAt: null, lastImportAt: null, dismissedTips: [] }
 }

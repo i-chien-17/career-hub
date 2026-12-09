@@ -86,6 +86,8 @@ describe('PRD §9 acceptance (data layer)', () => {
       reviews: { type: 'work', company: 'B', date: '2026-09-01' },
       profileItems: { type: 'github', title: 'Code', url: 'https://example.com/me' },
       calendarEvents: { title: 'Career fair', type: 'career_event', startDate: '2026-12-20' },
+      enterpriseEvents: { title: 'Company briefing', type: 'company_briefing', startDate: '2026-12-22' },
+      inboxItems: { content: 'Ask a senior about analyst interviews' },
     }
     const created = Object.fromEntries(Object.entries(inputs).map(([c, input]) => [c, a.create('personal', c, input)]))
 

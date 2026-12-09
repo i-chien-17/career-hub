@@ -43,7 +43,7 @@ describe('parseBackup — rejects (02 §B12.2)', () => {
   })
 
   it('unsupported, missing, or non-integer schema versions', () => {
-    expect(parseBackup(text({ ...createEmptyWorkspace(), schemaVersion: 2 })).message).toMatch(/newer version.*schema 2/)
+    expect(parseBackup(text({ ...createEmptyWorkspace(), schemaVersion: 3 })).message).toMatch(/newer version.*schema 3/)
     expect(parseBackup(text({ ...createEmptyWorkspace(), schemaVersion: '1' })).message).toMatch(/Unknown schema version/)
     const { schemaVersion: _omit, ...noVersion } = createEmptyWorkspace()
     expect(parseBackup(text(noVersion)).ok).toBe(false)

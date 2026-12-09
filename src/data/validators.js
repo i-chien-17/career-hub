@@ -12,11 +12,13 @@ import { isSafeHttpUrl } from '../utils/url.js'
 import {
   COLLECTIONS,
   FIELD_DEFINITIONS,
+  EVALUATION_DIMENSIONS,
   REFERENCES,
   REVIEW_INTERVIEW_ONLY_FIELDS,
   REVIEW_WORK_ONLY_FIELDS,
   SCHEMA_VERSION,
   SYSTEM_FIELDS,
+  createDefaultSettings,
   defaultValueFor,
 } from './schema.js'
 
@@ -31,6 +33,10 @@ const LABEL_OVERRIDES = {
   readStatus: 'Reading status',
   roleDescription: 'Work experience',
   updatedDate: 'Resume last revised',
+  relatedInternshipIds: 'Related internships',
+  relatedProjectIds: 'Related projects',
+  inboxItems: 'Career Inbox items',
+  evaluatedAt: 'Evaluated at',
 }
 
 /** "jobUrl" → "Job URL", "startDate" → "Start date". */
@@ -57,6 +63,12 @@ function normalizeValue(definition, raw) {
       return raw
         .map((item) => (typeof item === 'string' ? item.trim() : item))
         .filter((item) => item !== '')
+    case 'refList': {
+      if (raw === null) return []
+      if (!Array.isArray(raw)) return raw // left for validation to reject
+      const items = raw.map((item) => (typeof item === 'string' ? item.trim() : item)).filter((item) => item !== '')
+      return [...new Set(items)]
+    }
     case 'bool':
       return raw === null ? defaultValueFor(definition) : raw
     case 'int':
@@ -98,7 +110,7 @@ export function normalizeRecord(collection, input, { clearInapplicable = false }
     const cleared = record.type === 'work' ? REVIEW_INTERVIEW_ONLY_FIELDS : REVIEW_WORK_ONLY_FIELDS
     for (const field of cleared) record[field] = defaultValueFor(definitions[field])
   }
-  if (clearInapplicable && collection === 'calendarEvents' && record.allDay === true) {
+  if (clearInapplicable && (collection === 'calendarEvents' || collection === 'enterpriseEvents') && record.allDay === true) {
     record.startTime = null
     record.endTime = null
   }
@@ -115,7 +127,7 @@ function checkField(field, definition, value) {
 
   if (definition.required && isEmpty) return `${label} is required.`
   if (value === null) {
-    return definition.kind === 'bool' || definition.kind === 'list' ? `${label} has an invalid value.` : null
+    return ['bool', 'list', 'refList'].includes(definition.kind) ? `${label} has an invalid value.` : null
   }
 
   switch (definition.kind) {
@@ -136,11 +148,22 @@ function checkField(field, definition, value) {
     case 'bool':
       return typeof value === 'boolean' ? null : `${label} must be true or false.`
     case 'int':
+      if (definition.max !== undefined) {
+        return Number.isInteger(value) && value >= definition.min && value <= definition.max
+          ? null
+          : `${label} must be a whole number from ${definition.min} to ${definition.max}.`
+      }
       return Number.isInteger(value) && value >= definition.min
         ? null
         : `${label} must be a whole number of at least ${definition.min}.`
     case 'ref':
       return typeof value === 'string' && value.length > 0 ? null : `${label} has an invalid reference.`
+    case 'refList':
+      return Array.isArray(value) && value.every((item) => typeof item === 'string' && item.length > 0)
+        ? null
+        : `${label} must be a list of record IDs.`
+    case 'timestamp':
+      return isValidIsoTimestamp(value) ? null : `${label} must be an ISO timestamp.`
     default:
       return null
   }
@@ -150,14 +173,15 @@ function crossFieldErrors(collection, record) {
   const errors = []
   const add = (field, message) => errors.push({ field, message })
 
-  if (['internships', 'projects', 'calendarEvents'].includes(collection)) {
+  if (['internships', 'projects', 'calendarEvents', 'enterpriseEvents'].includes(collection)) {
     const { startDate, endDate } = record
     if (isValidDateString(startDate) && isValidDateString(endDate) && compareDateStrings(endDate, startDate) < 0) {
       add('endDate', 'End date cannot be earlier than start date.')
     }
   }
 
-  if (collection === 'calendarEvents') {
+  // Same time rules for both event collections.
+  if (collection === 'calendarEvents' || collection === 'enterpriseEvents') {
     if (record.allDay === true) {
       if (record.startTime !== null) add('startTime', 'All-day events cannot have a start time.')
       if (record.endTime !== null) add('endTime', 'All-day events cannot have an end time.')
@@ -218,8 +242,8 @@ export function validateRecord(collection, record, { workspace, requireSystemFie
 
   if (workspace) {
     for (const reference of REFERENCES.filter((r) => r.from === collection)) {
-      const target = record[reference.field]
-      if (typeof target === 'string' && !workspace[reference.to]?.some((item) => item.id === target)) {
+      const targets = new Set((workspace[reference.to] ?? []).map((item) => item.id))
+      if (danglingTargets(reference, record).some((target) => !targets.has(target))) {
         errors.push({
           field: reference.field,
           message: `${fieldLabel(reference.field)}: no ${singular(reference.to)} with this ID.`,
@@ -231,11 +255,71 @@ export function validateRecord(collection, record, { workspace, requireSystemFie
   return errors
 }
 
+/** IDs a record points to through `reference` (well-formed values only). */
+function danglingTargets(reference, record) {
+  const value = record?.[reference.field]
+  if (reference.many) return Array.isArray(value) ? value.filter((item) => typeof item === 'string' && item) : []
+  return typeof value === 'string' && value ? [value] : []
+}
+
 function singular(collection) {
   return {
     opportunities: 'opportunity',
     resumeVersions: 'resume version',
+    internships: 'internship',
+    projects: 'project',
   }[collection] ?? collection
+}
+
+/* ------------------------------------------------------------------ */
+/* Workspace settings (V0.2, D2, D11)                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Evaluation weights: every dimension present, whole numbers 0–100, sum 100
+ * (so at least one is above 0). Unknown keys are reported.
+ * @returns {{ field: string, message: string }[]} field = dimension key, or 'total'
+ */
+export function validateEvaluationWeights(weights) {
+  if (!isPlainObject(weights)) return [{ field: 'total', message: 'Evaluation weights are missing or invalid.' }]
+  const errors = []
+  const keys = EVALUATION_DIMENSIONS.map((dimension) => dimension.key)
+  for (const { key, label } of EVALUATION_DIMENSIONS) {
+    const value = weights[key]
+    if (!Number.isInteger(value) || value < 0 || value > 100) {
+      errors.push({ field: key, message: `${label} weight must be a whole number from 0 to 100.` })
+    }
+  }
+  for (const key of Object.keys(weights)) {
+    if (!keys.includes(key)) errors.push({ field: key, message: `Unknown evaluation weight "${key}".` })
+  }
+  if (!errors.length) {
+    const total = keys.reduce((sum, key) => sum + weights[key], 0)
+    if (total !== 100) errors.push({ field: 'total', message: `Weights must add up to 100% (currently ${total}%).` })
+  }
+  return errors
+}
+
+/**
+ * Validates the workspace `settings` object. Missing settings or a missing
+ * weights object fall back to defaults; present but invalid values are errors.
+ * @returns {{ settings: object, errors: { field: string, message: string }[] }}
+ */
+export function validateSettings(raw) {
+  const defaults = createDefaultSettings()
+  if (raw === undefined || raw === null) return { settings: defaults, errors: [] }
+  if (!isPlainObject(raw)) return { settings: defaults, errors: [{ field: 'settings', message: 'Settings must be an object.' }] }
+
+  const weights = raw.opportunityEvaluationWeights
+  if (weights === undefined) return { settings: defaults, errors: [] }
+  const errors = validateEvaluationWeights(weights).map(({ field, message }) => ({
+    field: `opportunityEvaluationWeights.${field}`,
+    message,
+  }))
+  return {
+    settings: errors.length ? defaults : { opportunityEvaluationWeights: { ...weights } },
+    errors,
+  }
 }
 
 /** { field: message } map for forms (first message per field). */
@@ -278,7 +362,12 @@ export function validateWorkspace(data) {
     errors.push({ code: 'invalid_field', path: 'lastUpdatedAt', message: 'lastUpdatedAt must be an ISO timestamp or null.' })
   }
 
-  const workspace = { schemaVersion: SCHEMA_VERSION, lastUpdatedAt: data.lastUpdatedAt ?? null }
+  const settings = validateSettings(data.settings)
+  for (const { field, message } of settings.errors) {
+    errors.push({ code: 'invalid_field', path: 'settings', field, message: `settings · ${field}: ${message}` })
+  }
+
+  const workspace = { schemaVersion: SCHEMA_VERSION, lastUpdatedAt: data.lastUpdatedAt ?? null, settings: settings.settings }
 
   for (const collection of COLLECTIONS) {
     if (!Array.isArray(data[collection])) {
@@ -311,11 +400,12 @@ export function validateWorkspace(data) {
   }
 
   // References are checked once every collection is known (B12.2 step 6).
-  for (const { from, field, to } of REFERENCES) {
+  for (const reference of REFERENCES) {
+    const { from, field, to } = reference
     const targets = new Set((workspace[to] ?? []).filter(Boolean).map((record) => record.id))
     workspace[from].forEach((record, index) => {
-      const target = record?.[field]
-      if (typeof target === 'string' && target && !targets.has(target)) {
+      if (!record) return
+      if (danglingTargets(reference, record).some((target) => !targets.has(target))) {
         const path = `${from}[${index}]`
         errors.push({
           code: 'dangling_reference',

@@ -8,10 +8,13 @@
  * The data deliberately covers later features: a manual deadline event that
  * duplicates an opportunity deadline (dedup), overdue open opportunities,
  * terminal statuses, multi-day and cancelled events, and every module.
+ * V0.2 additions: complete and partial opportunity evaluations,
+ * knowledge–experience links, Enterprise Events (incl. registration
+ * deadlines, a cancelled and a past one), and Career Inbox items.
  */
 import { addDays, getLocalToday } from '../utils/date.js'
 import { createId as defaultCreateId } from '../utils/id.js'
-import { COLLECTIONS, SCHEMA_VERSION } from './schema.js'
+import { COLLECTIONS, SCHEMA_VERSION, createDefaultSettings } from './schema.js'
 import { normalizeRecord } from './validators.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -32,7 +35,7 @@ export function buildDemoWorkspace({ now = new Date(), today = getLocalToday(now
 
   const template = buildTemplate({ id, day, ts })
 
-  const workspace = { schemaVersion: SCHEMA_VERSION, lastUpdatedAt: now.toISOString() }
+  const workspace = { schemaVersion: SCHEMA_VERSION, lastUpdatedAt: now.toISOString(), settings: createDefaultSettings() }
   for (const collection of COLLECTIONS) {
     workspace[collection] = (template[collection] ?? []).map(({ key, created, updated = created, ...fields }) =>
       normalizeRecord(collection, { id: id(key), createdAt: ts(created), updatedAt: ts(updated), ...fields }),
@@ -41,7 +44,34 @@ export function buildDemoWorkspace({ now = new Date(), today = getLocalToday(now
   return workspace
 }
 
-function buildTemplate({ id, day }) {
+/**
+ * Fictional evaluations (V0.2), merged into opportunities by key. Ratings are
+ * interest, skill match, career value, working conditions, feasibility.
+ * evaluatedAt is set only for complete evaluations (data-layer rule).
+ */
+function evaluation([interest, skillMatch, careerValue, workingConditions, feasibility], evaluatedDaysAgo, notes, ts) {
+  const complete = [interest, skillMatch, careerValue, workingConditions, feasibility].every(Number.isInteger)
+  return {
+    interestRating: interest,
+    skillMatchRating: skillMatch,
+    careerValueRating: careerValue,
+    workingConditionsRating: workingConditions,
+    applicationFeasibilityRating: feasibility,
+    evaluationNotes: notes,
+    evaluatedAt: complete ? ts(evaluatedDaysAgo) : null,
+  }
+}
+
+function buildTemplate({ id, day, ts }) {
+  const evaluations = {
+    oppLumen: evaluation([5, 4, 4, 4, 4], 2, 'Strong data team; mentoring program mentioned in the interview.', ts),
+    oppHarborview: evaluation([4, 3, 5, 3, 3], 4, 'Great learning curve; long hours expected.', ts),
+    oppAsterfield: evaluation([3, 4, 4, 5, 4], 6, 'Stable program with rotations; less hands-on analysis.', ts),
+    oppTidewater: evaluation([4, 2, 4, 3, 2], 3, 'Interesting UX research work, but I lack research methods experience.', ts),
+    oppNorthbeam: evaluation([3, 4, null, null, null], 0, 'Started rating; need to check the team first.', ts),
+  }
+  const withEvaluation = (opportunity) => ({ ...opportunity, ...evaluations[opportunity.key] })
+
   return {
     resumeVersions: [
       {
@@ -193,7 +223,7 @@ function buildTemplate({ id, day }) {
         status: 'planned',
         notes: 'No deadline published yet.',
       },
-    ],
+    ].map(withEvaluation),
 
     calendarEvents: [
       {
@@ -232,33 +262,12 @@ function buildTemplate({ id, day }) {
         status: 'completed',
       },
       {
-        key: 'evWorkshop',
-        created: 14,
-        title: 'Resume writing workshop (2 days)',
-        type: 'workshop',
-        startDate: day(8),
-        endDate: day(9),
-        allDay: true,
-        location: 'Student Center, Room 301',
-        sourceUrl: 'https://example.com/events/resume-workshop',
-      },
-      {
-        key: 'evCareerFair',
-        created: 20,
-        title: 'Campus career fair',
-        type: 'career_event',
-        startDate: day(15),
-        allDay: false,
-        startTime: '18:30',
-        endTime: '20:30',
-        location: 'Main Hall',
-      },
-      {
         key: 'evPortfolioTask',
         created: 2,
         title: 'Update portfolio case study',
         type: 'task',
         startDate: day(1),
+        endDate: day(3),
         allDay: true,
       },
       {
@@ -459,6 +468,8 @@ function buildTemplate({ id, day }) {
         keyTakeaways: ['PARTITION BY resets the window', 'Use LAG for period-over-period change'],
         personalNotes: 'Practice with the bike-share dataset.',
         tags: ['sql', 'data'],
+        relatedInternshipIds: [id('inBrightline')],
+        relatedProjectIds: [id('prBikeShare')],
       },
       {
         key: 'knAnalystRole',
@@ -471,6 +482,7 @@ function buildTemplate({ id, day }) {
         readStatus: 'completed',
         keyTakeaways: ['Half the job is clarifying the question'],
         tags: ['data'],
+        relatedInternshipIds: [id('inBrightline')],
       },
       {
         key: 'knInsight',
@@ -480,6 +492,114 @@ function buildTemplate({ id, day }) {
         readStatus: 'completed',
         personalNotes: 'Write the structure on paper before talking.',
         tags: ['consulting', 'interview'],
+        relatedProjectIds: [id('prClubApp')],
+      },
+    ],
+
+    enterpriseEvents: [
+      {
+        key: 'eeCareerFair',
+        created: 20,
+        updated: 5,
+        title: 'Campus career fair',
+        organizer: 'University Career Center',
+        type: 'career_fair',
+        startDate: day(15),
+        allDay: false,
+        startTime: '18:30',
+        endTime: '20:30',
+        location: 'Main Hall',
+        sourceUrl: 'https://example.com/events/campus-career-fair',
+        registrationDeadline: day(12),
+        status: 'registered',
+        notes: 'Bring printed resumes; check the exhibitor list the week before.',
+        tags: ['networking'],
+      },
+      {
+        key: 'eeWorkshop',
+        created: 14,
+        title: 'Resume writing workshop (2 days)',
+        organizer: 'Student Career Services',
+        type: 'workshop',
+        startDate: day(8),
+        endDate: day(9),
+        allDay: true,
+        location: 'Student Center, Room 301',
+        sourceUrl: 'https://example.com/events/resume-workshop',
+        status: 'registered',
+      },
+      {
+        key: 'eeAsterfieldBriefing',
+        created: 4,
+        title: 'Asterfield Bank management associate briefing',
+        organizer: 'Asterfield Bank',
+        type: 'company_briefing',
+        startDate: day(6),
+        allDay: false,
+        startTime: '19:00',
+        endTime: '20:30',
+        location: 'Online (webinar)',
+        sourceUrl: 'https://example.com/events/asterfield-briefing',
+        registrationDeadline: day(3),
+        status: 'saved',
+        tags: ['finance'],
+      },
+      {
+        key: 'eeTidewaterVisit',
+        created: 25,
+        updated: 9,
+        title: 'Tidewater Studio office visit',
+        organizer: 'Tidewater Studio',
+        type: 'company_visit',
+        startDate: day(-10),
+        allDay: false,
+        startTime: '14:00',
+        endTime: '16:00',
+        location: 'Tidewater Studio, 5F',
+        status: 'attended',
+        notes: 'Met two UX researchers; they value usability-test write-ups.',
+      },
+      {
+        key: 'eeKestrelSession',
+        created: 12,
+        updated: 3,
+        title: 'Kestrel Logistics info session',
+        organizer: 'Kestrel Logistics',
+        type: 'company_briefing',
+        startDate: day(11),
+        allDay: true,
+        status: 'cancelled',
+        notes: 'Cancelled after the rejection; kept for reference.',
+      },
+    ],
+
+    inboxItems: [
+      {
+        key: 'ibIdea',
+        created: 1,
+        content: 'Turn the bike-share analysis into a short case study for the portfolio.',
+        type: 'idea',
+      },
+      {
+        key: 'ibQuestion',
+        created: 3,
+        content: 'Do analyst roles in fintech expect Python, or is SQL enough for interns?',
+        type: 'question',
+      },
+      {
+        key: 'ibResource',
+        created: 5,
+        content: 'Free course on survey design to strengthen UX research skills.',
+        type: 'resource',
+        url: 'https://example.com/courses/survey-design',
+      },
+      {
+        key: 'ibGoal',
+        created: 30,
+        updated: 2,
+        content: 'Apply to at least three data internships this semester.',
+        type: 'goal',
+        archivedAt: ts(2),
       },
     ],
 

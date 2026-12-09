@@ -14,7 +14,7 @@
  */
 import { countRecords, exportFilename, serializeWorkspace, totalRecords } from '../data/backup.js'
 import { buildDemoWorkspace } from '../data/demoData.js'
-import { createEmptyWorkspace } from '../data/schema.js'
+import { SCHEMA_VERSION, createEmptyWorkspace } from '../data/schema.js'
 import { getLocalToday } from '../utils/date.js'
 
 function state(service, fields) {
@@ -85,6 +85,12 @@ export function openWorkspace(service, kind, { now = new Date() } = {}) {
   const result = service.readWorkspace(kind)
   switch (result.status) {
     case 'ok':
+      // D14: Demo data from an older schema is replaced by fresh sample data so the
+      // demo shows the current features. Personal data is only ever migrated.
+      if (kind === 'demo' && result.fromVersion < SCHEMA_VERSION) {
+        const reset = resetDemo(service, { now })
+        if (reset.ok) return state(service, { status: 'ready', active: kind, workspace: reset.workspace })
+      }
       return state(service, { status: 'ready', active: kind, workspace: result.workspace })
     case 'corrupted':
       return state(service, {

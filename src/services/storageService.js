@@ -103,7 +103,8 @@ export function createStorageService({ storage = getBrowserStorage(), eventTarge
           errors: validation.errors,
         }
       }
-      return { status: 'ok', workspace: validation.workspace }
+      // fromVersion < SCHEMA_VERSION: migrated in memory only (stored data unchanged).
+      return { status: 'ok', workspace: validation.workspace, fromVersion: migrated.fromVersion }
     },
 
     /** @returns {{ ok: true } | { ok: false, message: string }} */
@@ -128,6 +129,9 @@ export function createStorageService({ storage = getBrowserStorage(), eventTarge
           activeWorkspace: ['personal', 'demo'].includes(parsed?.activeWorkspace) ? parsed.activeWorkspace : null,
           lastExportAt: isValidIsoTimestamp(parsed?.lastExportAt) ? parsed.lastExportAt : null,
           lastImportAt: isValidIsoTimestamp(parsed?.lastImportAt) ? parsed.lastImportAt : null,
+          dismissedTips: Array.isArray(parsed?.dismissedTips)
+            ? [...new Set(parsed.dismissedTips.filter((tip) => typeof tip === 'string' && tip))]
+            : [],
         }
       } catch {
         return defaults

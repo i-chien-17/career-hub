@@ -162,7 +162,8 @@ describe('validateWorkspace', () => {
   it('rejects non-objects and unsupported versions', () => {
     expect(validateWorkspace([]).errors[0].code).toBe('invalid_root')
     expect(validateWorkspace(null).errors[0].code).toBe('invalid_root')
-    expect(validateWorkspace({ ...base(), schemaVersion: 2 }).errors[0].code).toBe('unsupported_version')
+    expect(validateWorkspace({ ...base(), schemaVersion: 3 }).errors[0].code).toBe('unsupported_version')
+    expect(validateWorkspace({ ...base(), schemaVersion: 1 }).errors[0].code).toBe('unsupported_version') // migrate first
   })
 
   it('reports missing collections', () => {

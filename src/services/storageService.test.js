@@ -86,6 +86,7 @@ describe('meta', () => {
       activeWorkspace: null,
       lastExportAt: null,
       lastImportAt: null,
+      dismissedTips: [],
     })
     storage.setItem(STORAGE_KEYS.meta, 'garbage')
     expect(createStorageService({ storage, eventTarget: null }).readMeta().activeWorkspace).toBeNull()
@@ -93,9 +94,16 @@ describe('meta', () => {
 
   it('round-trips valid meta', () => {
     const service = createStorageService({ storage: createMemoryStorage(), eventTarget: null })
-    const meta = { activeWorkspace: 'demo', lastExportAt: '2026-12-08T00:00:00.000Z', lastImportAt: null }
+    const meta = { activeWorkspace: 'demo', lastExportAt: '2026-12-08T00:00:00.000Z', lastImportAt: null, dismissedTips: ['welcome'] }
     service.writeMeta(meta)
     expect(service.readMeta()).toEqual(meta)
+  })
+
+  it('reads dismissedTips from V0.1 meta as [] and drops invalid or duplicate tip ids', () => {
+    const storage = createMemoryStorage({ [STORAGE_KEYS.meta]: '{"activeWorkspace":"personal","lastExportAt":null,"lastImportAt":null}' })
+    expect(createStorageService({ storage, eventTarget: null }).readMeta().dismissedTips).toEqual([])
+    storage.setItem(STORAGE_KEYS.meta, '{"dismissedTips":["a",3,"","a","b"]}')
+    expect(createStorageService({ storage, eventTarget: null }).readMeta().dismissedTips).toEqual(['a', 'b'])
   })
 })
 

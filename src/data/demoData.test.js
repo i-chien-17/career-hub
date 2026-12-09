@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from '../utils/date.js'
 import { buildDemoWorkspace } from './demoData.js'
+import { isEvaluationComplete } from './evaluation.js'
 import { COLLECTIONS, TERMINAL_STATUSES } from './schema.js'
 import { validateWorkspace } from './validators.js'
 
@@ -63,6 +64,37 @@ describe('buildDemoWorkspace', () => {
     expect(demo.calendarEvents.some((e) => e.status === 'cancelled')).toBe(true)
     expect(demo.calendarEvents.some((e) => !e.allDay && e.startTime)).toBe(true)
     expect(new Set(demo.reviews.map((r) => r.type))).toEqual(new Set(['interview', 'work']))
+  })
+
+  it('contains the V0.2 scenarios', () => {
+    const opps = demo.opportunities
+    // complete evaluations carry evaluatedAt; partial ones do not
+    expect(opps.filter(isEvaluationComplete).length).toBeGreaterThanOrEqual(3)
+    expect(opps.some((o) => !isEvaluationComplete(o) && o.interestRating !== null)).toBe(true)
+    for (const o of opps) expect(o.evaluatedAt !== null, o.company).toBe(isEvaluationComplete(o))
+    // knowledge linked to both experience types
+    expect(demo.knowledgeItems.some((k) => k.relatedInternshipIds.length > 0)).toBe(true)
+    expect(demo.knowledgeItems.some((k) => k.relatedProjectIds.length > 0)).toBe(true)
+    // enterprise events: registration deadline, multi-day, timed, cancelled, past
+    const events = demo.enterpriseEvents
+    expect(events.some((e) => e.registrationDeadline)).toBe(true)
+    expect(events.some((e) => e.endDate && e.endDate > e.startDate)).toBe(true)
+    expect(events.some((e) => !e.allDay && e.startTime)).toBe(true)
+    expect(events.some((e) => e.status === 'cancelled')).toBe(true)
+    expect(events.some((e) => e.startDate < TODAY)).toBe(true)
+    // inbox: active and archived items; default weights
+    expect(demo.inboxItems.some((i) => i.archivedAt)).toBe(true)
+    expect(demo.inboxItems.some((i) => !i.archivedAt)).toBe(true)
+    expect(demo.settings.opportunityEvaluationWeights.interest).toBe(25)
+  })
+
+  it('moved career fair and workshop items to Enterprise Events (D10)', () => {
+    const titles = demo.calendarEvents.map((e) => e.title)
+    expect(titles).not.toContain('Campus career fair')
+    expect(titles).not.toContain('Resume writing workshop (2 days)')
+    expect(demo.enterpriseEvents.map((e) => e.title)).toEqual(
+      expect.arrayContaining(['Campus career fair', 'Resume writing workshop (2 days)']),
+    )
   })
 
   it('uses only fictional example.com URLs', () => {

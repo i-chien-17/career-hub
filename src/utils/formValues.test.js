@@ -44,6 +44,26 @@ describe('toFormValues / fromFormValues', () => {
     expect(result.ok).toBe(true)
     expect(result.record).toMatchObject({ company: 'A', jobUrl: null, deadline: null })
   })
+
+  it('keeps knowledge link lists as arrays so editing a linked item still saves (V0.2)', () => {
+    let ws = createEmptyWorkspace()
+    const project = createRecord(ws, 'projects', { name: 'Dashboard' })
+    ws = project.workspace
+    const knowledge = createRecord(ws, 'knowledgeItems', { title: 'SQL', category: 'skill_note', relatedProjectIds: [project.record.id] })
+    const values = toFormValues('knowledgeItems', knowledge.record)
+    expect(values.relatedProjectIds).toEqual([project.record.id])
+    expect(values.relatedInternshipIds).toEqual([])
+    const saved = createRecord(knowledge.workspace, 'knowledgeItems', fromFormValues({ ...values, title: 'SQL 2' }))
+    expect(saved.ok).toBe(true)
+    expect(saved.record.relatedProjectIds).toEqual([project.record.id])
+  })
+
+  it('maps opportunity ratings to strings and back to numbers', () => {
+    const values = { ...toFormValues('opportunities', null), company: 'A', position: 'B', category: 'internship', interestRating: '4' }
+    expect(toFormValues('opportunities', null).interestRating).toBe('')
+    const result = createRecord(createEmptyWorkspace(), 'opportunities', fromFormValues(values))
+    expect(result.record).toMatchObject({ interestRating: 4, skillMatchRating: null, evaluatedAt: null })
+  })
 })
 
 describe('opportunity form → createRecord (P4 validation)', () => {
