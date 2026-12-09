@@ -134,6 +134,9 @@ Must-have:
 ## 5. Later Versions
 
 ### V0.2 — Experience improvements
+
+> V0.2 scope is now defined in [04_V0.2_Product_Spec.md](04_V0.2_Product_Spec.md); where the two differ, that document applies. The list below is the original outline written during V0.1.
+
 - Link knowledge items to roles and skills more deeply.
 - Link experiences to skills.
 - Richer publishing formats for interview/work reviews (templates, saved edited copies) beyond the V0.1 plain-text copy.

@@ -114,6 +114,7 @@ Specifications live in [`docs/`](docs/):
 1. [PRD](docs/01_PRD.md)
 2. [User Flow & Data Structure](docs/02_User_Flow_and_Data_Structure.md)
 3. [UI Spec & Development Checklist](docs/03_UI_Spec_and_Development_Checklist.md)
+4. [V0.2 Product Spec (draft, Traditional Chinese)](docs/04_V0.2_Product_Spec.md)
 
 ## Known limitations (V0.1)
 
@@ -126,4 +127,4 @@ Specifications live in [`docs/`](docs/):
 
 ## Roadmap
 
-See [PRD §5](docs/01_PRD.md#5-later-versions): V0.2 focuses on richer linking, publishing templates, `.ics` export, and dashboard improvements; V0.3 considers integrations and sync. A backlog item for potential duplicate opportunity detection is also listed there.
+V0.2 (in planning, see the [V0.2 Product Spec](docs/04_V0.2_Product_Spec.md)): opportunity evaluation scores with custom weights, Knowledge–Experience links, Enterprise Events, date-range `.ics` export, a simple Career Inbox, resume/opportunity workflow improvements, and a usage guide. Later directions and the backlog are in [PRD §5](docs/01_PRD.md#5-later-versions).
