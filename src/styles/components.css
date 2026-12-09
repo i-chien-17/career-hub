@@ -1854,3 +1854,48 @@ ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--sp
   gap: var(--space-2) var(--space-3);
 }
 .resume-actions .form-inline-link { margin: 0; }
+
+/* ---------- V0.2 Career Inbox ---------- */
+
+.inbox-quick-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+}
+.inbox-quick-add-row {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+/* Line the button up with the inputs (labels sit above them). */
+.inbox-quick-add-submit { margin-top: 1.6rem; }
+
+.inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inbox-item { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
+.inbox-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--font-size-sm); }
+.inbox-item-content { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inbox-item-link { align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; font-size: var(--font-size-sm); }
+.inbox-item-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-left: calc(var(--space-2) * -1); }
+
+.inbox-type--idea { background: var(--color-accent-soft); color: #6f4810; }
+.inbox-type--question { background: #e7f0fb; color: #244d78; }
+.inbox-type--goal { background: #e6f4ea; color: #2a5f37; }
+.inbox-type--resource { background: var(--color-primary-soft); color: var(--color-primary-hover); }
+
+@media (max-width: 600px) {
+  .inbox-quick-add-row { grid-template-columns: minmax(0, 1fr); }
+  .inbox-quick-add-submit { margin-top: 0; justify-self: start; }
+}
+
+/* ---------- V0.2 Dashboard additions (D17) ---------- */
+.dashboard-count--neutral { background: var(--color-primary-soft); color: var(--color-primary-hover); }

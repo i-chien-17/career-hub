@@ -6,6 +6,7 @@ import CalendarPage from './pages/calendar/CalendarPage.jsx'
 import DashboardPage from './pages/dashboard/DashboardPage.jsx'
 import EnterpriseEventDetailPage from './pages/events/EnterpriseEventDetailPage.jsx'
 import EnterpriseEventsPage from './pages/events/EnterpriseEventsPage.jsx'
+import InboxPage from './pages/inbox/InboxPage.jsx'
 import ExperiencePage from './pages/experience/ExperiencePage.jsx'
 import KnowledgeDetailPage from './pages/knowledge/KnowledgeDetailPage.jsx'
 import KnowledgePage from './pages/knowledge/KnowledgePage.jsx'
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="events" element={<EnterpriseEventsPage />} />
         <Route path="events/:id" element={<EnterpriseEventDetailPage />} />
+        <Route path="inbox" element={<InboxPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

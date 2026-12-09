@@ -4,6 +4,7 @@ import {
   Briefcase,
   BriefcaseBusiness,
   CalendarDays,
+  Inbox,
   Layers,
   LayoutDashboard,
   Settings,
@@ -19,6 +20,7 @@ const NAV_ICONS = {
   experience: Layers,
   calendar: CalendarDays,
   events: Building2,
+  inbox: Inbox,
   settings: Settings,
 }
 

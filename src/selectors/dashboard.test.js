@@ -6,7 +6,9 @@ import {
   getOverdueOpportunities,
   getRecentExperiences,
   getRecentKnowledge,
+  getInboxSummary,
   getUpcomingDeadlines,
+  getUpcomingEvents,
 } from './dashboard.js'
 
 const TODAY = '2026-12-08'
@@ -178,5 +180,58 @@ describe('lists', () => {
       'internship:i1',
     ])
     expect(getRecentExperiences(internships, [])[0].title).toBe('A · Intern')
+  })
+})
+
+describe('getUpcomingEvents (V0.2 D17)', () => {
+  const ee = (id, overrides) => ({
+    id,
+    title: `Fair ${id}`,
+    startDate: '2026-12-10',
+    endDate: null,
+    allDay: true,
+    startTime: null,
+    endTime: null,
+    registrationDeadline: null,
+    status: 'saved',
+    ...overrides,
+  })
+
+  it('lists events to attend in the next 14 days, apart from deadlines', () => {
+    const workspace = ws({
+      calendarEvents: [
+        ev('interview', { type: 'interview', startDate: '2026-12-09', allDay: false, startTime: '10:00' }),
+        ev('deadline', { type: 'deadline', startDate: '2026-12-09' }),
+        ev('done', { type: 'interview', startDate: '2026-12-09', status: 'completed' }),
+        ev('ongoing', { type: 'task', startDate: '2026-12-01', endDate: '2026-12-08' }),
+        ev('past', { type: 'task', startDate: '2026-12-01', endDate: '2026-12-07' }),
+        ev('late', { type: 'interview', startDate: '2026-12-23' }),
+      ],
+      enterpriseEvents: [
+        ee('saved', { registrationDeadline: '2026-12-09' }),
+        ee('registered', { status: 'registered', startDate: '2026-12-22' }),
+        ee('cancelled', { status: 'cancelled' }),
+      ],
+    })
+    expect(getUpcomingEvents(workspace, TODAY).map((i) => i.key)).toEqual([
+      'event:ongoing',
+      'event:interview',
+      'enterprise:saved',
+      'enterprise:registered',
+    ])
+  })
+
+  it('shows at most 5', () => {
+    const workspace = ws({ enterpriseEvents: Array.from({ length: 7 }, (_, i) => ee(`e${i}`)) })
+    expect(getUpcomingEvents(workspace, TODAY)).toHaveLength(5)
+  })
+})
+
+describe('getInboxSummary (V0.2 D17)', () => {
+  it('counts open items and returns the 3 newest', () => {
+    const item = (id, day, archivedAt = null) => ({ id, content: id, createdAt: ts(day), archivedAt })
+    const summary = getInboxSummary([item('a', 1), item('b', 4), item('c', 2), item('d', 5, ts(6)), item('e', 3)])
+    expect(summary.openCount).toBe(4)
+    expect(summary.latest.map((i) => i.id)).toEqual(['b', 'e', 'c'])
   })
 })

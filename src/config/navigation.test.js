@@ -10,6 +10,7 @@ describe('navigation config', () => {
       'Experience Hub',
       'Career Calendar',
       'Enterprise Events',
+      'Career Inbox',
     ])
     expect(SETTINGS_NAV_ITEM.path).toBe('/settings')
   })
@@ -25,6 +26,7 @@ describe('getPageTitle', () => {
     ['/experience', 'Experience Hub'],
     ['/calendar', 'Career Calendar'],
     ['/events', 'Enterprise Events'],
+    ['/inbox', 'Career Inbox'],
     ['/settings', 'Settings'],
   ])('returns the section title for %j', (pathname, title) => {
     expect(getPageTitle(pathname)).toBe(title)
@@ -39,6 +41,7 @@ describe('getPageTitle', () => {
   it('returns the not-found title for unknown or unsupported paths', () => {
     expect(getPageTitle('/unknown')).toBe(NOT_FOUND_TITLE)
     expect(getPageTitle('/calendar/2026')).toBe(NOT_FOUND_TITLE)
+    expect(getPageTitle('/inbox/123')).toBe(NOT_FOUND_TITLE)
     expect(getPageTitle('/opportunities/1/extra')).toBe(NOT_FOUND_TITLE)
   })
 })

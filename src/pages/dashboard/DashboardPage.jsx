@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen, Briefcase, CalendarClock, Gauge, Plus, Send } from 'lucide-react'
+import { AlertTriangle, BookOpen, Briefcase, CalendarClock, CalendarDays, Gauge, Inbox, Plus, Send } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
@@ -7,23 +7,37 @@ import EmptyState from '../../components/ui/EmptyState.jsx'
 import ScoreBadge from '../../components/ui/ScoreBadge.jsx'
 import StatCard from '../../components/ui/StatCard.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
-import { KNOWLEDGE_CATEGORIES, OPPORTUNITY_STATUSES, STATUS_TONES, getLabel } from '../../data/schema.js'
+import {
+  ENTERPRISE_EVENT_STATUSES,
+  ENTERPRISE_EVENT_TYPES,
+  EVENT_TYPES,
+  INBOX_TYPES,
+  KNOWLEDGE_CATEGORIES,
+  OPPORTUNITY_STATUSES,
+  STATUS_TONES,
+  getLabel,
+} from '../../data/schema.js'
 import {
   DASHBOARD_LIST_SIZE,
   UPCOMING_WINDOW_DAYS,
   getApplicationSnapshot,
   getDashboardMetrics,
+  getInboxSummary,
   getOverdueOpportunities,
   getRecentExperiences,
   getRecentKnowledge,
   getUpcomingDeadlines,
+  getUpcomingEvents,
 } from '../../selectors/dashboard.js'
+import { formatItemTime } from '../../selectors/calendar.js'
 import { getTopPriorities, weightsOf } from '../../selectors/evaluation.js'
 import { formatPeriod } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { getLocalToday } from '../../utils/date.js'
 import { describeDeadline, formatShortDate, formatTimestamp, pluralize } from '../../utils/format.js'
 import EventFormModal from '../calendar/EventFormModal.jsx'
+import EnterpriseEventFormModal from '../events/EnterpriseEventFormModal.jsx'
+import InboxItemFormModal from '../inbox/InboxItemFormModal.jsx'
 import InternshipFormModal from '../experience/InternshipFormModal.jsx'
 import ProjectFormModal from '../experience/ProjectFormModal.jsx'
 import ReviewFormModal from '../experience/ReviewFormModal.jsx'
@@ -39,6 +53,31 @@ const FORMS = {
   project: ProjectFormModal,
   review: ReviewFormModal,
   event: EventFormModal,
+  enterpriseEvent: EnterpriseEventFormModal,
+  inbox: InboxItemFormModal,
+}
+
+const preview = (text, max = 80) => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
+
+/** Row for one Upcoming Events item (calendar event or enterprise event). */
+function upcomingEventRow(item) {
+  const isEnterprise = item.kind === 'enterprise'
+  const record = isEnterprise ? item.enterpriseEvent : item.event
+  const span = item.endDate !== item.startDate ? `${formatShortDate(item.startDate)} – ${formatShortDate(item.endDate)}` : formatShortDate(item.startDate)
+  return {
+    key: item.key,
+    to: isEnterprise ? `/events/${record.id}` : `/calendar?month=${item.startDate.slice(0, 7)}&event=${record.id}`,
+    primary: item.title,
+    secondary: `${span} · ${formatItemTime(item)}`,
+    aside: isEnterprise ? (
+      <StatusBadge
+        label={record.status === 'registered' ? getLabel(ENTERPRISE_EVENT_STATUSES, 'registered') : getLabel(ENTERPRISE_EVENT_TYPES, record.type)}
+        tone={record.status === 'registered' ? 'primary' : 'neutral'}
+      />
+    ) : (
+      <StatusBadge label={getLabel(EVENT_TYPES, record.type)} tone="info" />
+    ),
+  }
 }
 
 function greeting(hour) {
@@ -67,6 +106,8 @@ export default function DashboardPage() {
   const recentKnowledge = getRecentKnowledge(workspace.knowledgeItems)
   const recentExperiences = getRecentExperiences(workspace.internships, workspace.projects)
   const priorities = getTopPriorities(workspace.opportunities, weightsOf(workspace), DASHBOARD_LIST_SIZE)
+  const upcomingEvents = getUpcomingEvents(workspace, today)
+  const inbox = getInboxSummary(workspace.inboxItems)
 
   const AddForm = adding ? FORMS[adding] : null
   const addButton = (kind, label) => (
@@ -220,6 +261,27 @@ export default function DashboardPage() {
         />
 
         <DashboardList
+          title="Upcoming Events"
+          viewAllTo="/calendar"
+          viewAllLabel="Open calendar"
+          rows={upcomingEvents.map(upcomingEventRow)}
+          empty={
+            <EmptyState
+              compact
+              icon={CalendarDays}
+              title={`No events in the next ${UPCOMING_WINDOW_DAYS} days`}
+              description="Interviews, calendar events, and enterprise events you plan to attend appear here."
+              action={
+                <div className="empty-state-actions">
+                  {addButton('event', 'Add Event')}
+                  {addButton('enterpriseEvent', 'Add Enterprise Event')}
+                </div>
+              }
+            />
+          }
+        />
+
+        <DashboardList
           title="Application Snapshot"
           viewAllTo="/opportunities?group=active"
           rows={snapshot.map((o) => ({
@@ -286,6 +348,35 @@ export default function DashboardPage() {
                   {addButton('project', 'Add Project')}
                 </div>
               }
+            />
+          }
+        />
+
+        <DashboardList
+          title="Career Inbox"
+          headerExtra={
+            inbox.openCount > 0 && (
+              <span className="dashboard-count dashboard-count--neutral">
+                {inbox.openCount}
+                <span className="visually-hidden"> open</span>
+              </span>
+            )
+          }
+          viewAllTo="/inbox"
+          viewAllLabel="Open inbox"
+          rows={inbox.latest.map((item) => ({
+            key: item.id,
+            to: '/inbox',
+            primary: preview(item.content),
+            secondary: `${getLabel(INBOX_TYPES, item.type)} · added ${formatTimestamp(item.createdAt)}`,
+          }))}
+          empty={
+            <EmptyState
+              compact
+              icon={Inbox}
+              title="Inbox is clear"
+              description="Capture career ideas, questions, goals, and resources to sort out later."
+              action={addButton('inbox', 'Add to Inbox')}
             />
           }
         />

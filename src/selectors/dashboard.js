@@ -4,7 +4,7 @@
  */
 import { STATUS_GROUPS } from '../data/schema.js'
 import { addDays, compareDateStrings } from '../utils/date.js'
-import { deriveDeadlineItems, deriveRegistrationItems } from './calendar.js'
+import { buildWorkspaceCalendarItems, compareItems, deriveDeadlineItems, deriveRegistrationItems } from './calendar.js'
 
 export const UPCOMING_WINDOW_DAYS = 14
 const LIST_SIZE = 5
@@ -100,6 +100,36 @@ export function getRecentExperiences(internships, projects) {
   ]
     .sort((a, b) => b.record.updatedAt.localeCompare(a.record.updatedAt))
     .slice(0, RECENT_SIZE)
+}
+
+/**
+ * Upcoming Events (V0.2 D17): things to attend in [today, today + 14 days],
+ * kept apart from Upcoming Deadlines. Calendar events that are not
+ * "deadline" events and are still "upcoming", plus enterprise events that are
+ * saved or registered. Multi-day items already running today are included.
+ * Sorted like the calendar agenda; at most 5.
+ * @returns calendar items (kind 'event' | 'enterprise', see calendar.js)
+ */
+export function getUpcomingEvents(workspace, today) {
+  const end = addDays(today, UPCOMING_WINDOW_DAYS)
+  return buildWorkspaceCalendarItems(workspace)
+    .filter((item) => compareDateStrings(item.endDate, today) >= 0 && compareDateStrings(item.startDate, end) <= 0)
+    .filter((item) => {
+      if (item.kind === 'event') return item.event.type !== 'deadline' && item.event.status === 'upcoming'
+      if (item.kind === 'enterprise') return ['saved', 'registered'].includes(item.enterpriseEvent.status)
+      return false
+    })
+    .sort(compareItems)
+    .slice(0, LIST_SIZE)
+}
+
+/** Career Inbox card (V0.2 D17): open (not archived) count and the 3 newest open items. */
+export function getInboxSummary(inboxItems) {
+  const open = inboxItems.filter((item) => !item.archivedAt)
+  return {
+    openCount: open.length,
+    latest: [...open].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, RECENT_SIZE),
+  }
 }
 
 export const DASHBOARD_LIST_SIZE = LIST_SIZE

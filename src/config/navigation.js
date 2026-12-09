@@ -10,6 +10,7 @@ export const MAIN_NAV_ITEMS = [
   { key: 'experience', label: 'Experience Hub', path: '/experience' },
   { key: 'calendar', label: 'Career Calendar', path: '/calendar' },
   { key: 'events', label: 'Enterprise Events', path: '/events' },
+  { key: 'inbox', label: 'Career Inbox', path: '/inbox' },
 ]
 
 /** Anchored near the bottom of the sidebar. */
