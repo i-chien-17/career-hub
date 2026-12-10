@@ -1,7 +1,8 @@
-import { Building2, Plus, SearchX } from 'lucide-react'
+import { Building2, Plus, SearchX, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
+import AiImportFlow from '../aiImport/AiImportFlow.jsx'
 import Button from '../../components/ui/Button.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import FilterSelect from '../../components/ui/FilterSelect.jsx'
@@ -40,6 +41,7 @@ export default function EnterpriseEventsPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const [formRecord, setFormRecord] = useState(undefined) // undefined: closed, null: new, object: edit
+  const [aiImporting, setAiImporting] = useState(false)
   const [deleting, setDeleting] = useState(null)
 
   const today = getLocalToday()
@@ -103,9 +105,14 @@ export default function EnterpriseEventsPage() {
         title={t('events.title')}
         description={t('events.description')}
         actions={
-          <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
-            {t('events.add')}
-          </Button>
+          <>
+            <Button icon={Sparkles} onClick={() => setAiImporting(true)}>
+              {t('aiImport.open')}
+            </Button>
+            <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
+              {t('events.add')}
+            </Button>
+          </>
         }
       />
 
@@ -183,6 +190,8 @@ export default function EnterpriseEventsPage() {
       </div>
 
       {formRecord !== undefined && <EnterpriseEventFormModal record={formRecord} onClose={() => setFormRecord(undefined)} />}
+
+      {aiImporting && <AiImportFlow initialType="enterpriseEvents" onClose={() => setAiImporting(false)} />}
 
       <DeleteRecordDialog
         open={Boolean(deleting)}

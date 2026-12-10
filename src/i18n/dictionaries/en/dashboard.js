@@ -81,6 +81,7 @@ export default {
       event: 'Calendar Event',
       enterpriseEvent: 'Enterprise Event',
       inbox: 'Inbox Item',
+      aiImport: 'Import with AI',
     },
   },
 }

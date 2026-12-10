@@ -1,7 +1,8 @@
-import { BookOpen, Plus, SearchX } from 'lucide-react'
+import { BookOpen, Plus, SearchX, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
+import AiImportFlow from '../aiImport/AiImportFlow.jsx'
 import Button from '../../components/ui/Button.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import FilterChip from '../../components/ui/FilterChip.jsx'
@@ -46,6 +47,7 @@ export default function KnowledgePage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const [formRecord, setFormRecord] = useState(undefined) // undefined: closed, null: new
+  const [aiImporting, setAiImporting] = useState(false)
   const [deleting, setDeleting] = useState(null)
 
   const query = parseKnowledgeQuery(searchParams)
@@ -111,9 +113,14 @@ export default function KnowledgePage() {
         title={t('knowledge.title')}
         description={t('knowledge.description')}
         actions={
-          <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
-            {t('knowledge.add')}
-          </Button>
+          <>
+            <Button icon={Sparkles} onClick={() => setAiImporting(true)}>
+              {t('aiImport.open')}
+            </Button>
+            <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
+              {t('knowledge.add')}
+            </Button>
+          </>
         }
       />
 
@@ -197,6 +204,8 @@ export default function KnowledgePage() {
       </div>
 
       {formRecord !== undefined && <KnowledgeFormModal record={formRecord} onClose={() => setFormRecord(undefined)} />}
+
+      {aiImporting && <AiImportFlow initialType="knowledgeItems" onClose={() => setAiImporting(false)} />}
 
       <DeleteRecordDialog
         open={Boolean(deleting)}

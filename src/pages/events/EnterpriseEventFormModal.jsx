@@ -1,5 +1,6 @@
 import FormField from '../../components/ui/FormField.jsx'
 import TagInput from '../../components/ui/TagInput.jsx'
+import AiImportNotice from '../../components/workspace/AiImportNotice.jsx'
 import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { ENTERPRISE_EVENT_STATUSES, ENTERPRISE_EVENT_TYPES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
@@ -9,23 +10,31 @@ import { t } from '../../i18n/index.js'
 /**
  * Add / edit enterprise event (V0.2 §3.3). Render only while open.
  * Date and time rules match calendar events; values are stored as entered.
+ * importReview: { values, ignored } — opens as the AI import preview (V0.3 §3.2).
  */
-export default function EnterpriseEventFormModal({ record, onClose }) {
+export default function EnterpriseEventFormModal({ record, onClose, importReview, onSaved }) {
   const save = useSaveRecord('enterpriseEvents')
-  const form = useRecordForm('enterpriseEvents', record)
+  const form = useRecordForm('enterpriseEvents', record, { defaults: importReview?.values })
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
 
   return (
     <RecordFormModal
       open
-      title={editing ? t('events.edit') : t('events.addFull')}
+      title={importReview ? t('aiImport.review.title', { type: t('aiImport.types.enterpriseEvents') }) : editing ? t('events.edit') : t('events.addFull')}
+      submitLabel={importReview ? t('aiImport.review.confirm') : undefined}
       description={t('forms.requiredNote')}
       form={form}
       editing={editing}
-      onSubmit={() => save(form, record) && onClose()}
+      onSubmit={() => {
+        const saved = save(form, record)
+        if (!saved) return
+        onSaved?.(saved)
+        onClose()
+      }}
       onClose={onClose}
     >
+      {importReview && <AiImportNotice collection="enterpriseEvents" review={importReview} />}
       <fieldset className="form-section">
         <legend className="form-section-title">{t('events.form.section')}</legend>
         <div className="form-grid">

@@ -1,5 +1,6 @@
 import FormField from '../../components/ui/FormField.jsx'
 import TagInput from '../../components/ui/TagInput.jsx'
+import AiImportNotice from '../../components/workspace/AiImportNotice.jsx'
 import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { KNOWLEDGE_CATEGORIES, READ_STATUSES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
@@ -7,27 +8,35 @@ import { useSaveRecord } from '../../hooks/useSaveRecord.js'
 import { t } from '../../i18n/index.js'
 
 const MULTILINE = ['keyTakeaways']
-/** Add / edit knowledge item (03 §3.3). Render only while open. record: existing or null. */
-export default function KnowledgeFormModal({ record, onClose }) {
+/**
+ * Add / edit knowledge item (03 §3.3). Render only while open. record: existing or null.
+ * importReview: { values, ignored } — opens as the AI import preview (V0.3 §3.2).
+ */
+export default function KnowledgeFormModal({ record, onClose, importReview, onSaved }) {
   const save = useSaveRecord('knowledgeItems')
-  const form = useRecordForm('knowledgeItems', record, { multiline: MULTILINE })
+  const form = useRecordForm('knowledgeItems', record, { multiline: MULTILINE, defaults: importReview?.values })
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
 
   const handleSubmit = () => {
-    if (save(form, record)) onClose()
+    const saved = save(form, record)
+    if (!saved) return
+    onSaved?.(saved)
+    onClose()
   }
 
   return (
     <RecordFormModal
       open
-      title={editing ? t('knowledge.edit') : t('knowledge.add')}
+      title={importReview ? t('aiImport.review.title', { type: t('aiImport.types.knowledgeItems') }) : editing ? t('knowledge.edit') : t('knowledge.add')}
+      submitLabel={importReview ? t('aiImport.review.confirm') : undefined}
       description={t('forms.requiredNote')}
       form={form}
       editing={editing}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
+      {importReview && <AiImportNotice collection="knowledgeItems" review={importReview} />}
       <fieldset className="form-section">
         <legend className="form-section-title">{t('forms.sections.basic')}</legend>
         <div className="form-grid">

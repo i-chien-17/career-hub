@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
 import FormField from '../../components/ui/FormField.jsx'
 import TagInput from '../../components/ui/TagInput.jsx'
+import AiImportNotice from '../../components/workspace/AiImportNotice.jsx'
 import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { OPPORTUNITY_CATEGORIES, OPPORTUNITY_STATUSES, WORK_MODES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
@@ -19,11 +20,13 @@ import { t } from '../../i18n/index.js'
  *   {editing && <OpportunityFormModal record={…} onClose={…} />}
  * record: existing opportunity, or null to create one.
  * startAt: 'evaluation' scrolls to and focuses the Evaluation section on open.
+ * importReview: { values, ignored } — opens as the AI import preview (V0.3 §3.2),
+ *   prefilled and saved only on Confirm & Create. onSaved(record) after a save.
  */
-export default function OpportunityFormModal({ record, onClose, startAt }) {
+export default function OpportunityFormModal({ record, onClose, startAt, importReview, onSaved }) {
   const { workspace } = useWorkspace()
   const save = useSaveRecord('opportunities')
-  const form = useRecordForm('opportunities', record)
+  const form = useRecordForm('opportunities', record, { defaults: importReview?.values })
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
   const [addingResume, setAddingResume] = useState(false)
@@ -44,20 +47,25 @@ export default function OpportunityFormModal({ record, onClose, startAt }) {
   const resumeMissing = values.resumeVersionId && !resumes.some((r) => r.id === values.resumeVersionId)
 
   const handleSubmit = () => {
-    if (save(form, record)) onClose()
+    const saved = save(form, record)
+    if (!saved) return
+    onSaved?.(saved)
+    onClose()
   }
 
   return (
     <>
       <RecordFormModal
         open
-        title={editing ? t('opportunities.edit') : t('opportunities.add')}
+        title={importReview ? t('aiImport.review.title', { type: t('aiImport.types.opportunities') }) : editing ? t('opportunities.edit') : t('opportunities.add')}
+        submitLabel={importReview ? t('aiImport.review.confirm') : undefined}
         description={t('forms.requiredNote')}
         form={form}
         editing={editing}
         onSubmit={handleSubmit}
         onClose={onClose}
       >
+        {importReview && <AiImportNotice collection="opportunities" review={importReview} />}
         <fieldset className="form-section">
           <legend className="form-section-title">{t('forms.sections.basic')}</legend>
           <div className="form-grid">

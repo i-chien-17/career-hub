@@ -77,6 +77,7 @@ export default {
       event: '行事曆行程',
       enterpriseEvent: '企業活動',
       inbox: '收集箱項目',
+      aiImport: '用AI匯入',
     },
   },
 }

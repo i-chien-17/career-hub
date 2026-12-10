@@ -1,7 +1,8 @@
-import { Briefcase, Plus, SearchX } from 'lucide-react'
+import { Briefcase, Plus, SearchX, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
+import AiImportFlow from '../aiImport/AiImportFlow.jsx'
 import Button from '../../components/ui/Button.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import FilterChip from '../../components/ui/FilterChip.jsx'
@@ -51,6 +52,7 @@ export default function OpportunitiesPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const [formRecord, setFormRecord] = useState(undefined) // undefined: closed, null: new, object: edit
+  const [aiImporting, setAiImporting] = useState(false)
   const [deleting, setDeleting] = useState(null)
 
   const query = parseOpportunityQuery(searchParams)
@@ -120,9 +122,14 @@ export default function OpportunitiesPage() {
         title={t('opportunities.title')}
         description={t('opportunities.description')}
         actions={
-          <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
-            {t('opportunities.add')}
-          </Button>
+          <>
+            <Button icon={Sparkles} onClick={() => setAiImporting(true)}>
+              {t('aiImport.open')}
+            </Button>
+            <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
+              {t('opportunities.add')}
+            </Button>
+          </>
         }
       />
 
@@ -231,6 +238,8 @@ export default function OpportunitiesPage() {
           onClose={() => setFormRecord(undefined)}
         />
       )}
+
+      {aiImporting && <AiImportFlow initialType="opportunities" onClose={() => setAiImporting(false)} />}
 
       <DeleteRecordDialog
         open={Boolean(deleting)}

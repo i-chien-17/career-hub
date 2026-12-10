@@ -1,5 +1,5 @@
 import { AlertTriangle, BookOpen, Briefcase, CalendarClock, CalendarDays, Gauge, Inbox, Plus, Send } from 'lucide-react'
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
 import Button from '../../components/ui/Button.jsx'
@@ -49,6 +49,9 @@ import TipBanner from '../../components/ui/TipBanner.jsx'
 import { TIP_IDS } from '../../config/tips.js'
 import { t } from '../../i18n/index.js'
 
+// Loaded on first use so the AI import code stays out of the main bundle.
+const AiImportFlow = lazy(() => import('../aiImport/AiImportFlow.jsx'))
+
 const FORMS = {
   opportunity: OpportunityFormModal,
   knowledge: KnowledgeFormModal,
@@ -97,7 +100,7 @@ const opportunityBadge = (status) => (
 export default function DashboardPage() {
   const { active, workspace } = useWorkspace()
   const [quickAddOpen, setQuickAddOpen] = useState(false)
-  const [adding, setAdding] = useState(null)
+  const [adding, setAdding] = useState(null) // FORMS key, or 'aiImport'
   // Greeting is chosen once when the page opens.
   const [title] = useState(() => greeting(new Date().getHours()))
 
@@ -112,7 +115,7 @@ export default function DashboardPage() {
   const upcomingEvents = getUpcomingEvents(workspace, today)
   const inbox = getInboxSummary(workspace.inboxItems)
 
-  const AddForm = adding ? FORMS[adding] : null
+  const AddForm = adding ? (FORMS[adding] ?? null) : null
   const addButton = (kind, label) => (
     <Button size="sm" icon={Plus} onClick={() => setAdding(kind)}>
       {label}
@@ -414,6 +417,11 @@ export default function DashboardPage() {
         }}
       />
       {AddForm && <AddForm record={null} onClose={() => setAdding(null)} />}
+      {adding === 'aiImport' && (
+        <Suspense fallback={null}>
+          <AiImportFlow onClose={() => setAdding(null)} />
+        </Suspense>
+      )}
     </>
   )
 }

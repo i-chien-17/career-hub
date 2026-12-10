@@ -20,6 +20,7 @@ import forms from './forms.js'
 import settings from './settings.js'
 import coffeeChat from './coffeeChat.js'
 import roadmap from './roadmap.js'
+import aiImport from './aiImport.js'
 
 export default {
   ...core,
@@ -40,4 +41,5 @@ export default {
   ...settings,
   ...coffeeChat,
   ...roadmap,
+  ...aiImport,
 }

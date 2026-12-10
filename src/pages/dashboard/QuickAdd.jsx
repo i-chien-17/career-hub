@@ -1,4 +1,4 @@
-import { BookOpen, Briefcase, Building2, CalendarPlus, FolderKanban, Inbox, MessagesSquare, Presentation } from 'lucide-react'
+import { BookOpen, Briefcase, Building2, CalendarPlus, FolderKanban, Inbox, MessagesSquare, Presentation, Sparkles } from 'lucide-react'
 import Modal from '../../components/ui/Modal.jsx'
 import { t } from '../../i18n/index.js'
 
@@ -11,6 +11,7 @@ const QUICK_ADD_OPTIONS = [
   { key: 'event', icon: CalendarPlus },
   { key: 'enterpriseEvent', icon: Presentation },
   { key: 'inbox', icon: Inbox },
+  { key: 'aiImport', icon: Sparkles },
 ]
 
 /** Quick Add chooser (03 §3.1). `onChoose(key)` opens that record's form. */
