@@ -12,10 +12,12 @@ import { t } from '../../i18n/index.js'
  * recordLabel: what the user sees, e.g. "Company A · Data Intern"
  */
 export default function DeleteRecordDialog({ open, collection, record, recordLabel, onCancel, onDeleted }) {
-  const { countReferences, deleteRecord } = useWorkspace()
+  const { countReferences, countCascade, deleteRecord } = useWorkspace()
   const { showToast } = useToast()
 
   const references = open && record ? countReferences(collection, record.id) : []
+  // Records deleted along with this one (V0.3 Roadmap cascade), listed in the message.
+  const cascade = open && record ? countCascade(collection, record.id) : []
   const noun = t(`records.noun.${collection}`)
 
   const handleConfirm = () => {
@@ -37,7 +39,7 @@ export default function DeleteRecordDialog({ open, collection, record, recordLab
       message={
         <div className="confirm-message">
           {recordLabel && <p className="confirm-record">{recordLabel}</p>}
-          <p>{buildDeleteMessage(collection, references)}</p>
+          <p>{buildDeleteMessage(collection, references, cascade)}</p>
         </div>
       }
       confirmLabel={t('common.delete')}

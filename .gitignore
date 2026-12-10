@@ -27,6 +27,8 @@ pnpm-debug.log*
 
 # Personal data backups exported from the app — never commit
 career-hub-personal-*.json
+# Local backup folder (exported personal JSON, .ics, temp files) — never commit
+/backup/
 
 # Editor / OS
 .vscode/*

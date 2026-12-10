@@ -8,11 +8,14 @@
  *   1 — V0.1
  *   2 — V0.2: opportunity evaluation fields, workspace `settings`,
  *       knowledge–experience links, enterpriseEvents, inboxItems
+ *   3 — V0.3: Career Roadmap (roadmapGoals → roadmapMilestones → roadmapActions,
+ *       cascade delete), Coffee Chat (coffeeChats, custom coffeeChatQuestions),
+ *       settings.favoriteBuiltinQuestionKeys (07 §5, 08 §3, D15–D18)
  */
 
 import { t } from '../i18n/index.js'
 
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 /** Key names keep their `_v1` suffix: it versions the key, not the data format (see schemaVersion). */
 export const STORAGE_KEYS = Object.freeze({
@@ -34,6 +37,12 @@ export const COLLECTIONS = [
   'calendarEvents',
   'enterpriseEvents',
   'inboxItems',
+  // V0.3
+  'roadmapGoals',
+  'roadmapMilestones',
+  'roadmapActions',
+  'coffeeChats',
+  'coffeeChatQuestions',
 ]
 
 /* ------------------------------------------------------------------ */
@@ -79,6 +88,25 @@ export const ENTERPRISE_EVENT_TYPES = options('enterpriseEventType', ['company_b
 export const ENTERPRISE_EVENT_STATUSES = options('enterpriseEventStatus', ['saved', 'registered', 'attended', 'cancelled'])
 
 export const INBOX_TYPES = options('inboxType', ['idea', 'question', 'goal', 'resource', 'other'])
+
+/** Shared by Goals, Milestones and Actions (07 §3.3). */
+export const ROADMAP_STATUSES = options('roadmapStatus', ['not_started', 'in_progress', 'completed', 'on_hold'])
+
+export const COFFEE_CHAT_STATUSES = options('coffeeChatStatus', ['planned', 'completed', 'cancelled'])
+
+export const MEETING_TYPES = options('meetingType', ['online', 'in_person', 'other'])
+
+/** Question topics, shared by built-in and custom questions (07 §3.4 A). */
+export const QUESTION_TOPICS = options('questionTopic', [
+  'career_path',
+  'role_responsibilities',
+  'industry',
+  'company_culture',
+  'skills_and_development',
+  'recruiting_and_application',
+  'career_advice',
+  'other',
+])
 
 /** UI label for an enum value; falls back to the raw value. */
 export function getLabel(optionList, value) {
@@ -136,6 +164,8 @@ export const STATUS_TONES = {
   event: { upcoming: 'primary', completed: 'success', cancelled: 'muted' },
   publish: { draft: 'neutral', ready: 'warning', published: 'success' },
   enterpriseEvent: { saved: 'neutral', registered: 'primary', attended: 'success', cancelled: 'muted' },
+  roadmap: { not_started: 'neutral', in_progress: 'primary', completed: 'success', on_hold: 'muted' },
+  coffeeChat: { planned: 'primary', completed: 'success', cancelled: 'muted' },
 }
 
 /* ------------------------------------------------------------------ */
@@ -190,6 +220,9 @@ export const DEFAULT_EVALUATION_WEIGHTS = Object.freeze({
  *   ref    id string | null    (points to `collection`)
  *   refList id string[]        (points to `collection`; items unique)
  *   timestamp ISO timestamp | null
+ *   objectList  object[]      (V0.3; items shaped by `item`, a map of sub-field kinds.
+ *                              Only coffeeChats.selectedQuestions uses it — not a
+ *                              general nested-field system, 07 §5 / D15)
  *
  * `system: true` marks fields the data layer sets itself; user input for
  * them is ignored (e.g. opportunities.evaluatedAt).
@@ -205,11 +238,32 @@ const time = () => ({ kind: 'time' })
 const url = () => ({ kind: 'url' })
 const list = () => ({ kind: 'list' })
 const bool = (defaultValue) => ({ kind: 'bool', default: defaultValue })
-const int = (min, max) => ({ kind: 'int', min, ...(max === undefined ? {} : { max }) })
-const ref = (collection) => ({ kind: 'ref', collection })
+const int = (min, max, extra = {}) => ({ kind: 'int', min, ...(max === undefined ? {} : { max }), ...extra })
+const ref = (collection, extra = {}) => ({ kind: 'ref', collection, ...extra })
 const refList = (collection) => ({ kind: 'refList', collection })
 const timestamp = (extra = {}) => ({ kind: 'timestamp', ...extra })
 const rating = () => int(RATING_MIN, RATING_MAX)
+/** itemLabels: dictionary node naming the item's parts in validation messages. */
+const objectList = (item, itemLabels) => ({ kind: 'objectList', item, itemLabels })
+
+/**
+ * One question added to a Coffee Chat (07 §3.4 B, D17): a snapshot, so deleting
+ * a custom question never leaves a dangling reference.
+ *   id         unique within the chat
+ *   builtinKey key of a built-in question (shown in the current interface
+ *              language; `text` is the fallback), or null for custom and
+ *              chat-only questions
+ *   text       question text snapshot (required)
+ *   answer     the answer, or null
+ *   sortOrder  display order within the chat (integer ≥ 0)
+ */
+export const SELECTED_QUESTION_FIELDS = {
+  id: { kind: 'text', required: true },
+  builtinKey: { kind: 'text' },
+  text: { kind: 'text', required: true },
+  answer: { kind: 'text' },
+  sortOrder: { kind: 'int', min: 0, required: true },
+}
 
 export const FIELD_DEFINITIONS = {
   opportunities: {
@@ -365,6 +419,50 @@ export const FIELD_DEFINITIONS = {
     url: url(),
     archivedAt: timestamp(),
   },
+  // ---- V0.3: Career Roadmap (07 §3.3) ----
+  roadmapGoals: {
+    title: text({ required: true }),
+    description: text(),
+    targetDate: date(),
+    status: enumOf(ROADMAP_STATUSES, { default: 'not_started' }),
+    notes: text(),
+    linkedInboxItemIds: refList('inboxItems'),
+  },
+  roadmapMilestones: {
+    goalId: ref('roadmapGoals', { required: true }),
+    title: text({ required: true }),
+    description: text(),
+    targetDate: date(),
+    status: enumOf(ROADMAP_STATUSES, { default: 'not_started' }),
+    sortOrder: int(0, undefined, { required: true }),
+  },
+  roadmapActions: {
+    milestoneId: ref('roadmapMilestones', { required: true }),
+    title: text({ required: true }),
+    description: text(),
+    dueDate: date(),
+    status: enumOf(ROADMAP_STATUSES, { default: 'not_started' }),
+    sortOrder: int(0, undefined, { required: true }),
+  },
+  // ---- V0.3: Coffee Chat (07 §3.4) ----
+  coffeeChats: {
+    contactName: text(),
+    company: text(),
+    jobTitle: text(),
+    meetingDate: date({ required: true }),
+    meetingTime: time(),
+    meetingType: enumOf(MEETING_TYPES),
+    selectedQuestions: objectList(SELECTED_QUESTION_FIELDS, 'fields.selectedQuestion'),
+    reflection: text(),
+    followUpActions: text(),
+    status: enumOf(COFFEE_CHAT_STATUSES, { default: 'planned' }),
+  },
+  /** Custom questions only; built-in ones are constants (src/config/coffeeChatQuestions.js). */
+  coffeeChatQuestions: {
+    text: text({ required: true }),
+    topic: enumOf(QUESTION_TOPICS, { default: 'other' }),
+    favorite: bool(false),
+  },
 }
 
 /** Opportunity rating fields, in dimension order. */
@@ -381,14 +479,33 @@ export const SYSTEM_FIELDS = ['id', 'createdAt', 'updatedAt']
 /* References (02 §B11)                                                */
 /* ------------------------------------------------------------------ */
 
-/** many: the field is a refList; deleting the target removes the ID from the list. */
+/**
+ * many: the field is a refList; deleting the target removes the ID from the list.
+ * onDelete: 'clear' (default) keeps the referencing record and clears the link;
+ *   'cascade' (V0.3, Roadmap only) deletes the referencing record too, in the
+ *   same write — Goal → its Milestones → their Actions (07 §5, 08 §3.3).
+ */
 export const REFERENCES = [
   { from: 'opportunities', field: 'resumeVersionId', to: 'resumeVersions' },
   { from: 'reviews', field: 'opportunityId', to: 'opportunities' },
   { from: 'calendarEvents', field: 'relatedOpportunityId', to: 'opportunities' },
   { from: 'knowledgeItems', field: 'relatedInternshipIds', to: 'internships', many: true },
   { from: 'knowledgeItems', field: 'relatedProjectIds', to: 'projects', many: true },
+  // V0.3
+  { from: 'roadmapMilestones', field: 'goalId', to: 'roadmapGoals', onDelete: 'cascade' },
+  { from: 'roadmapActions', field: 'milestoneId', to: 'roadmapMilestones', onDelete: 'cascade' },
+  { from: 'roadmapGoals', field: 'linkedInboxItemIds', to: 'inboxItems', many: true },
 ]
+
+/**
+ * Collections ordered by `sortOrder` within a parent (07 §3.3, D16):
+ * collection → parent reference field. New records go to the end of their
+ * parent's list; reordering changes only `sortOrder`, never `updatedAt`.
+ */
+export const SORTED_COLLECTIONS = {
+  roadmapMilestones: 'goalId',
+  roadmapActions: 'milestoneId',
+}
 
 /** Does `record` point to `id` through `reference`? */
 export function referencesId(reference, record, id) {
@@ -402,15 +519,20 @@ export function referencesId(reference, record, id) {
 
 /** Default value for one field definition (null, [], false/true, or enum default). */
 export function defaultValueFor(definition) {
-  if (definition.kind === 'list' || definition.kind === 'refList') return []
+  if (definition.kind === 'list' || definition.kind === 'refList' || definition.kind === 'objectList') return []
   if (definition.kind === 'bool') return definition.default ?? false
   if (definition.default !== undefined) return definition.default
   return null
 }
 
-/** Workspace-level settings (V0.2, D11): stored per workspace and exported with it. */
+/**
+ * Workspace-level settings, stored per workspace and exported with it:
+ *   opportunityEvaluationWeights (V0.2, D11)
+ *   favoriteBuiltinQuestionKeys (V0.3, D15): favourite built-in Coffee Chat
+ *     questions; custom questions keep their own `favorite` flag.
+ */
 export function createDefaultSettings() {
-  return { opportunityEvaluationWeights: { ...DEFAULT_EVALUATION_WEIGHTS } }
+  return { opportunityEvaluationWeights: { ...DEFAULT_EVALUATION_WEIGHTS }, favoriteBuiltinQuestionKeys: [] }
 }
 
 /** A fresh empty workspace root object (02 §B1). */

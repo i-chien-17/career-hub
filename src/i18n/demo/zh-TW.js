@@ -254,5 +254,62 @@ export default {
     pfGithub: { title: '程式碼儲存庫' },
     pfLinkedin: { title: '職涯個人檔案' },
     pfCert: { title: '資料分析證書（虛構）', description: '已完成線上課程，共6個單元。' },
+
+    // 職涯藍圖：目標
+    goalDataInternship: {
+      title: '明年暑假錄取資料分析實習',
+      description: '培養資料團隊重視的技能與作品集，並提早申請。',
+      notes: '多數實習計畫會在三到四個月前開放申請。',
+    },
+    goalConsulting: {
+      title: '了解顧問團隊的工作方式',
+      description: '決定是否申請前，先和顧問業的前輩聊聊。',
+    },
+    goalEnglish: {
+      title: '英文達到可應付面試的商務程度',
+      description: '用英文練習個案討論與自我介紹。',
+      notes: '期中考期間暫停，下個月恢復。',
+    },
+
+    // 職涯藍圖：里程碑
+    msSkills: { title: '加強SQL與Python' },
+    msPortfolio: { title: '完成兩篇作品集個案' },
+    msApply: { title: '申請八個實習職缺', description: '台商與外商都納入。' },
+    msChats: { title: '與三位顧問進行Coffee Chat' },
+
+    // 職涯藍圖：行動
+    acSqlCourse: { title: '完成SQL視窗函數課程' },
+    acPythonPractice: { title: '完成20題pandas練習' },
+    acCaseStudy: { title: '撰寫共享單車分析個案' },
+    acReview: { title: '請學長姐幫忙看個案' },
+    acShortlist: { title: '從就業博覽會整理目標公司清單' },
+    acPrepQuestions: { title: '準備Harborview會談的題目' },
+    acThankYou: { title: '每次會談後寄感謝信' },
+
+    // Coffee Chat（人物皆為虛構）
+    ccHarborview: {
+      contactName: '林美',
+      jobTitle: '資深顧問',
+      selectedQuestions: {
+        q1: { answer: '一開始做市場研究，參加MBA個案競賽後轉到顧問業。' },
+        q2: { answer: '早上和客戶開會，下午做分析與簡報；大約每月出差一週。' },
+        q3: { text: '資淺顧問如何選擇專注的產業？', answer: '通常做過兩、三個專案後決定；每半年會討論一次人力配置偏好。' },
+      },
+      reflection: '工作節奏很緊湊，但學習曲線符合我對第一份工作的期待。',
+      followUpActions: '寄感謝信。這週練習兩題市場規模估算。',
+    },
+    ccChengfeng: {
+      contactName: '王小明',
+      company: '澄峰半導體',
+      jobTitle: '資料工程師',
+      selectedQuestions: {
+        q2: { text: '你的團隊日常使用哪些資料工具？' },
+      },
+    },
+    ccTidewater: { followUpActions: '作品集審閱後再重新約時間。' },
+
+    // Coffee Chat自訂題目
+    cqIndustryFocus: { text: '資淺顧問如何選擇專注的產業？' },
+    cqDataTools: { text: '你的團隊日常使用哪些資料工具？' },
   },
 }

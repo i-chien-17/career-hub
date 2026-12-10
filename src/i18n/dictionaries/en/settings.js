@@ -11,6 +11,11 @@ export default {
     calendarEvents: 'Calendar events',
     enterpriseEvents: 'Enterprise events',
     inboxItems: 'Career Inbox items',
+    roadmapGoals: 'Roadmap goals',
+    roadmapMilestones: 'Roadmap milestones',
+    roadmapActions: 'Roadmap actions',
+    coffeeChats: 'Coffee chats',
+    coffeeChatQuestions: 'Custom coffee chat questions',
   },
 
   settings: {

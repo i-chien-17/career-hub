@@ -16,6 +16,9 @@ import { t } from '../i18n/index.js'
 /** Collections introduced by schema 2. */
 const V2_COLLECTIONS = ['enterpriseEvents', 'inboxItems']
 
+/** Collections introduced by schema 3 (V0.3: Career Roadmap, Coffee Chat). */
+const V3_COLLECTIONS = ['roadmapGoals', 'roadmapMilestones', 'roadmapActions', 'coffeeChats', 'coffeeChatQuestions']
+
 export const MIGRATIONS = [
   {
     from: 1,
@@ -26,6 +29,27 @@ export const MIGRATIONS = [
       const next = { ...data, schemaVersion: 2 }
       if (next.settings === undefined) next.settings = createDefaultSettings()
       for (const collection of V2_COLLECTIONS) {
+        if (next[collection] === undefined) next[collection] = []
+      }
+      return next
+    },
+  },
+  {
+    from: 2,
+    to: 3,
+    // Adds the V0.3 collections and the favourite built-in questions setting.
+    // Existing records are not touched (08 §3.2).
+    migrate(data) {
+      const next = { ...data, schemaVersion: 3 }
+      if (next.settings !== null && typeof next.settings === 'object' && !Array.isArray(next.settings)) {
+        if (next.settings.favoriteBuiltinQuestionKeys === undefined) {
+          next.settings = { ...next.settings, favoriteBuiltinQuestionKeys: [] }
+        }
+      } else if (next.settings === undefined) {
+        next.settings = createDefaultSettings()
+      }
+      // Anything else in `settings` is left for validateWorkspace to reject.
+      for (const collection of V3_COLLECTIONS) {
         if (next[collection] === undefined) next[collection] = []
       }
       return next

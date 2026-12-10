@@ -103,6 +103,15 @@ function normalizeValue(definition, raw) {
     case 'enum':
       if (raw === null || raw === '') return defaultValueFor(definition)
       return typeof raw === 'string' ? raw.trim() : raw
+    case 'objectList':
+      if (raw === null) return []
+      if (!Array.isArray(raw)) return raw // left for validation to reject
+      // Known item fields only (unknown keys dropped); non-objects left for validation.
+      return raw.map((item) =>
+        isPlainObject(item)
+          ? Object.fromEntries(Object.entries(definition.item).map(([key, sub]) => [key, normalizeValue(sub, item[key])]))
+          : item,
+      )
     default: {
       // text, date, time, url, ref
       if (raw === null) return null
@@ -161,6 +170,7 @@ export function validationMessage(code, params = {}) {
   if (params.collection && params.field) values.label = collectionFieldLabel(params.collection, params.field)
   else if (params.dimension) values.label = t(`evaluation.dimensions.${params.dimension}`)
   if (params.target) values.target = t(`validation.referenceTargets.${params.target}`, {}, { fallback: params.target })
+  if (params.part && params.partLabels) values.part = t(`${params.partLabels}.${params.part}`, {}, { fallback: params.part })
   return t(`validation.${code}`, values)
 }
 
@@ -170,7 +180,7 @@ function checkField(collection, field, definition, value) {
 
   if (definition.required && isEmpty) return fail('required')
   if (value === null) {
-    return ['bool', 'list', 'refList'].includes(definition.kind) ? fail('invalidValue') : null
+    return ['bool', 'list', 'refList', 'objectList'].includes(definition.kind) ? fail('invalidValue') : null
   }
 
   switch (definition.kind) {
@@ -203,9 +213,38 @@ function checkField(collection, field, definition, value) {
         : fail('mustBeIdList')
     case 'timestamp':
       return isValidIsoTimestamp(value) ? null : fail('mustBeTimestamp')
+    case 'objectList':
+      return checkObjectList(definition, value, fail)
     default:
       return null
   }
+}
+
+/**
+ * objectList (V0.3, coffeeChats.selectedQuestions only): every item is an
+ * object whose fields match `definition.item`; item ids are unique.
+ * Returns the first problem; `index` in messages is 1-based.
+ */
+function checkObjectList(definition, value, fail) {
+  if (!Array.isArray(value)) return fail('mustBeObjectList')
+  const partLabels = definition.itemLabels
+  const seen = new Set()
+  for (const [position, item] of value.entries()) {
+    const index = position + 1
+    if (!isPlainObject(item)) return fail('itemNotObject', { index })
+    for (const [part, sub] of Object.entries(definition.item)) {
+      const v = item[part]
+      if (v === null || v === undefined) {
+        if (sub.required) return fail('itemFieldRequired', { index, part, partLabels })
+        continue
+      }
+      const valid = sub.kind === 'int' ? Number.isInteger(v) && v >= sub.min : typeof v === 'string' && v.length > 0
+      if (!valid) return fail('itemFieldInvalid', { index, part, partLabels })
+    }
+    if (seen.has(item.id)) return fail('itemDuplicateId', { index })
+    seen.add(item.id)
+  }
+  return null
 }
 
 function crossFieldErrors(collection, record) {
@@ -324,8 +363,23 @@ export function validateEvaluationWeights(weights) {
 }
 
 /**
- * Validates the workspace `settings` object. Missing settings or a missing
- * weights object fall back to defaults; present but invalid values are errors.
+ * favoriteBuiltinQuestionKeys (V0.3, D15): a list of non-empty strings,
+ * de-duplicated. Keys of questions that no longer exist are kept (harmless;
+ * the question bank simply does not show them).
+ * @returns {{ keys: string[], errors: { field: string, message: string }[] }}
+ */
+export function validateFavoriteQuestionKeys(raw) {
+  if (raw === undefined || raw === null) return { keys: [], errors: [] }
+  if (!Array.isArray(raw) || !raw.every((key) => typeof key === 'string' && key.trim() !== '')) {
+    return { keys: [], errors: [problem('favoriteBuiltinQuestionKeys', 'favoritesInvalid')] }
+  }
+  return { keys: [...new Set(raw.map((key) => key.trim()))], errors: [] }
+}
+
+/**
+ * Validates the workspace `settings` object. Missing settings or missing
+ * entries fall back to defaults; present but invalid values are errors.
+ * Unknown settings are dropped.
  * @returns {{ settings: object, errors: { field: string, message: string }[] }}
  */
 export function validateSettings(raw) {
@@ -333,16 +387,24 @@ export function validateSettings(raw) {
   if (raw === undefined || raw === null) return { settings: defaults, errors: [] }
   if (!isPlainObject(raw)) return { settings: defaults, errors: [{ field: 'settings', message: 'Settings must be an object.' }] }
 
+  const errors = []
+  const settings = { ...defaults }
+
   const weights = raw.opportunityEvaluationWeights
-  if (weights === undefined) return { settings: defaults, errors: [] }
-  const errors = validateEvaluationWeights(weights).map((error) => ({
-    ...error,
-    field: `opportunityEvaluationWeights.${error.field}`,
-  }))
-  return {
-    settings: errors.length ? defaults : { opportunityEvaluationWeights: { ...weights } },
-    errors,
+  if (weights !== undefined) {
+    const weightErrors = validateEvaluationWeights(weights).map((error) => ({
+      ...error,
+      field: `opportunityEvaluationWeights.${error.field}`,
+    }))
+    errors.push(...weightErrors)
+    if (!weightErrors.length) settings.opportunityEvaluationWeights = { ...weights }
   }
+
+  const favorites = validateFavoriteQuestionKeys(raw.favoriteBuiltinQuestionKeys)
+  errors.push(...favorites.errors)
+  settings.favoriteBuiltinQuestionKeys = favorites.keys
+
+  return { settings: errors.length ? defaults : settings, errors }
 }
 
 /**

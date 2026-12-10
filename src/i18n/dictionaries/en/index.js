@@ -18,6 +18,7 @@ import events from './events.js'
 import opportunities from './opportunities.js'
 import forms from './forms.js'
 import settings from './settings.js'
+import coffeeChat from './coffeeChat.js'
 
 export default {
   ...core,
@@ -36,4 +37,5 @@ export default {
   ...opportunities,
   ...forms,
   ...settings,
+  ...coffeeChat,
 }

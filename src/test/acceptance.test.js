@@ -38,6 +38,15 @@ describe('PRD §9 acceptance (data layer)', () => {
       inboxItems: { content: 'Ask a senior about analyst interviews' },
     }
     const created = Object.fromEntries(Object.entries(inputs).map(([c, input]) => [c, a.create('personal', c, input)]))
+    // V0.3: Roadmap parents first, then children; a Coffee Chat with one question snapshot.
+    created.roadmapGoals = a.create('personal', 'roadmapGoals', { title: 'Get a data internship' })
+    created.roadmapMilestones = a.create('personal', 'roadmapMilestones', { goalId: created.roadmapGoals.id, title: 'Build a portfolio' })
+    created.roadmapActions = a.create('personal', 'roadmapActions', { milestoneId: created.roadmapMilestones.id, title: 'Write a case study' })
+    created.coffeeChats = a.create('personal', 'coffeeChats', {
+      meetingDate: '2026-12-15',
+      selectedQuestions: [{ id: 'q1', builtinKey: 'career_path.journey', text: 'How did you get to your current role?', answer: null, sortOrder: 0 }],
+    })
+    created.coffeeChatQuestions = a.create('personal', 'coffeeChatQuestions', { text: 'Which tools does your team use?' })
 
     const b = a.reload()
     b.open('personal')

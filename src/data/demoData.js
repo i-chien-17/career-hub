@@ -11,8 +11,12 @@
  * V0.2 additions: complete and partial opportunity evaluations,
  * knowledge–experience links, Enterprise Events (incl. registration
  * deadlines, a cancelled and a past one), and Career Inbox items.
+ * V0.3 additions: Career Roadmap goals (one with Milestones and Actions, one
+ * without any Milestone, one on hold), Coffee Chats (completed with answers,
+ * planned, cancelled) with built-in, custom, and chat-only questions, custom
+ * questions, and favourite built-in questions. People are fictional.
  */
-import { getActiveLocale } from '../i18n/index.js'
+import { getActiveLocale, translate } from '../i18n/index.js'
 import { LOCALES } from '../i18n/locales.js'
 import { addDays, getLocalToday } from '../utils/date.js'
 import { createId as defaultCreateId } from '../utils/id.js'
@@ -47,13 +51,34 @@ export function buildDemoWorkspace({
   const template = buildTemplate({ id, day, ts })
   const localize = localizer(LOCALES[locale]?.demo)
 
-  const workspace = { schemaVersion: SCHEMA_VERSION, lastUpdatedAt: now.toISOString(), settings: createDefaultSettings() }
+  const settings = { ...createDefaultSettings(), favoriteBuiltinQuestionKeys: [...DEMO_FAVORITE_QUESTIONS] }
+  const workspace = { schemaVersion: SCHEMA_VERSION, lastUpdatedAt: now.toISOString(), settings }
   for (const collection of COLLECTIONS) {
-    workspace[collection] = (template[collection] ?? []).map(({ key, created, updated = created, ...fields }) =>
-      normalizeRecord(collection, { id: id(key), createdAt: ts(created), updatedAt: ts(updated), ...localize(key, fields) }),
-    )
+    workspace[collection] = (template[collection] ?? []).map(({ key, created, updated = created, ...fields }) => {
+      const localized = localize(key, fields)
+      if (localized.selectedQuestions) localized.selectedQuestions = snapshotQuestions(key, localized.selectedQuestions, id, locale)
+      return normalizeRecord(collection, { id: id(key), createdAt: ts(created), updatedAt: ts(updated), ...localized })
+    })
   }
   return workspace
+}
+
+/** Favourite built-in Coffee Chat questions in the Demo (settings.favoriteBuiltinQuestionKeys). */
+const DEMO_FAVORITE_QUESTIONS = ['role.typical_day', 'advice.earlier']
+
+/**
+ * Coffee Chat questions as stored (08 §5.2): built-in ones get a text snapshot
+ * in the Demo's language from the dictionary; custom and chat-only ones carry
+ * their own (localized) text. Ids are stable per record and question key.
+ */
+function snapshotQuestions(recordKey, items, id, locale) {
+  return items.map(({ key, builtinKey = null, text = null, answer = null }, index) => ({
+    id: id(`${recordKey}:${key}`),
+    builtinKey,
+    text: builtinKey ? translate(locale, `builtinQuestions.${builtinKey}`) : text,
+    answer,
+    sortOrder: index,
+  }))
 }
 
 /** Template record keys per collection, in record order (used to check Demo text packs). */
@@ -62,12 +87,22 @@ export function listDemoRecordKeys() {
   return Object.fromEntries(COLLECTIONS.map((collection) => [collection, (template[collection] ?? []).map(({ key }) => key)]))
 }
 
-/** Applies a Demo text pack ({ records: { [key]: fields }, tags: { en: translated } }) to one record. */
+/**
+ * Applies a Demo text pack ({ records: { [key]: fields }, tags: { en: translated } }) to one record.
+ * A list of keyed items (Coffee Chat questions) is overridden per item:
+ * { selectedQuestions: { [itemKey]: { text, answer } } }.
+ */
 function localizer(pack) {
   if (!pack) return (key, fields) => fields
   const tagMap = pack.tags ?? {}
   return (key, fields) => {
-    const localized = { ...fields, ...pack.records?.[key] }
+    const overrides = pack.records?.[key] ?? {}
+    const localized = { ...fields }
+    for (const [field, value] of Object.entries(overrides)) {
+      const base = fields[field]
+      const keyedItems = Array.isArray(base) && base.every((item) => item && typeof item === 'object' && 'key' in item)
+      localized[field] = keyedItems ? base.map((item) => ({ ...item, ...value[item.key] })) : value
+    }
     if (Array.isArray(localized.tags)) localized.tags = localized.tags.map((tag) => tagMap[tag] ?? tag)
     return localized
   }
@@ -637,6 +672,111 @@ function buildTemplate({ id, day, ts }) {
         type: 'goal',
         archivedAt: ts(2),
       },
+    ],
+
+    // ---------------- V0.3: Career Roadmap ----------------
+    roadmapGoals: [
+      {
+        key: 'goalDataInternship',
+        created: 45,
+        updated: 4,
+        title: 'Land a data analyst internship for next summer',
+        description: 'Build the skills and portfolio that data teams ask for, then apply early.',
+        targetDate: day(150),
+        status: 'in_progress',
+        notes: 'Most programs open applications three to four months ahead.',
+        linkedInboxItemIds: [id('ibGoal'), id('ibQuestion')],
+      },
+      {
+        key: 'goalConsulting',
+        created: 20,
+        updated: 6,
+        title: 'Understand how consulting teams work',
+        description: 'Talk to people in consulting before deciding whether to apply.',
+        targetDate: day(60),
+        status: 'in_progress',
+      },
+      {
+        key: 'goalEnglish',
+        created: 90,
+        updated: 30,
+        title: 'Reach business-level English for interviews',
+        description: 'Practice case discussions and self-introductions in English.',
+        status: 'on_hold',
+        notes: 'Paused during midterms; restart next month.',
+      },
+    ],
+
+    roadmapMilestones: [
+      { key: 'msSkills', created: 45, updated: 15, goalId: id('goalDataInternship'), title: 'Strengthen SQL and Python', targetDate: day(-15), status: 'completed', sortOrder: 0 },
+      { key: 'msPortfolio', created: 45, updated: 4, goalId: id('goalDataInternship'), title: 'Publish two portfolio case studies', targetDate: day(30), status: 'in_progress', sortOrder: 1 },
+      { key: 'msApply', created: 45, goalId: id('goalDataInternship'), title: 'Apply to eight internships', description: 'Mix of local and international companies.', targetDate: day(90), status: 'not_started', sortOrder: 2 },
+      { key: 'msChats', created: 20, updated: 6, goalId: id('goalConsulting'), title: 'Hold three coffee chats with consultants', targetDate: day(30), status: 'in_progress', sortOrder: 0 },
+    ],
+
+    roadmapActions: [
+      { key: 'acSqlCourse', created: 44, updated: 16, milestoneId: id('msSkills'), title: 'Finish the SQL window functions course', dueDate: day(-16), status: 'completed', sortOrder: 0 },
+      { key: 'acPythonPractice', created: 44, updated: 15, milestoneId: id('msSkills'), title: 'Solve 20 pandas practice exercises', dueDate: day(-15), status: 'completed', sortOrder: 1 },
+      { key: 'acCaseStudy', created: 30, updated: 4, milestoneId: id('msPortfolio'), title: 'Write the bike-share case study', dueDate: day(7), status: 'in_progress', sortOrder: 0 },
+      { key: 'acReview', created: 30, milestoneId: id('msPortfolio'), title: 'Ask a senior to review the case study', dueDate: day(14), status: 'not_started', sortOrder: 1 },
+      { key: 'acShortlist', created: 20, milestoneId: id('msApply'), title: 'Shortlist companies from the career fair', dueDate: day(21), status: 'not_started', sortOrder: 0 },
+      { key: 'acPrepQuestions', created: 15, updated: 7, milestoneId: id('msChats'), title: 'Prepare questions for the Harborview chat', dueDate: day(-7), status: 'completed', sortOrder: 0 },
+      { key: 'acThankYou', created: 6, milestoneId: id('msChats'), title: 'Send a thank-you note after each chat', dueDate: day(2), status: 'not_started', sortOrder: 1 },
+    ],
+
+    // ---------------- V0.3: Coffee Chat (fictional people) ----------------
+    coffeeChats: [
+      {
+        key: 'ccHarborview',
+        created: 14,
+        updated: 5,
+        contactName: 'Mei Lin',
+        company: 'Harborview Consulting',
+        jobTitle: 'Senior Consultant',
+        meetingDate: day(-6),
+        meetingTime: '19:30',
+        meetingType: 'online',
+        status: 'completed',
+        selectedQuestions: [
+          { key: 'q1', builtinKey: 'career_path.journey', answer: 'Started in market research, moved to consulting after an MBA case competition.' },
+          { key: 'q2', builtinKey: 'role.typical_day', answer: 'Client calls in the morning, analysis and slides in the afternoon; travel about one week a month.' },
+          { key: 'q3', text: 'How do junior consultants choose an industry focus?', answer: 'Usually after two or three projects; staffing preferences are discussed every six months.' },
+        ],
+        reflection: 'The pace sounds intense, but the learning curve matches what I want in my first job.',
+        followUpActions: 'Send a thank-you note. Practice two market-sizing cases this week.',
+      },
+      {
+        key: 'ccChengfeng',
+        created: 3,
+        contactName: 'Ming Wang',
+        company: 'Chengfeng Semiconductor',
+        jobTitle: 'Data Engineer',
+        meetingDate: day(5),
+        meetingTime: '12:30',
+        meetingType: 'in_person',
+        status: 'planned',
+        selectedQuestions: [
+          { key: 'q1', builtinKey: 'skills.most_useful' },
+          { key: 'q2', text: 'Which data tools does your team use day to day?' },
+          { key: 'q3', builtinKey: 'advice.earlier' },
+        ],
+      },
+      {
+        key: 'ccTidewater',
+        created: 10,
+        updated: 2,
+        company: 'Tidewater Studio',
+        meetingDate: day(9),
+        meetingType: 'online',
+        status: 'cancelled',
+        followUpActions: 'Reschedule after the portfolio review.',
+      },
+    ],
+
+    /** Custom questions (built-in ones are constants). */
+    coffeeChatQuestions: [
+      { key: 'cqIndustryFocus', created: 15, text: 'How do junior consultants choose an industry focus?', topic: 'career_path', favorite: true },
+      { key: 'cqDataTools', created: 4, text: 'Which data tools does your team use day to day?', topic: 'role_responsibilities' },
     ],
 
     profileItems: [

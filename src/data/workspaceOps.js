@@ -4,13 +4,15 @@
  *
  * updatedAt rule (02 §B2): set only for the user's deliberate change to that
  * record. Reference cleanup on delete is a system action and never touches
- * the referencing records' updatedAt.
+ * the referencing records' updatedAt. Reordering (V0.3, D16) only changes
+ * sortOrder and never touches updatedAt either.
  */
 import { createId as defaultCreateId } from '../utils/id.js'
 import { nextEvaluatedAt } from './evaluation.js'
-import { EVALUATION_DIMENSIONS, FIELD_DEFINITIONS, REFERENCES, referencesId } from './schema.js'
-import { validateEvaluationWeights, normalizeRecord, validateRecord } from './validators.js'
+import { EVALUATION_DIMENSIONS, FIELD_DEFINITIONS, REFERENCES, SORTED_COLLECTIONS, referencesId } from './schema.js'
+import { validateEvaluationWeights, validateFavoriteQuestionKeys, normalizeRecord, validateRecord } from './validators.js'
 import { t } from '../i18n/index.js'
+import { isBuiltinQuestionKey } from '../config/coffeeChatQuestions.js'
 
 const fieldsOf = (collection) => Object.keys(FIELD_DEFINITIONS[collection])
 const systemFieldsOf = (collection) =>
@@ -44,15 +46,95 @@ function withSystemFields(collection, fields, existing, now) {
   return next
 }
 
+/* ------------------------------------------------------------------ */
+/* Sort order within a parent (V0.3: Roadmap milestones and actions)   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Records of a sorted collection under one parent, in display order:
+ * sortOrder, then createdAt, then id (a stable order even for ties).
+ */
+export function sortedSiblings(workspace, collection, parentId) {
+  const parentField = SORTED_COLLECTIONS[collection]
+  return workspace[collection]
+    .filter((record) => record[parentField] === parentId)
+    .sort(
+      (a, b) =>
+        (a.sortOrder ?? Infinity) - (b.sortOrder ?? Infinity) ||
+        String(a.createdAt).localeCompare(String(b.createdAt)) ||
+        String(a.id).localeCompare(String(b.id)),
+    )
+}
+
+/** sortOrder that puts a new record last under `parentId`. */
+function nextSortOrder(workspace, collection, parentId) {
+  const orders = sortedSiblings(workspace, collection, parentId)
+    .map((record) => record.sortOrder)
+    .filter(Number.isInteger)
+  return orders.length ? Math.max(...orders) + 1 : 0
+}
+
+/**
+ * sortOrder is managed here, not by forms: a new record goes last under its
+ * parent; on update it is kept, unless the record moved to another parent
+ * (then it goes last there).
+ */
+function withSortOrder(workspace, collection, fields, existing) {
+  const parentField = SORTED_COLLECTIONS[collection]
+  if (!parentField) return fields
+  const parentId = fields[parentField]
+  const sameParent = existing && existing[parentField] === parentId
+  return {
+    ...fields,
+    sortOrder: sameParent ? existing.sortOrder : nextSortOrder(workspace, collection, parentId),
+  }
+}
+
+/**
+ * Moves a record one place up or down among its siblings (07 §3.3, D16).
+ * Siblings are renumbered 0…n-1 in the new order; only sortOrder changes —
+ * no record's updatedAt is touched.
+ * @param {'up' | 'down'} direction
+ * @returns {{ ok: true, workspace: object, changed: boolean } | { ok: false, notFound: true }}
+ */
+export function moveRecord(workspace, collection, id, direction) {
+  const parentField = SORTED_COLLECTIONS[collection]
+  const record = parentField && workspace[collection].find((item) => item.id === id)
+  if (!record) return { ok: false, notFound: true }
+
+  const siblings = sortedSiblings(workspace, collection, record[parentField])
+  const from = siblings.findIndex((item) => item.id === id)
+  const to = direction === 'up' ? from - 1 : direction === 'down' ? from + 1 : from
+  if (to < 0 || to >= siblings.length || to === from) return { ok: true, workspace, changed: false }
+
+  const order = [...siblings]
+  ;[order[from], order[to]] = [order[to], order[from]]
+  const newOrder = new Map(order.map((item, index) => [item.id, index]))
+  return {
+    ok: true,
+    changed: true,
+    workspace: {
+      ...workspace,
+      [collection]: workspace[collection].map((item) =>
+        newOrder.has(item.id) && newOrder.get(item.id) !== item.sortOrder ? { ...item, sortOrder: newOrder.get(item.id) } : item,
+      ),
+    },
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Create / update / delete                                            */
+/* ------------------------------------------------------------------ */
+
 /**
  * @returns {{ ok: true, workspace: object, record: object } | { ok: false, errors: {field,message}[] }}
  */
 export function createRecord(workspace, collection, input, { now = new Date(), createId = defaultCreateId } = {}) {
-  const fields = withSystemFields(
+  const fields = withSortOrder(
+    workspace,
     collection,
-    normalizeRecord(collection, stripSystemFields(collection, input), { clearInapplicable: true }),
+    withSystemFields(collection, normalizeRecord(collection, stripSystemFields(collection, input), { clearInapplicable: true }), null, now),
     null,
-    now,
   )
 
   const existingIds = new Set(workspace[collection].map((record) => record.id))
@@ -84,15 +166,20 @@ export function updateRecord(workspace, collection, id, changes, { now = new Dat
     return { ok: false, notFound: true, errors: [{ field: 'id', message: t('workspaceToast.recordGone') }] }
   }
 
-  const fields = withSystemFields(
+  const fields = withSortOrder(
+    workspace,
     collection,
-    normalizeRecord(
+    withSystemFields(
       collection,
-      { ...stripSystemFields(collection, existing), ...stripSystemFields(collection, changes) },
-      { clearInapplicable: true },
+      normalizeRecord(
+        collection,
+        { ...stripSystemFields(collection, existing), ...stripSystemFields(collection, changes) },
+        { clearInapplicable: true },
+      ),
+      existing,
+      now,
     ),
     existing,
-    now,
   )
   if (sameFieldValues(collection, existing, fields)) {
     return { ok: true, workspace, record: existing, changed: false }
@@ -114,39 +201,102 @@ export function updateRecord(workspace, collection, id, changes, { now = new Dat
 }
 
 /**
- * Records that reference (collection, id), grouped by referencing collection/field.
+ * Records that will keep existing but lose their link when (collection, id) is
+ * deleted, grouped by referencing collection/field. Records deleted with it
+ * through cascade references are not included (see countCascade).
  * @returns {{ collection: string, field: string, count: number }[]}
  */
 export function countReferences(workspace, collection, id) {
-  return REFERENCES.filter((reference) => reference.to === collection)
+  const doomed = collectDeletion(workspace, collection, id)
+  return REFERENCES.filter((reference) => doomed.has(reference.to))
     .map((reference) => ({
       collection: reference.from,
       field: reference.field,
-      count: workspace[reference.from].filter((record) => referencesId(reference, record, id)).length,
+      count: workspace[reference.from].filter(
+        (record) =>
+          !isDoomed(doomed, reference.from, record.id) &&
+          [...doomed.get(reference.to)].some((target) => referencesId(reference, record, target)),
+      ).length,
     }))
     .filter((entry) => entry.count > 0)
 }
 
 /**
- * Deletes a record and clears every reference to it (02 §B11): single
- * references become null; the ID is removed from reference lists.
- * Referencing records are kept and their updatedAt is not changed.
- * @returns {{ ok: true, workspace: object, cleared: {collection, field, count}[] } | { ok: false, notFound: true }}
+ * Every record removed when (collection, id) is deleted: the record itself
+ * plus, through `onDelete: 'cascade'` references, the records under it —
+ * recursively (Goal → Milestones → Actions, 07 §3.3).
+ * @returns {Map<string, Set<string>>} collection → ids
+ */
+function collectDeletion(workspace, collection, id) {
+  const doomed = new Map()
+  const queue = [[collection, id]]
+  while (queue.length) {
+    const [currentCollection, currentId] = queue.shift()
+    if (!doomed.has(currentCollection)) doomed.set(currentCollection, new Set())
+    if (doomed.get(currentCollection).has(currentId)) continue
+    doomed.get(currentCollection).add(currentId)
+    for (const reference of REFERENCES.filter((r) => r.to === currentCollection && r.onDelete === 'cascade')) {
+      for (const record of workspace[reference.from]) {
+        if (referencesId(reference, record, currentId)) queue.push([reference.from, record.id])
+      }
+    }
+  }
+  return doomed
+}
+
+const isDoomed = (doomed, collection, id) => doomed.get(collection)?.has(id) ?? false
+
+/**
+ * Records that will be deleted together with (collection, id) through
+ * cascade references, per collection (the record itself not included).
+ * @returns {{ collection: string, count: number }[]}
+ */
+export function countCascade(workspace, collection, id) {
+  if (!workspace[collection].some((record) => record.id === id)) return []
+  const doomed = collectDeletion(workspace, collection, id)
+  return [...doomed.entries()]
+    .map(([name, ids]) => ({ collection: name, count: name === collection ? ids.size - 1 : ids.size }))
+    .filter((entry) => entry.count > 0)
+}
+
+/**
+ * Deletes a record (02 §B11, V0.3 cascade):
+ * - records under it through cascade references are deleted too, in the same write;
+ * - every other reference to a deleted record is cleared: single references
+ *   become null; the ID is removed from reference lists. Those records are
+ *   kept and their updatedAt is not changed.
+ * @returns {{ ok: true, workspace: object, cleared: {collection, field, count}[], deleted: {collection, count}[] }
+ *          | { ok: false, notFound: true }}
+ *   cleared: references cleared on records that are kept;
+ *   deleted: records deleted with it (the record itself not included).
  */
 export function deleteRecord(workspace, collection, id) {
   if (!workspace[collection].some((record) => record.id === id)) return { ok: false, notFound: true }
 
-  const cleared = countReferences(workspace, collection, id)
-  const next = { ...workspace, [collection]: workspace[collection].filter((record) => record.id !== id) }
+  const doomed = collectDeletion(workspace, collection, id)
+  const deleted = countCascade(workspace, collection, id)
 
-  for (const reference of REFERENCES.filter((r) => r.to === collection)) {
-    const { from, field, many } = reference
+  const next = { ...workspace }
+  for (const [name, ids] of doomed) next[name] = next[name].filter((record) => !ids.has(record.id))
+
+  const clearedCounts = new Map()
+  for (const reference of REFERENCES.filter((r) => doomed.has(r.to))) {
+    const { from, field, many, to } = reference
+    const targets = doomed.get(to)
     next[from] = next[from].map((record) => {
-      if (!referencesId(reference, record, id)) return record
-      return { ...record, [field]: many ? record[field].filter((item) => item !== id) : null }
+      const value = record[field]
+      const hits = many ? Array.isArray(value) && value.some((item) => targets.has(item)) : targets.has(value)
+      if (!hits) return record
+      const key = `${from}.${field}`
+      clearedCounts.set(key, { collection: from, field, count: (clearedCounts.get(key)?.count ?? 0) + 1 })
+      return { ...record, [field]: many ? value.filter((item) => !targets.has(item)) : null }
     })
   }
-  return { ok: true, workspace: next, cleared }
+  // Same order and shape as countReferences for a single record.
+  const cleared = REFERENCES.filter((r) => doomed.has(r.to) && clearedCounts.has(`${r.from}.${r.field}`)).map(
+    (r) => clearedCounts.get(`${r.from}.${r.field}`),
+  )
+  return { ok: true, workspace: next, cleared, deleted }
 }
 
 /**
@@ -166,6 +316,28 @@ export function updateEvaluationWeights(workspace, weights) {
     ok: true,
     changed: true,
     workspace: { ...workspace, settings: { ...workspace.settings, opportunityEvaluationWeights: next } },
+  }
+}
+
+/**
+ * Marks a built-in Coffee Chat question as favourite or not (V0.3, D15).
+ * Stored in settings.favoriteBuiltinQuestionKeys; no record changes.
+ * @returns {{ ok: true, workspace: object, changed: boolean } | { ok: false, errors: {field,message}[] }}
+ */
+export function setBuiltinQuestionFavorite(workspace, key, favorite) {
+  if (favorite && !isBuiltinQuestionKey(key)) {
+    return { ok: false, errors: [{ field: 'favoriteBuiltinQuestionKeys', message: t('validation.favoritesInvalid') }] }
+  }
+  const current = workspace.settings?.favoriteBuiltinQuestionKeys ?? []
+  const has = current.includes(key)
+  if (has === Boolean(favorite)) return { ok: true, workspace, changed: false }
+  const next = favorite ? [...current, key] : current.filter((item) => item !== key)
+  const { errors } = validateFavoriteQuestionKeys(next)
+  if (errors.length) return { ok: false, errors }
+  return {
+    ok: true,
+    changed: true,
+    workspace: { ...workspace, settings: { ...workspace.settings, favoriteBuiltinQuestionKeys: next } },
   }
 }
 

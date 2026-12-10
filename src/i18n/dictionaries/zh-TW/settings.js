@@ -11,6 +11,11 @@ export default {
     calendarEvents: '行事曆行程',
     enterpriseEvents: '企業活動',
     inboxItems: '職涯收集箱項目',
+    roadmapGoals: '職涯藍圖目標',
+    roadmapMilestones: '職涯藍圖里程碑',
+    roadmapActions: '職涯藍圖行動',
+    coffeeChats: 'Coffee Chat紀錄',
+    coffeeChatQuestions: 'Coffee Chat自訂題目',
   },
 
   settings: {

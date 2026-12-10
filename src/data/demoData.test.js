@@ -139,6 +139,12 @@ describe('bilingual Demo (V0.3 P2)', () => {
         const base = en[collection][index]
         expect(Object.keys(record).sort(), `${collection} ${index}`).toEqual(Object.keys(base).sort())
         for (const [field, value] of Object.entries(base)) {
+          if (field === 'selectedQuestions') {
+            // Coffee Chat questions: same ids, built-in keys, order, and answered state; text differs.
+            const shape = (items) => items.map(({ id, builtinKey, sortOrder, answer }) => ({ id, builtinKey, sortOrder, answered: answer !== null }))
+            expect(shape(record[field]), `${collection}[${index}].${field}`).toEqual(shape(value))
+            continue
+          }
           const isText = typeof value === 'string' || (Array.isArray(value) && value.every((v) => typeof v === 'string'))
           const isStructural = /(^id$|Id$|Ids$|Date$|At$|^date$|^status$|^type$|^category$|Rating$|^workMode$|^format$|^round$|^allDay$|Time$|Url$|^url$|^readStatus$|^publishStatus$)/.test(field)
           if (!isText || isStructural) {
@@ -159,6 +165,14 @@ describe('bilingual Demo (V0.3 P2)', () => {
       const record = zh[collection][keys[collection].indexOf(key)]
       for (const [field, value] of Object.entries(fields)) {
         expect(Object.hasOwn(record, field), `${key}.${field}`).toBe(true)
+        if (field === 'selectedQuestions') {
+          // Per-question overrides ({ itemKey: { text, answer } }): each one is applied to some question.
+          for (const [itemKey, override] of Object.entries(value)) {
+            const applied = record[field].some((item) => Object.entries(override).every(([k, v]) => item[k] === v))
+            expect(applied, `${key}.${field}.${itemKey}`).toBe(true)
+          }
+          continue
+        }
         expect(record[field], `${key}.${field}`).toEqual(value)
       }
     }

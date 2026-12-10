@@ -19,12 +19,19 @@ export function describeReferenceCounts(entries) {
 /**
  * Full confirmation message for deleting a record.
  * @param {string} collection collection of the record being deleted
- * @param {{ collection: string, count: number }[]} entries from countReferences
+ * @param {{ collection: string, count: number }[]} entries from countReferences (links that will be cleared)
+ * @param {{ collection: string, count: number }[]} [cascade] from countCascade (records deleted with it, V0.3)
+ *   e.g. "This goal and its 3 milestones and 8 actions will be permanently deleted."
  */
-export function buildDeleteMessage(collection, entries) {
+export function buildDeleteMessage(collection, entries, cascade = []) {
   const noun = t(`records.noun.${collection}`, {}, { fallback: collection })
   const linked = describeReferenceCounts(entries)
+  const linkedCount = entries.reduce((sum, entry) => sum + entry.count, 0)
+  const deleted = describeReferenceCounts(cascade)
+  if (deleted) {
+    const message = t('deleteDialog.cascade', { noun, deleted })
+    return linked ? `${t('deleteDialog.linkedNote', { linked, noun, count: linkedCount })} ${message}` : message
+  }
   if (!linked) return t('deleteDialog.permanent', { noun })
-  const count = entries.reduce((sum, entry) => sum + entry.count, 0)
-  return t('deleteDialog.linked', { linked, noun, count })
+  return t('deleteDialog.linked', { linked, noun, count: linkedCount })
 }

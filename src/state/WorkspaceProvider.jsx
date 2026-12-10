@@ -13,7 +13,9 @@ const notReady = () => ({ ok: false, errors: [], message: t('workspaceToast.notR
  * Owns the active workspace in memory and persists every change through the
  * storage service. Record actions return results so forms can show errors:
  *   createRecord / updateRecord → { ok: true, record } | { ok: false, errors, message? }
- *   deleteRecord                → { ok: true, cleared } | { ok: false, message }
+ *   deleteRecord                → { ok: true, cleared, deleted } | { ok: false, message }
+ *   moveRecord (V0.3)           → { ok: true, changed } | { ok: false, notFound?, message? }
+ *   setBuiltinQuestionFavorite  → { ok: true, changed } | { ok: false, errors, message? }
  * State only changes after a successful write, so the UI never shows unsaved data as saved.
  *
  * Context value:
@@ -199,7 +201,34 @@ export default function WorkspaceProvider({ children, service: injectedService }
       const result = ops.deleteRecord(current.workspace, collection, id)
       if (!result.ok) return { ok: false, notFound: true, message: t('workspaceToast.recordGone') }
       const saved = commit(result.workspace)
-      return saved.ok ? { ok: true, cleared: result.cleared } : { ok: false, message: saved.message }
+      return saved.ok ? { ok: true, cleared: result.cleared, deleted: result.deleted } : { ok: false, message: saved.message }
+    },
+    [commit],
+  )
+
+  /** Reorders a Roadmap milestone/action among its siblings (V0.3, D16); updatedAt is not changed. */
+  const moveRecord = useCallback(
+    (collection, id, direction) => {
+      const current = stateRef.current
+      if (current.status !== 'ready') return notReady()
+      const result = ops.moveRecord(current.workspace, collection, id, direction)
+      if (!result.ok) return { ok: false, notFound: true, message: t('workspaceToast.recordGone') }
+      if (!result.changed) return { ok: true, changed: false }
+      const saved = commit(result.workspace)
+      return saved.ok ? { ok: true, changed: true } : { ok: false, message: saved.message }
+    },
+    [commit],
+  )
+
+  /** Favourite / unfavourite a built-in Coffee Chat question (V0.3, D15). */
+  const setBuiltinQuestionFavorite = useCallback(
+    (key, favorite) => {
+      const current = stateRef.current
+      if (current.status !== 'ready') return notReady()
+      const result = ops.setBuiltinQuestionFavorite(current.workspace, key, favorite)
+      if (!result.ok || !result.changed) return result
+      const saved = commit(result.workspace)
+      return saved.ok ? { ok: true, changed: true } : { ok: false, errors: [], message: saved.message }
     },
     [commit],
   )
@@ -220,6 +249,11 @@ export default function WorkspaceProvider({ children, service: injectedService }
   const countReferences = useCallback((collection, id) => {
     const current = stateRef.current
     return current.workspace ? ops.countReferences(current.workspace, collection, id) : []
+  }, [])
+
+  const countCascade = useCallback((collection, id) => {
+    const current = stateRef.current
+    return current.workspace ? ops.countCascade(current.workspace, collection, id) : []
   }, [])
 
   /* ---------------- first-use tips (04 §3.6) ---------------- */
@@ -287,8 +321,11 @@ export default function WorkspaceProvider({ children, service: injectedService }
       createRecord,
       updateRecord,
       deleteRecord,
+      moveRecord,
       countReferences,
+      countCascade,
       updateEvaluationWeights,
+      setBuiltinQuestionFavorite,
       dismissTip,
       resetTips,
     }),
@@ -308,8 +345,11 @@ export default function WorkspaceProvider({ children, service: injectedService }
       createRecord,
       updateRecord,
       deleteRecord,
+      moveRecord,
       countReferences,
+      countCascade,
       updateEvaluationWeights,
+      setBuiltinQuestionFavorite,
       dismissTip,
       resetTips,
     ],

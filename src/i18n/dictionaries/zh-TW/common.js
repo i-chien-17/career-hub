@@ -57,6 +57,11 @@ export default {
       calendarEvents: '行程',
       enterpriseEvents: '企業活動',
       inboxItems: '收集箱項目',
+      roadmapGoals: '目標',
+      roadmapMilestones: '里程碑',
+      roadmapActions: '行動',
+      coffeeChats: 'Coffee Chat',
+      coffeeChatQuestions: '題目',
     },
     title: {
       opportunities: '職涯機會',
@@ -69,6 +74,11 @@ export default {
       calendarEvents: '行程',
       enterpriseEvents: '企業活動',
       inboxItems: '收集箱項目',
+      roadmapGoals: '目標',
+      roadmapMilestones: '里程碑',
+      roadmapActions: '行動',
+      coffeeChats: 'Coffee Chat',
+      coffeeChatQuestions: '題目',
     },
     count: {
       opportunities: { other: '{count}筆職涯機會' },
@@ -77,6 +87,11 @@ export default {
       knowledgeItems: { other: '{count}筆知識項目' },
       enterpriseEvents: { other: '{count}場企業活動' },
       inboxItems: { other: '{count}個項目' },
+      roadmapGoals: { other: '{count}個目標' },
+      roadmapMilestones: { other: '{count}個里程碑' },
+      roadmapActions: { other: '{count}個行動' },
+      coffeeChats: { other: '{count}場Coffee Chat' },
+      coffeeChatQuestions: { other: '{count}個題目' },
     },
   },
 
@@ -86,6 +101,10 @@ export default {
     permanent: '此{noun}將被永久刪除。',
     linked: {
       other: '有{linked}連結到此{noun}。刪除後會移除這些連結，但那些紀錄會保留。此{noun}將被永久刪除。',
+    },
+    cascade: '此{noun}及其下的{deleted}將被永久刪除。',
+    linkedNote: {
+      other: '有{linked}連結到此{noun}；刪除後會移除連結，但那些紀錄會保留。',
     },
   },
 }

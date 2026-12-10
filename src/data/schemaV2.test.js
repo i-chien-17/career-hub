@@ -1,14 +1,15 @@
 /**
  * V0.2 data model (04_V0.2_Product_Spec, 05_V0.2_P0_Inventory §3):
  * evaluation fields and weights, knowledge–experience links, Enterprise
- * Events, Career Inbox, and the schema 1 → 2 migration.
+ * Events, Career Inbox, and the schema 1 → 2 migration. Since V0.3 the current
+ * version is 3 (schemaV3.test.js): migrations from 1 continue to the current version.
  */
 import { describe, expect, it } from 'vitest'
 import { toV1Workspace } from '../test/v1Fixture.js'
 import { buildDemoWorkspace } from './demoData.js'
 import { isEvaluationComplete, nextEvaluatedAt } from './evaluation.js'
 import { migrateWorkspace } from './migrations.js'
-import { DEFAULT_EVALUATION_WEIGHTS, SCHEMA_VERSION, createEmptyWorkspace } from './schema.js'
+import { DEFAULT_EVALUATION_WEIGHTS, SCHEMA_VERSION, createDefaultSettings, createEmptyWorkspace } from './schema.js'
 import { normalizeRecord, validateEvaluationWeights, validateRecord, validateSettings, validateWorkspace } from './validators.js'
 import { countReferences, createRecord, deleteRecord, updateEvaluationWeights, updateRecord } from './workspaceOps.js'
 
@@ -25,10 +26,10 @@ const errorFields = (collection, input, workspace) =>
   validateRecord(collection, normalizeRecord(collection, input), { workspace }).map((e) => e.field)
 
 describe('schema 2 basics', () => {
-  it('is version 2 and an empty workspace has default settings and the new collections', () => {
-    expect(SCHEMA_VERSION).toBe(2)
+  it('an empty workspace has default weights and the V0.2 collections', () => {
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(2)
     const workspace = createEmptyWorkspace()
-    expect(workspace.settings).toEqual({ opportunityEvaluationWeights: DEFAULT_EVALUATION_WEIGHTS })
+    expect(workspace.settings.opportunityEvaluationWeights).toEqual(DEFAULT_EVALUATION_WEIGHTS)
     expect(workspace.enterpriseEvents).toEqual([])
     expect(workspace.inboxItems).toEqual([])
     expect(validateWorkspace(workspace).ok).toBe(true)
@@ -114,8 +115,8 @@ describe('evaluation weights (D2, D11)', () => {
   })
 
   it('validateSettings: missing → defaults; invalid → error', () => {
-    expect(validateSettings(undefined)).toEqual({ settings: { opportunityEvaluationWeights: DEFAULT_EVALUATION_WEIGHTS }, errors: [] })
-    expect(validateSettings({})).toEqual({ settings: { opportunityEvaluationWeights: DEFAULT_EVALUATION_WEIGHTS }, errors: [] })
+    expect(validateSettings(undefined)).toEqual({ settings: createDefaultSettings(), errors: [] })
+    expect(validateSettings({})).toEqual({ settings: createDefaultSettings(), errors: [] })
     expect(validateSettings('x').errors).toHaveLength(1)
     const bad = validateSettings({ opportunityEvaluationWeights: { ...DEFAULT_EVALUATION_WEIGHTS, interest: 90 } })
     expect(bad.errors[0].field).toBe('opportunityEvaluationWeights.total')
@@ -258,8 +259,8 @@ describe('migration 1 → 2', () => {
     const snapshot = JSON.stringify(input)
     const result = migrateWorkspace(input)
     expect(result).toMatchObject({ ok: true, fromVersion: 1 })
-    expect(result.data.schemaVersion).toBe(2)
-    expect(result.data.settings).toEqual({ opportunityEvaluationWeights: DEFAULT_EVALUATION_WEIGHTS })
+    expect(result.data.schemaVersion).toBe(SCHEMA_VERSION) // continues through later migrations
+    expect(result.data.settings).toEqual(createDefaultSettings())
     expect(result.data.enterpriseEvents).toEqual([])
     expect(result.data.inboxItems).toEqual([])
     expect(JSON.stringify(input)).toBe(snapshot)
@@ -281,11 +282,11 @@ describe('migration 1 → 2', () => {
   it('is safe to repeat: current data passes through unchanged', () => {
     const once = migrateWorkspace(v1()).data
     const twice = migrateWorkspace(once)
-    expect(twice).toMatchObject({ ok: true, fromVersion: 2 })
+    expect(twice).toMatchObject({ ok: true, fromVersion: SCHEMA_VERSION })
     expect(twice.data).toBe(once)
   })
 
   it('still rejects data from a newer version', () => {
-    expect(migrateWorkspace({ ...createEmptyWorkspace(), schemaVersion: 3 })).toMatchObject({ ok: false, code: 'unsupported_version' })
+    expect(migrateWorkspace({ ...createEmptyWorkspace(), schemaVersion: SCHEMA_VERSION + 1 })).toMatchObject({ ok: false, code: 'unsupported_version' })
   })
 })

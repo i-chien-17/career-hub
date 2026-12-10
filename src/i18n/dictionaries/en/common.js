@@ -58,6 +58,11 @@ export default {
       calendarEvents: 'event',
       enterpriseEvents: 'event',
       inboxItems: 'inbox item',
+      roadmapGoals: 'goal',
+      roadmapMilestones: 'milestone',
+      roadmapActions: 'action',
+      coffeeChats: 'coffee chat',
+      coffeeChatQuestions: 'question',
     },
     title: {
       opportunities: 'Opportunity',
@@ -70,6 +75,11 @@ export default {
       calendarEvents: 'Event',
       enterpriseEvents: 'Event',
       inboxItems: 'Inbox item',
+      roadmapGoals: 'Goal',
+      roadmapMilestones: 'Milestone',
+      roadmapActions: 'Action',
+      coffeeChats: 'Coffee chat',
+      coffeeChatQuestions: 'Question',
     },
     count: {
       opportunities: { one: '{count} opportunity', other: '{count} opportunities' },
@@ -78,6 +88,11 @@ export default {
       knowledgeItems: { one: '{count} knowledge item', other: '{count} knowledge items' },
       enterpriseEvents: { one: '{count} event', other: '{count} events' },
       inboxItems: { one: '{count} item', other: '{count} items' },
+      roadmapGoals: { one: '{count} goal', other: '{count} goals' },
+      roadmapMilestones: { one: '{count} milestone', other: '{count} milestones' },
+      roadmapActions: { one: '{count} action', other: '{count} actions' },
+      coffeeChats: { one: '{count} coffee chat', other: '{count} coffee chats' },
+      coffeeChatQuestions: { one: '{count} question', other: '{count} questions' },
     },
   },
 
@@ -88,6 +103,12 @@ export default {
     linked: {
       one: '{linked} is linked to this {noun}. The links will be removed; those records will be kept. This {noun} will be permanently deleted.',
       other: '{linked} are linked to this {noun}. The links will be removed; those records will be kept. This {noun} will be permanently deleted.',
+    },
+    /** Roadmap cascade (V0.3): records under this one are deleted with it. */
+    cascade: 'This {noun} and its {deleted} will be permanently deleted.',
+    linkedNote: {
+      one: '{linked} is linked to this {noun}; the link will be removed and that record kept.',
+      other: '{linked} are linked to this {noun}; the links will be removed and those records kept.',
     },
   },
 }

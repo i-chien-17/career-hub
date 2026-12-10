@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildDemoWorkspace } from './demoData.js'
 import { MAX_REPORTED_ERRORS, countRecords, exportFilename, parseBackup, serializeWorkspace } from './backup.js'
-import { createEmptyWorkspace } from './schema.js'
+import { SCHEMA_VERSION, createEmptyWorkspace } from './schema.js'
 
 const NOW = new Date(2026, 11, 8, 9, 0)
 let n = 0
@@ -43,7 +43,8 @@ describe('parseBackup — rejects (02 §B12.2)', () => {
   })
 
   it('unsupported, missing, or non-integer schema versions', () => {
-    expect(parseBackup(text({ ...createEmptyWorkspace(), schemaVersion: 3 })).message).toMatch(/newer version.*schema 3/)
+    const newer = SCHEMA_VERSION + 1
+    expect(parseBackup(text({ ...createEmptyWorkspace(), schemaVersion: newer })).message).toMatch(new RegExp(`newer version.*schema ${newer}`))
     expect(parseBackup(text({ ...createEmptyWorkspace(), schemaVersion: '1' })).message).toMatch(/Unknown schema version/)
     const { schemaVersion: _omit, ...noVersion } = createEmptyWorkspace()
     expect(parseBackup(text(noVersion)).ok).toBe(false)

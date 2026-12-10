@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createEmptyWorkspace } from './schema.js'
+import { SCHEMA_VERSION, createEmptyWorkspace } from './schema.js'
 import { collectionFieldLabel, errorsByField, fieldLabel, normalizeRecord, validateRecord, validateWorkspace } from './validators.js'
 
 const TS = '2026-12-01T08:00:00.000Z'
@@ -181,7 +181,7 @@ describe('validateWorkspace', () => {
   it('rejects non-objects and unsupported versions', () => {
     expect(validateWorkspace([]).errors[0].code).toBe('invalid_root')
     expect(validateWorkspace(null).errors[0].code).toBe('invalid_root')
-    expect(validateWorkspace({ ...base(), schemaVersion: 3 }).errors[0].code).toBe('unsupported_version')
+    expect(validateWorkspace({ ...base(), schemaVersion: SCHEMA_VERSION + 1 }).errors[0].code).toBe('unsupported_version')
     expect(validateWorkspace({ ...base(), schemaVersion: 1 }).errors[0].code).toBe('unsupported_version') // migrate first
   })
 
