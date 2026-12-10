@@ -2334,12 +2334,16 @@ ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--sp
 
 /* ---------- V0.3 AI-assisted Import ---------- */
 
+/* Space below the type choices (before "2.") and below Generate Prompt (before "3."),
+   matching the gap between sections in record forms. */
 .ai-import .form-section > .btn { margin-top: var(--space-3); }
+.ai-import .form-grid + .btn { margin-bottom: var(--space-5); }
 
 .ai-import-types {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
   gap: var(--space-2);
+  margin-bottom: var(--space-5);
 }
 
 .choice-card {
