@@ -25,6 +25,7 @@ export default {
       events: '企業活動',
       knowledge: '知識庫',
       experience: '經歷中心',
+      coffeeChats: 'Coffee Chat',
       inbox: '職涯收集箱',
       roadmap: '職涯藍圖',
       calendar: '職涯行事曆',
@@ -38,6 +39,7 @@ export default {
     knowledgeDetails: '知識詳情',
     eventDetails: '活動詳情',
     goalDetails: '目標詳情',
+    coffeeChatDetails: 'Coffee Chat詳情',
     notFound: '找不到頁面',
   },
 

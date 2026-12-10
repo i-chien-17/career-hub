@@ -10,6 +10,7 @@ describe('navigation config', () => {
       'Enterprise Events',
       'Knowledge Library',
       'Experience Hub',
+      'Coffee Chat',
       'Career Inbox',
       'Career Roadmap',
       'Career Calendar',
@@ -21,7 +22,7 @@ describe('navigation config', () => {
     expect(groupNavItems().map(({ group, items }) => [group?.label ?? null, items.map((item) => item.label)])).toEqual([
       [null, ['Dashboard']],
       ['Job Search', ['Opportunities', 'Enterprise Events']],
-      ['Growth', ['Knowledge Library', 'Experience Hub']],
+      ['Growth', ['Knowledge Library', 'Experience Hub', 'Coffee Chat']],
       ['Planning', ['Career Inbox', 'Career Roadmap', 'Career Calendar']],
     ])
   })
@@ -41,6 +42,7 @@ describe('getPageTitle', () => {
     ['/opportunities/', 'Opportunities'],
     ['/knowledge', 'Knowledge Library'],
     ['/experience', 'Experience Hub'],
+    ['/coffee-chats', 'Coffee Chat'],
     ['/calendar', 'Career Calendar'],
     ['/events', 'Enterprise Events'],
     ['/inbox', 'Career Inbox'],
@@ -56,6 +58,7 @@ describe('getPageTitle', () => {
     expect(getPageTitle('/knowledge/abc')).toBe('Knowledge Details')
     expect(getPageTitle('/events/e1')).toBe('Event Details')
     expect(getPageTitle('/roadmap/g1')).toBe('Goal Details')
+    expect(getPageTitle('/coffee-chats/c1')).toBe('Coffee Chat Details')
   })
 
   it('returns the not-found title for unknown or unsupported paths', () => {
@@ -75,15 +78,16 @@ describe('navigation in Traditional Chinese', () => {
     expect(groupNavItems().map(({ group, items }) => [group?.label ?? null, items.map((item) => item.label)])).toEqual([
       [null, ['總覽']],
       ['求職', ['職涯機會', '企業活動']],
-      ['成長', ['知識庫', '經歷中心']],
+      ['成長', ['知識庫', '經歷中心', 'Coffee Chat']],
       ['規劃', ['職涯收集箱', '職涯藍圖', '職涯行事曆']],
     ])
     expect(SETTINGS_NAV_ITEM.label).toBe('設定')
     expect(getPageTitle('/help')).toBe('使用說明')
     expect(getPageTitle('/opportunities/x')).toBe('職涯機會詳情')
     expect(getPageTitle('/roadmap/x')).toBe('目標詳情')
+    expect(getPageTitle('/coffee-chats/x')).toBe('Coffee Chat詳情')
     expect(getPageTitle('/nope')).toBe('找不到頁面')
     // Keys and paths do not depend on the language.
-    expect(MAIN_NAV_ITEMS.map((item) => item.path)).toEqual(['/', '/opportunities', '/events', '/knowledge', '/experience', '/inbox', '/roadmap', '/calendar'])
+    expect(MAIN_NAV_ITEMS.map((item) => item.path)).toEqual(['/', '/opportunities', '/events', '/knowledge', '/experience', '/coffee-chats', '/inbox', '/roadmap', '/calendar'])
   })
 })

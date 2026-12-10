@@ -112,6 +112,7 @@ export default function SettingsPage() {
                 <Rich text={t('settings.data.exportText')} values={{ when: <strong>{formatWhen(meta.lastExportAt)}</strong> }} />
               </p>
               {!personalExists && <p className="form-hint">{t('settings.data.exportNeedsPersonal')}</p>}
+              <p className="form-hint">{t('settings.data.exportPrivacy')}</p>
             </div>
             <div className="settings-action-controls">
               <Button icon={Download} onClick={handleExport} disabled={!personalExists}>

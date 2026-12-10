@@ -11,6 +11,8 @@ import { useWorkspace } from './state/useWorkspace.js'
 const CalendarPage = lazy(() => import('./pages/calendar/CalendarPage.jsx'))
 const EnterpriseEventDetailPage = lazy(() => import('./pages/events/EnterpriseEventDetailPage.jsx'))
 const EnterpriseEventsPage = lazy(() => import('./pages/events/EnterpriseEventsPage.jsx'))
+const CoffeeChatDetailPage = lazy(() => import('./pages/coffeeChats/CoffeeChatDetailPage.jsx'))
+const CoffeeChatsPage = lazy(() => import('./pages/coffeeChats/CoffeeChatsPage.jsx'))
 const ExperiencePage = lazy(() => import('./pages/experience/ExperiencePage.jsx'))
 const HelpPage = lazy(() => import('./pages/help/HelpPage.jsx'))
 const InboxPage = lazy(() => import('./pages/inbox/InboxPage.jsx'))
@@ -37,6 +39,8 @@ export default function App() {
         <Route path="knowledge" element={<KnowledgePage />} />
         <Route path="knowledge/:id" element={<KnowledgeDetailPage />} />
         <Route path="experience" element={<ExperiencePage />} />
+        <Route path="coffee-chats" element={<CoffeeChatsPage />} />
+        <Route path="coffee-chats/:id" element={<CoffeeChatDetailPage />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="events" element={<EnterpriseEventsPage />} />
         <Route path="events/:id" element={<EnterpriseEventDetailPage />} />

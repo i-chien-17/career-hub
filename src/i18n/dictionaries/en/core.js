@@ -25,6 +25,7 @@ export default {
       events: 'Enterprise Events',
       knowledge: 'Knowledge Library',
       experience: 'Experience Hub',
+      coffeeChats: 'Coffee Chat',
       inbox: 'Career Inbox',
       roadmap: 'Career Roadmap',
       calendar: 'Career Calendar',
@@ -38,6 +39,7 @@ export default {
     knowledgeDetails: 'Knowledge Details',
     eventDetails: 'Event Details',
     goalDetails: 'Goal Details',
+    coffeeChatDetails: 'Coffee Chat Details',
     notFound: 'Page Not Found',
   },
 

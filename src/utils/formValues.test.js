@@ -170,3 +170,22 @@ describe('event form → createRecord (P8 all-day / timed validation)', () => {
     expect(fields(submit({ title: 'X', type: 'other', allDay: false, startTime: '25:00' }))).toEqual(['startTime'])
   })
 })
+
+describe('objectList fields (V0.3 Coffee Chat questions)', () => {
+  const question = { id: 'q1', builtinKey: 'role.success', text: 'How is success measured?', answer: 'OKRs', sortOrder: 0 }
+
+  it('keeps the stored array as is and starts empty for a new record', () => {
+    expect(toFormValues('coffeeChats', null).selectedQuestions).toEqual([])
+    const values = toFormValues('coffeeChats', { meetingDate: '2026-12-10', selectedQuestions: [question] })
+    expect(values.selectedQuestions).toEqual([question])
+  })
+
+  it('round-trips through the data layer without losing questions', () => {
+    const values = toFormValues('coffeeChats', null, { defaults: { meetingDate: '2026-12-10' } })
+    const result = createRecord(createEmptyWorkspace(), 'coffeeChats', { ...fromFormValues(values), selectedQuestions: [question] })
+    expect(result.ok).toBe(true)
+    const again = toFormValues('coffeeChats', result.record)
+    expect(again.selectedQuestions).toEqual([question])
+    expect(again.meetingType).toBe('')
+  })
+})

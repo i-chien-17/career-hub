@@ -5,6 +5,7 @@
  *   - text/date/time/url/ref/enum/int → string ('' when empty)
  *   - bool → boolean
  *   - TagInput lists and reference lists (refList) → string[]
+ *   - object lists (objectList, V0.3 Coffee Chat questions) → the stored array, unchanged
  *   - multiline lists (one item per line) → string
  * The data layer (normalizeRecord) trims values and turns '' into null.
  */
@@ -33,7 +34,7 @@ export function toFormValues(collection, record, { multiline = [], defaults = {}
   for (const [field, definition] of Object.entries(FIELD_DEFINITIONS[collection])) {
     const value = record ? record[field] : (defaults[field] ?? defaultValueFor(definition))
     if (multiline.includes(field)) values[field] = listToLines(value)
-    else if (definition.kind === 'list' || definition.kind === 'refList') values[field] = Array.isArray(value) ? value : []
+    else if (definition.kind === 'list' || definition.kind === 'refList' || definition.kind === 'objectList') values[field] = Array.isArray(value) ? value : []
     else if (definition.kind === 'bool') values[field] = Boolean(value)
     else values[field] = value === null || value === undefined ? '' : String(value)
   }

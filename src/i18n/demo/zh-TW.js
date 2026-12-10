@@ -303,13 +303,13 @@ export default {
       company: '澄峰半導體',
       jobTitle: '資料工程師',
       selectedQuestions: {
-        q2: { text: '你的團隊日常使用哪些資料工具？' },
+        q2: { text: '您的團隊日常使用哪些資料工具？' },
       },
     },
     ccTidewater: { followUpActions: '作品集審閱後再重新約時間。' },
 
     // Coffee Chat自訂題目
     cqIndustryFocus: { text: '資淺顧問如何選擇專注的產業？' },
-    cqDataTools: { text: '你的團隊日常使用哪些資料工具？' },
+    cqDataTools: { text: '您的團隊日常使用哪些資料工具？' },
   },
 }
