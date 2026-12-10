@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { errorsByField } from '../data/validators.js'
+import { localizeError } from '../i18n/errors.js'
 import { fromFormValues, toFormValues } from '../utils/formValues.js'
 
 /**
@@ -39,7 +40,7 @@ export function useRecordForm(collection, record, { multiline = [], defaults = {
   /** Applies a create/update result. Returns true on success. */
   const applyResult = (result) => {
     if (result.ok) return true
-    setErrors(errorsByField(result.errors ?? []))
+    setErrors(errorsByField(result.errors ?? [], localizeError))
     setMessage(result.message ?? null)
     // Move focus to the first invalid field once it has re-rendered.
     requestAnimationFrame(() => formRef.current?.querySelector('[aria-invalid="true"]')?.focus())

@@ -7,14 +7,14 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { downloadTextFile } from '../../utils/download.js'
-import { formatTimestamp } from '../../utils/format.js'
+import { formatTimeOfDay, formatTimestamp } from '../../utils/format.js'
 import EvaluationWeights from './EvaluationWeights.jsx'
 import ImportBackup from './ImportBackup.jsx'
+import LanguageSettings from './LanguageSettings.jsx'
 
 const formatWhen = (iso) => {
   if (!iso) return 'Never'
-  const time = new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-  return `${formatTimestamp(iso)}, ${time}`
+  return `${formatTimestamp(iso)}, ${formatTimeOfDay(iso)}`
 }
 
 /** Settings (03 §3.6): data management, workspaces and Demo, privacy and storage. */
@@ -51,6 +51,8 @@ export default function SettingsPage() {
       <PageHeader title="Settings" description="Data management, workspaces, evaluation weights, and storage information." />
 
       <div className="settings-sections">
+        <LanguageSettings />
+
         <section className="card settings-section" aria-labelledby="settings-help">
           <h2 id="settings-help" className="section-title">
             <BookOpenText size={18} aria-hidden="true" />

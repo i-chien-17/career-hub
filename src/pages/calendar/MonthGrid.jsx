@@ -1,16 +1,7 @@
 import { Plus } from 'lucide-react'
-import { formatDate } from '../../utils/format.js'
+import { formatDate, weekdayNames } from '../../utils/format.js'
 import CalendarItemChip from './CalendarItemChip.jsx'
 
-const WEEKDAYS = [
-  ['Sun', 'Sunday'],
-  ['Mon', 'Monday'],
-  ['Tue', 'Tuesday'],
-  ['Wed', 'Wednesday'],
-  ['Thu', 'Thursday'],
-  ['Fri', 'Friday'],
-  ['Sat', 'Saturday'],
-]
 const MAX_CHIPS = 3
 
 /**
@@ -24,8 +15,8 @@ export default function MonthGrid({ weeks, byDay, today, label, onAddOnDate, onO
       <caption className="visually-hidden">{label}</caption>
       <thead>
         <tr>
-          {WEEKDAYS.map(([short, long]) => (
-            <th key={short} scope="col">
+          {weekdayNames().map(({ short, long }) => (
+            <th key={long} scope="col">
               <abbr title={long}>{short}</abbr>
             </th>
           ))}

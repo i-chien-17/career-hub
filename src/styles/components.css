@@ -1980,3 +1980,8 @@ ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--sp
   .help-table td { padding: 2px 0; border: 0; }
   .help-table td:not(:last-child) { grid-column: 1 / -1; grid-row: 2; color: var(--color-text-secondary); }
 }
+
+/* Settings → Language (V0.3) */
+.language-options {
+  margin-top: var(--space-3);
+}

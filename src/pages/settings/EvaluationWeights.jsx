@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import { DEFAULT_EVALUATION_WEIGHTS, EVALUATION_DIMENSIONS } from '../../data/schema.js'
 import { validateEvaluationWeights } from '../../data/validators.js'
+import { localizeError } from '../../i18n/errors.js'
 import { weightsOf, weightsTotal } from '../../selectors/evaluation.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
@@ -45,7 +46,10 @@ export default function EvaluationWeights() {
 
   const weights = fromForm(form)
   const errors = validateEvaluationWeights(weights)
-  const errorFor = (key) => errors.find((e) => e.field === key)?.message
+  const errorFor = (key) => {
+    const error = errors.find((e) => e.field === key)
+    return error ? localizeError(error) : undefined
+  }
   const total = weightsTotal(weights)
   const dirty = EVALUATION_DIMENSIONS.some(({ key }) => weights[key] !== saved[key])
   const isDefault = EVALUATION_DIMENSIONS.every(({ key }) => weights[key] === DEFAULT_EVALUATION_WEIGHTS[key])

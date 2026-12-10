@@ -9,6 +9,8 @@
  */
 import { isValidDateString, isValidIsoTimestamp, isValidTimeString, compareDateStrings } from '../utils/date.js'
 import { isSafeHttpUrl } from '../utils/url.js'
+import { translate } from '../i18n/translate.js'
+import { DEFAULT_LOCALE } from '../i18n/locales.js'
 import {
   COLLECTIONS,
   FIELD_DEFINITIONS,
@@ -139,49 +141,61 @@ export function normalizeRecord(collection, input, { clearInapplicable = false }
 /* Record validation                                                   */
 /* ------------------------------------------------------------------ */
 
+/**
+ * One validation problem. `code` and `params` identify it for translation
+ * (validation.<code> in the i18n dictionaries, with params.collection/field for
+ * the field label); `message` is the English text, kept for logs, import
+ * reports, and tests.
+ */
+function problem(field, code, params = {}) {
+  const label = params.collection && params.field ? collectionFieldLabel(params.collection, params.field) : undefined
+  return { field, code, params, message: englishMessage(code, { ...params, label }) }
+}
+
+function englishMessage(code, params) {
+  const target = params.target ? translate(DEFAULT_LOCALE, `validation.referenceTargets.${params.target}`, {}, { fallback: params.target }) : undefined
+  return translate(DEFAULT_LOCALE, `validation.${code}`, { ...params, target })
+}
+
 function checkField(collection, field, definition, value) {
-  const label = collectionFieldLabel(collection, field)
+  const fail = (code, extra) => problem(field, code, { collection, field, ...extra })
   const isEmpty = value === null || value === undefined || (Array.isArray(value) && value.length === 0)
 
-  if (definition.required && isEmpty) return `${label} is required.`
+  if (definition.required && isEmpty) return fail('required')
   if (value === null) {
-    return ['bool', 'list', 'refList'].includes(definition.kind) ? `${label} has an invalid value.` : null
+    return ['bool', 'list', 'refList'].includes(definition.kind) ? fail('invalidValue') : null
   }
 
   switch (definition.kind) {
     case 'text':
-      return typeof value === 'string' ? null : `${label} must be text.`
+      return typeof value === 'string' ? null : fail('mustBeText')
     case 'enum':
-      return definition.values.includes(value) ? null : `${label} has an unsupported value "${value}".`
+      return definition.values.includes(value) ? null : fail('unsupportedValue', { value })
     case 'date':
-      return isValidDateString(value) ? null : `${label} must be a valid date (YYYY-MM-DD).`
+      return isValidDateString(value) ? null : fail('invalidDate')
     case 'time':
-      return isValidTimeString(value) ? null : `${label} must be a valid time (HH:mm).`
+      return isValidTimeString(value) ? null : fail('invalidTime')
     case 'url':
-      return isSafeHttpUrl(value) ? null : `${label} must be a full http:// or https:// URL.`
+      return isSafeHttpUrl(value) ? null : fail('invalidUrl')
     case 'list':
-      return Array.isArray(value) && value.every((item) => typeof item === 'string')
-        ? null
-        : `${label} must be a list of text items.`
+      return Array.isArray(value) && value.every((item) => typeof item === 'string') ? null : fail('mustBeTextList')
     case 'bool':
-      return typeof value === 'boolean' ? null : `${label} must be true or false.`
+      return typeof value === 'boolean' ? null : fail('mustBeBoolean')
     case 'int':
       if (definition.max !== undefined) {
         return Number.isInteger(value) && value >= definition.min && value <= definition.max
           ? null
-          : `${label} must be a whole number from ${definition.min} to ${definition.max}.`
+          : fail('intRange', { min: definition.min, max: definition.max })
       }
-      return Number.isInteger(value) && value >= definition.min
-        ? null
-        : `${label} must be a whole number of at least ${definition.min}.`
+      return Number.isInteger(value) && value >= definition.min ? null : fail('intMin', { min: definition.min })
     case 'ref':
-      return typeof value === 'string' && value.length > 0 ? null : `${label} has an invalid reference.`
+      return typeof value === 'string' && value.length > 0 ? null : fail('invalidReference')
     case 'refList':
       return Array.isArray(value) && value.every((item) => typeof item === 'string' && item.length > 0)
         ? null
-        : `${label} must be a list of record IDs.`
+        : fail('mustBeIdList')
     case 'timestamp':
-      return isValidIsoTimestamp(value) ? null : `${label} must be an ISO timestamp.`
+      return isValidIsoTimestamp(value) ? null : fail('mustBeTimestamp')
     default:
       return null
   }
@@ -189,22 +203,22 @@ function checkField(collection, field, definition, value) {
 
 function crossFieldErrors(collection, record) {
   const errors = []
-  const add = (field, message) => errors.push({ field, message })
+  const add = (field, code, params = {}) => errors.push(problem(field, code, params))
 
   if (['internships', 'projects', 'calendarEvents', 'enterpriseEvents'].includes(collection)) {
     const { startDate, endDate } = record
     if (isValidDateString(startDate) && isValidDateString(endDate) && compareDateStrings(endDate, startDate) < 0) {
-      add('endDate', 'End date cannot be earlier than start date.')
+      add('endDate', 'endDateBeforeStart')
     }
   }
 
   // Same time rules for both event collections.
   if (collection === 'calendarEvents' || collection === 'enterpriseEvents') {
     if (record.allDay === true) {
-      if (record.startTime !== null) add('startTime', 'All-day events cannot have a start time.')
-      if (record.endTime !== null) add('endTime', 'All-day events cannot have an end time.')
+      if (record.startTime !== null) add('startTime', 'allDayNoStartTime')
+      if (record.endTime !== null) add('endTime', 'allDayNoEndTime')
     } else if (record.allDay === false) {
-      if (record.startTime === null) add('startTime', 'Start time is required when the event is not all-day.')
+      if (record.startTime === null) add('startTime', 'startTimeRequired')
       const endsSameDay = record.endDate === null || record.endDate === record.startDate
       if (
         endsSameDay &&
@@ -212,7 +226,7 @@ function crossFieldErrors(collection, record) {
         isValidTimeString(record.endTime) &&
         compareDateStrings(record.endTime, record.startTime) < 0
       ) {
-        add('endTime', 'End time cannot be earlier than start time on the same day.')
+        add('endTime', 'endTimeBeforeStart')
       }
     }
   }
@@ -220,10 +234,10 @@ function crossFieldErrors(collection, record) {
   if (collection === 'reviews') {
     const definitions = FIELD_DEFINITIONS.reviews
     const notApplicable = record.type === 'work' ? REVIEW_INTERVIEW_ONLY_FIELDS : record.type === 'interview' ? REVIEW_WORK_ONLY_FIELDS : []
-    const typeLabel = record.type === 'work' ? 'work reviews' : 'interview reviews'
+    const code = record.type === 'work' ? 'notForWorkReviews' : 'notForInterviewReviews'
     for (const field of notApplicable) {
       const empty = JSON.stringify(record[field]) === JSON.stringify(defaultValueFor(definitions[field]))
-      if (!empty) add(field, `${collectionFieldLabel(collection, field)} does not apply to ${typeLabel}.`)
+      if (!empty) add(field, code, { collection, field })
     }
   }
 
@@ -236,24 +250,22 @@ function crossFieldErrors(collection, record) {
  * @param {object} record
  * @param {{ workspace?: object, requireSystemFields?: boolean }} [options]
  *   workspace: when given, references must point to existing records.
- * @returns {{ field: string, message: string }[]}
+ * @returns {{ field: string, code: string, params: object, message: string }[]}
  */
 export function validateRecord(collection, record, { workspace, requireSystemFields = false } = {}) {
   const errors = []
   const definitions = FIELD_DEFINITIONS[collection]
 
   if (requireSystemFields) {
-    if (typeof record.id !== 'string' || record.id.trim() === '') errors.push({ field: 'id', message: 'ID is missing.' })
+    if (typeof record.id !== 'string' || record.id.trim() === '') errors.push(problem('id', 'idMissing'))
     for (const field of ['createdAt', 'updatedAt']) {
-      if (!isValidIsoTimestamp(record[field])) {
-        errors.push({ field, message: `${fieldLabel(field)} must be an ISO timestamp.` })
-      }
+      if (!isValidIsoTimestamp(record[field])) errors.push(problem(field, 'mustBeTimestamp', { collection, field }))
     }
   }
 
   for (const [field, definition] of Object.entries(definitions)) {
-    const message = checkField(collection, field, definition, record[field])
-    if (message) errors.push({ field, message })
+    const error = checkField(collection, field, definition, record[field])
+    if (error) errors.push(error)
   }
 
   errors.push(...crossFieldErrors(collection, record))
@@ -262,10 +274,7 @@ export function validateRecord(collection, record, { workspace, requireSystemFie
     for (const reference of REFERENCES.filter((r) => r.from === collection)) {
       const targets = new Set((workspace[reference.to] ?? []).map((item) => item.id))
       if (danglingTargets(reference, record).some((target) => !targets.has(target))) {
-        errors.push({
-          field: reference.field,
-          message: `${fieldLabel(reference.field)}: no ${singular(reference.to)} with this ID.`,
-        })
+        errors.push(problem(reference.field, 'danglingReference', { collection, field: reference.field, target: reference.to }))
       }
     }
   }
@@ -299,21 +308,19 @@ function singular(collection) {
  * @returns {{ field: string, message: string }[]} field = dimension key, or 'total'
  */
 export function validateEvaluationWeights(weights) {
-  if (!isPlainObject(weights)) return [{ field: 'total', message: 'Evaluation weights are missing or invalid.' }]
+  if (!isPlainObject(weights)) return [problem('total', 'weightsInvalid')]
   const errors = []
   const keys = EVALUATION_DIMENSIONS.map((dimension) => dimension.key)
   for (const { key, label } of EVALUATION_DIMENSIONS) {
     const value = weights[key]
-    if (!Number.isInteger(value) || value < 0 || value > 100) {
-      errors.push({ field: key, message: `${label} weight must be a whole number from 0 to 100.` })
-    }
+    if (!Number.isInteger(value) || value < 0 || value > 100) errors.push(problem(key, 'weightRange', { dimension: key, label }))
   }
   for (const key of Object.keys(weights)) {
-    if (!keys.includes(key)) errors.push({ field: key, message: `Unknown evaluation weight "${key}".` })
+    if (!keys.includes(key)) errors.push(problem(key, 'weightUnknown', { key }))
   }
   if (!errors.length) {
     const total = keys.reduce((sum, key) => sum + weights[key], 0)
-    if (total !== 100) errors.push({ field: 'total', message: `Weights must add up to 100% (currently ${total}%).` })
+    if (total !== 100) errors.push(problem('total', 'weightsTotal', { total }))
   }
   return errors
 }
@@ -330,9 +337,9 @@ export function validateSettings(raw) {
 
   const weights = raw.opportunityEvaluationWeights
   if (weights === undefined) return { settings: defaults, errors: [] }
-  const errors = validateEvaluationWeights(weights).map(({ field, message }) => ({
-    field: `opportunityEvaluationWeights.${field}`,
-    message,
+  const errors = validateEvaluationWeights(weights).map((error) => ({
+    ...error,
+    field: `opportunityEvaluationWeights.${error.field}`,
   }))
   return {
     settings: errors.length ? defaults : { opportunityEvaluationWeights: { ...weights } },
@@ -340,10 +347,13 @@ export function validateSettings(raw) {
   }
 }
 
-/** { field: message } map for forms (first message per field). */
-export function errorsByField(errors) {
+/**
+ * { field: message } map for forms (first message per field).
+ * `toMessage` turns an error into display text (the UI passes localizeError).
+ */
+export function errorsByField(errors, toMessage = (error) => error.message) {
   const map = {}
-  for (const { field, message } of errors) if (!map[field]) map[field] = message
+  for (const error of errors) if (!map[error.field]) map[error.field] = toMessage(error)
   return map
 }
 

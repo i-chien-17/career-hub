@@ -1,24 +1,39 @@
 /**
  * Navigation and page-title configuration (pure data + functions, no React).
  * Order follows 03_UI_Spec §2.1, regrouped in V0.2 (04 §9.2 D18).
+ * Labels are read from the i18n dictionary (nav.items.<key>, nav.groups.<key>)
+ * in the active language each time they are accessed.
  */
+import { t } from '../i18n/index.js'
+
+const navItem = (key, path, group) => ({
+  key,
+  path,
+  ...(group ? { group } : {}),
+  get label() {
+    return t(`nav.items.${key}`)
+  },
+})
+
+const navGroup = (key) => ({
+  key,
+  get label() {
+    return t(`nav.groups.${key}`)
+  },
+})
 
 export const MAIN_NAV_ITEMS = [
-  { key: 'dashboard', label: 'Dashboard', path: '/' },
-  { key: 'opportunities', label: 'Opportunities', path: '/opportunities', group: 'jobSearch' },
-  { key: 'events', label: 'Enterprise Events', path: '/events', group: 'jobSearch' },
-  { key: 'knowledge', label: 'Knowledge Library', path: '/knowledge', group: 'growth' },
-  { key: 'experience', label: 'Experience Hub', path: '/experience', group: 'growth' },
-  { key: 'inbox', label: 'Career Inbox', path: '/inbox', group: 'planning' },
-  { key: 'calendar', label: 'Career Calendar', path: '/calendar', group: 'planning' },
+  navItem('dashboard', '/'),
+  navItem('opportunities', '/opportunities', 'jobSearch'),
+  navItem('events', '/events', 'jobSearch'),
+  navItem('knowledge', '/knowledge', 'growth'),
+  navItem('experience', '/experience', 'growth'),
+  navItem('inbox', '/inbox', 'planning'),
+  navItem('calendar', '/calendar', 'planning'),
 ]
 
 /** Sidebar sections (V0.2 D18). Items without a group (Dashboard) come first, unheaded. */
-export const NAV_GROUPS = [
-  { key: 'jobSearch', label: 'Job Search' },
-  { key: 'growth', label: 'Growth' },
-  { key: 'planning', label: 'Planning' },
-]
+export const NAV_GROUPS = [navGroup('jobSearch'), navGroup('growth'), navGroup('planning')]
 
 /** [{ group: null | { key, label }, items }] in display order. */
 export function groupNavItems(items = MAIN_NAV_ITEMS) {
@@ -29,17 +44,18 @@ export function groupNavItems(items = MAIN_NAV_ITEMS) {
 }
 
 /** Anchored near the bottom of the sidebar. */
-export const SETTINGS_NAV_ITEM = { key: 'settings', label: 'Settings', path: '/settings' }
+export const SETTINGS_NAV_ITEM = navItem('settings', '/settings')
 
 /** Not in the sidebar; reached from Settings and first-use tips (04 §3.6). */
-export const HELP_PAGE = { key: 'help', label: 'Help & Guide', path: '/help' }
+export const HELP_PAGE = navItem('help', '/help')
 
-export const NOT_FOUND_TITLE = 'Page Not Found'
+/** Title for unknown routes in the active language. */
+export const notFoundTitle = () => t('pageTitles.notFound')
 
-const DETAIL_TITLES = {
-  opportunities: 'Opportunity Details',
-  knowledge: 'Knowledge Details',
-  events: 'Event Details',
+const DETAIL_TITLE_KEYS = {
+  opportunities: 'pageTitles.opportunityDetails',
+  knowledge: 'pageTitles.knowledgeDetails',
+  events: 'pageTitles.eventDetails',
 }
 
 /**
@@ -52,14 +68,14 @@ export function getPageTitle(pathname) {
     .split('/')
     .filter(Boolean)
 
-  if (segments.length === 0) return 'Dashboard'
+  if (segments.length === 0) return t('nav.items.dashboard')
 
   const [section, id, ...rest] = segments
   const item = [...MAIN_NAV_ITEMS, SETTINGS_NAV_ITEM, HELP_PAGE].find((nav) => nav.path === `/${section}`)
-  if (!item) return NOT_FOUND_TITLE
+  if (!item) return notFoundTitle()
 
   if (id === undefined) return item.label
-  if (rest.length === 0 && DETAIL_TITLES[section]) return DETAIL_TITLES[section]
+  if (rest.length === 0 && DETAIL_TITLE_KEYS[section]) return t(DETAIL_TITLE_KEYS[section])
 
-  return NOT_FOUND_TITLE
+  return notFoundTitle()
 }

@@ -5,6 +5,7 @@ import FormErrorSummary from '../../components/ui/FormErrorSummary.jsx'
 import Modal from '../../components/ui/Modal.jsx'
 import ExternalChangeNotice from '../../components/workspace/ExternalChangeNotice.jsx'
 import { errorsByField } from '../../data/validators.js'
+import { localizeError } from '../../i18n/errors.js'
 import { buildPublishingCopy, reviewTitle } from '../../selectors/reviews.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
@@ -75,7 +76,7 @@ export default function PreparePublishingModal({ review, onClose }) {
       setMessage('This review was deleted in another tab, so publishing details can no longer be saved.')
       return
     }
-    setErrors(errorsByField(result.errors ?? []))
+    setErrors(errorsByField(result.errors ?? [], localizeError))
     setMessage(result.message ?? null)
     requestAnimationFrame(() => formRef.current?.querySelector('[aria-invalid="true"]')?.focus())
   }

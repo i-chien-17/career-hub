@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { SETTINGS_NAV_ITEM, groupNavItems } from '../../config/navigation.js'
+import { useI18n } from '../../i18n/useI18n.js'
 
 const NAV_ICONS = {
   dashboard: LayoutDashboard,
@@ -46,8 +47,9 @@ function SidebarLink({ item, onNavigate }) {
  * 03_UI_Spec §2.1, §1.3.
  */
 export default function Sidebar({ id, isOpen, onClose, onDismiss, closeButtonRef }) {
+  const { t } = useI18n()
   return (
-    <aside id={id} className={`sidebar${isOpen ? ' is-open' : ''}`} aria-label="Main navigation">
+    <aside id={id} className={`sidebar${isOpen ? ' is-open' : ''}`} aria-label={t('nav.mainNavigation')}>
       <div className="sidebar-header">
         <NavLink to="/" className="sidebar-brand" onClick={onClose}>
           <BriefcaseBusiness size={22} className="sidebar-brand-icon" aria-hidden="true" />
@@ -58,7 +60,7 @@ export default function Sidebar({ id, isOpen, onClose, onDismiss, closeButtonRef
           type="button"
           className="icon-button sidebar-close"
           onClick={onDismiss}
-          aria-label="Close navigation"
+          aria-label={t('nav.closeNavigation')}
         >
           <X size={20} aria-hidden="true" />
         </button>

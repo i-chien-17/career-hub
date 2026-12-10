@@ -87,6 +87,7 @@ describe('meta', () => {
       lastExportAt: null,
       lastImportAt: null,
       dismissedTips: [],
+      locale: null,
     })
     storage.setItem(STORAGE_KEYS.meta, 'garbage')
     expect(createStorageService({ storage, eventTarget: null }).readMeta().activeWorkspace).toBeNull()
@@ -94,7 +95,7 @@ describe('meta', () => {
 
   it('round-trips valid meta', () => {
     const service = createStorageService({ storage: createMemoryStorage(), eventTarget: null })
-    const meta = { activeWorkspace: 'demo', lastExportAt: '2026-12-08T00:00:00.000Z', lastImportAt: null, dismissedTips: ['welcome'] }
+    const meta = { activeWorkspace: 'demo', lastExportAt: '2026-12-08T00:00:00.000Z', lastImportAt: null, dismissedTips: ['welcome'], locale: 'zh-TW' }
     service.writeMeta(meta)
     expect(service.readMeta()).toEqual(meta)
   })

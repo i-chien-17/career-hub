@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { MAIN_NAV_ITEMS, NAV_GROUPS, NOT_FOUND_TITLE, SETTINGS_NAV_ITEM, getPageTitle, groupNavItems } from './navigation.js'
+import { afterEach, describe, expect, it } from 'vitest'
+import { setActiveLocale } from '../i18n/index.js'
+import { MAIN_NAV_ITEMS, NAV_GROUPS, SETTINGS_NAV_ITEM, getPageTitle, groupNavItems, notFoundTitle } from './navigation.js'
 
 describe('navigation config', () => {
   it('lists main navigation in the order defined by D18', () => {
@@ -55,10 +56,30 @@ describe('getPageTitle', () => {
   })
 
   it('returns the not-found title for unknown or unsupported paths', () => {
-    expect(getPageTitle('/unknown')).toBe(NOT_FOUND_TITLE)
-    expect(getPageTitle('/calendar/2026')).toBe(NOT_FOUND_TITLE)
-    expect(getPageTitle('/inbox/123')).toBe(NOT_FOUND_TITLE)
-    expect(getPageTitle('/help/evaluation')).toBe(NOT_FOUND_TITLE)
-    expect(getPageTitle('/opportunities/1/extra')).toBe(NOT_FOUND_TITLE)
+    expect(getPageTitle('/unknown')).toBe(notFoundTitle())
+    expect(getPageTitle('/calendar/2026')).toBe(notFoundTitle())
+    expect(getPageTitle('/inbox/123')).toBe(notFoundTitle())
+    expect(getPageTitle('/help/evaluation')).toBe(notFoundTitle())
+    expect(getPageTitle('/opportunities/1/extra')).toBe(notFoundTitle())
+  })
+})
+
+describe('navigation in Traditional Chinese', () => {
+  afterEach(() => setActiveLocale('en'))
+
+  it('reads labels and titles from the active language', () => {
+    setActiveLocale('zh-TW')
+    expect(groupNavItems().map(({ group, items }) => [group?.label ?? null, items.map((item) => item.label)])).toEqual([
+      [null, ['總覽']],
+      ['求職', ['職涯機會', '企業活動']],
+      ['成長', ['知識庫', '經歷中心']],
+      ['規劃', ['職涯收集箱', '職涯行事曆']],
+    ])
+    expect(SETTINGS_NAV_ITEM.label).toBe('設定')
+    expect(getPageTitle('/help')).toBe('使用說明')
+    expect(getPageTitle('/opportunities/x')).toBe('職涯機會詳情')
+    expect(getPageTitle('/nope')).toBe('找不到頁面')
+    // Keys and paths do not depend on the language.
+    expect(MAIN_NAV_ITEMS.map((item) => item.path)).toEqual(['/', '/opportunities', '/events', '/knowledge', '/experience', '/inbox', '/calendar'])
   })
 })

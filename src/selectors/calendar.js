@@ -6,6 +6,7 @@
  */
 import { isTerminalStatus } from '../data/schema.js'
 import { addDays, compareDateStrings, isValidDateString } from '../utils/date.js'
+import { formatMonthYear } from '../utils/format.js'
 import { opportunityLabel } from './opportunities.js'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -32,9 +33,8 @@ export function shiftMonth({ year, month }, delta) {
   return { year: Math.floor(index / 12), month: (index % 12) + 1 }
 }
 
-const MONTH_LABEL = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-/** { 2026, 12 } → "December 2026" */
-export const formatMonthLabel = ({ year, month }) => MONTH_LABEL.format(new Date(Date.UTC(year, month - 1, 1)))
+/** { 2026, 12 } → "December 2026" / "2026年12月" (active language). */
+export const formatMonthLabel = (month) => formatMonthYear(month)
 
 /** 0 = Sunday … 6 = Saturday, for a "YYYY-MM-DD" date. */
 export function weekdayOf(date) {

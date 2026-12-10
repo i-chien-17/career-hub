@@ -11,6 +11,7 @@
  */
 import { migrateWorkspace } from '../data/migrations.js'
 import { STORAGE_KEYS, createDefaultMeta } from '../data/schema.js'
+import { isSupportedLocale } from '../i18n/locales.js'
 import { validateWorkspace } from '../data/validators.js'
 import { isValidIsoTimestamp } from '../utils/date.js'
 
@@ -132,6 +133,8 @@ export function createStorageService({ storage = getBrowserStorage(), eventTarge
           dismissedTips: Array.isArray(parsed?.dismissedTips)
             ? [...new Set(parsed.dismissedTips.filter((tip) => typeof tip === 'string' && tip))]
             : [],
+          // V0.3: interface language; null = not chosen yet (detect from the browser).
+          locale: isSupportedLocale(parsed?.locale) ? parsed.locale : null,
         }
       } catch {
         return defaults

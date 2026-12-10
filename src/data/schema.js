@@ -482,7 +482,8 @@ export function createEmptyWorkspace() {
 /**
  * Default app meta object (02 §B1). Shared by both workspaces, never exported.
  * dismissedTips (V0.2): ids of first-use tips the user closed.
+ * locale (V0.3): interface language, or null until the user picks one.
  */
 export function createDefaultMeta() {
-  return { activeWorkspace: null, lastExportAt: null, lastImportAt: null, dismissedTips: [] }
+  return { activeWorkspace: null, lastExportAt: null, lastImportAt: null, dismissedTips: [], locale: null }
 }
