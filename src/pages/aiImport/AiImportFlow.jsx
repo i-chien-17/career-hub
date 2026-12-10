@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import EnterpriseEventFormModal from '../events/EnterpriseEventFormModal.jsx'
 import KnowledgeFormModal from '../knowledge/KnowledgeFormModal.jsx'
 import OpportunityFormModal from '../opportunities/OpportunityFormModal.jsx'
+import { buildPrompt, promptSourceKey } from '../../data/aiImport.js'
 import AiImportModal from './AiImportModal.jsx'
 
 const REVIEW_FORMS = {
@@ -21,11 +22,16 @@ const DETAIL_PATHS = { opportunities: '/opportunities', enterpriseEvents: '/even
  * everything still filled in.
  *
  * initialType: preselected type (module page headers); source: { url, text }
- * to prefill (used by Career Inbox in P7).
+ * to prefill — from a Career Inbox item (P7), whose prompt is then generated
+ * right away. The Inbox item itself is never changed (§3.2: not archived or deleted).
  */
 export default function AiImportFlow({ initialType = 'opportunities', source, onClose }) {
   const navigate = useNavigate()
-  const [draft, setDraft] = useState(() => ({ type: initialType, url: source?.url ?? '', text: source?.text ?? '', prompt: '', promptFor: null, json: '' }))
+  const [draft, setDraft] = useState(() => {
+    const start = { type: initialType, url: source?.url ?? '', text: source?.text ?? '' }
+    const ready = Boolean(start.url.trim() || start.text.trim())
+    return { ...start, prompt: ready ? buildPrompt(start.type, start) : '', promptFor: ready ? promptSourceKey(start) : null, json: '' }
+  })
   const [review, setReview] = useState(null) // { collection, values, ignored }
   const created = useRef(null)
 
@@ -51,5 +57,13 @@ export default function AiImportFlow({ initialType = 'opportunities', source, on
     )
   }
 
-  return <AiImportModal draft={draft} onChange={(changes) => setDraft((current) => ({ ...current, ...changes }))} onPreview={setReview} onClose={onClose} />
+  return (
+    <AiImportModal
+      draft={draft}
+      fromInbox={Boolean(source)}
+      onChange={(changes) => setDraft((current) => ({ ...current, ...changes }))}
+      onPreview={setReview}
+      onClose={onClose}
+    />
+  )
 }

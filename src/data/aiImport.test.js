@@ -1,7 +1,17 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { setActiveLocale } from '../i18n/index.js'
 import { FIELD_DEFINITIONS } from './schema.js'
-import { IMPORT_TYPES, IMPORT_TYPE_KEYS, buildPrompt, jsonTemplate, missingRequired, parseAiImport, stripCodeFence } from './aiImport.js'
+import {
+  IMPORT_TYPES,
+  IMPORT_TYPE_KEYS,
+  buildPrompt,
+  importTypeForInboxItem,
+  jsonTemplate,
+  missingRequired,
+  parseAiImport,
+  promptSourceKey,
+  stripCodeFence,
+} from './aiImport.js'
 import { createEmptyWorkspace } from './schema.js'
 import { createRecord } from './workspaceOps.js'
 
@@ -143,5 +153,26 @@ describe('parseAiImport', () => {
     expect(created.ok).toBe(true)
     expect(created.workspace.knowledgeItems).toHaveLength(1)
     expect(created.record).toMatchObject({ readStatus: 'to_read', keyTakeaways: ['One', 'Two'] })
+  })
+})
+
+describe('starting from a Career Inbox item (P7)', () => {
+  it('suggests Knowledge for resources and Opportunity otherwise', () => {
+    expect(importTypeForInboxItem({ type: 'resource' })).toBe('knowledgeItems')
+    for (const type of ['idea', 'question', 'goal', 'other']) expect(importTypeForInboxItem({ type })).toBe('opportunities')
+  })
+
+  it('a prompt from the item carries its link and text', () => {
+    const item = { url: 'https://jobs.example.com/9', content: 'Northwind data internship, apply by March' }
+    const prompt = buildPrompt('opportunities', { url: item.url, text: item.content })
+    expect(prompt).toContain('URL: https://jobs.example.com/9')
+    expect(prompt).toContain(item.content)
+  })
+
+  it('the prompt key changes with type or source, not with surrounding spaces', () => {
+    const key = promptSourceKey({ type: 'opportunities', url: 'https://a.example', text: 'x' })
+    expect(promptSourceKey({ type: 'opportunities', url: ' https://a.example ', text: 'x ' })).toBe(key)
+    expect(promptSourceKey({ type: 'knowledgeItems', url: 'https://a.example', text: 'x' })).not.toBe(key)
+    expect(promptSourceKey({ type: 'opportunities', url: 'https://a.example', text: 'y' })).not.toBe(key)
   })
 })

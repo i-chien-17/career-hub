@@ -17,6 +17,7 @@ export default {
     sourceTextHint: 'Paste the text of the page if the AI cannot open the link.',
     sourceRequired: 'Enter a source URL or paste the page text.',
     privacy: 'Career Hub does not send anything to an AI. You copy the prompt and paste the answer yourself, so leave out anything you do not want to share.',
+    fromInbox: 'Prefilled from your Career Inbox item, and the prompt is ready. The item stays in your inbox; archive it yourself when you are done.',
     generate: 'Generate Prompt',
     copy: 'Copy Prompt',
     copied: 'Prompt copied.',

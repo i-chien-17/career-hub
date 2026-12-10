@@ -1,23 +1,22 @@
-import { ClipboardCopy, ShieldCheck, Wand2 } from 'lucide-react'
+import { ClipboardCopy, Inbox, ShieldCheck, Wand2 } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import FormField from '../../components/ui/FormField.jsx'
 import Modal from '../../components/ui/Modal.jsx'
-import { IMPORT_TYPE_KEYS, buildPrompt, parseAiImport } from '../../data/aiImport.js'
+import { IMPORT_TYPE_KEYS, buildPrompt, parseAiImport, promptSourceKey } from '../../data/aiImport.js'
 import { useToast } from '../../state/useToast.js'
 import { copyText } from '../../utils/clipboard.js'
 import { isSafeHttpUrl } from '../../utils/url.js'
 import { t } from '../../i18n/index.js'
-
-const sourceKey = ({ type, url, text }) => JSON.stringify([type, url.trim(), text.trim()])
 
 /**
  * Step 1 of AI-assisted Import: choose a type, give the source, copy the
  * prompt, paste the JSON. Invalid JSON is rejected with a reason per field;
  * valid JSON goes to the preview form (onPreview). Nothing is saved here.
  * draft / onChange: state kept by AiImportFlow so Back keeps it.
+ * fromInbox: started from a Career Inbox item (P7): says the item is kept.
  */
-export default function AiImportModal({ draft, onChange, onPreview, onClose }) {
+export default function AiImportModal({ draft, onChange, onPreview, onClose, fromInbox = false }) {
   const { showToast } = useToast()
   const formId = useId()
   const typeName = useId()
@@ -26,7 +25,7 @@ export default function AiImportModal({ draft, onChange, onPreview, onClose }) {
   const [sourceError, setSourceError] = useState({})
   const [problems, setProblems] = useState(null)
 
-  const outdated = draft.prompt && draft.promptFor !== sourceKey(draft)
+  const outdated = draft.prompt && draft.promptFor !== promptSourceKey(draft)
 
   const generate = () => {
     const errors = {}
@@ -34,7 +33,7 @@ export default function AiImportModal({ draft, onChange, onPreview, onClose }) {
     else if (draft.url.trim() && !isSafeHttpUrl(draft.url.trim())) errors.url = t('validation.invalidUrl', { label: t('aiImport.sourceUrl') })
     setSourceError(errors)
     if (Object.keys(errors).length) return
-    onChange({ prompt: buildPrompt(draft.type, { url: draft.url, text: draft.text }), promptFor: sourceKey(draft) })
+    onChange({ prompt: buildPrompt(draft.type, { url: draft.url, text: draft.text }), promptFor: promptSourceKey(draft) })
     requestAnimationFrame(() => promptRef.current?.focus())
   }
 
@@ -83,6 +82,12 @@ export default function AiImportModal({ draft, onChange, onPreview, onClose }) {
           <ShieldCheck size={16} aria-hidden="true" />
           <span>{t('aiImport.privacy')}</span>
         </p>
+        {fromInbox && (
+          <p className="ai-import-origin">
+            <Inbox size={16} aria-hidden="true" />
+            <span>{t('aiImport.fromInbox')}</span>
+          </p>
+        )}
 
         <fieldset className="form-section">
           <legend className="form-section-title">{t('aiImport.steps.type')}</legend>

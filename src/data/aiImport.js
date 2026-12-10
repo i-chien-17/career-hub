@@ -60,6 +60,12 @@ function describeField(collection, field) {
   return `- ${field} (${kind}${required}): ${collectionFieldLabel(collection, field)}${hint}`
 }
 
+/** Identifies the inputs a prompt was generated from (to warn when they change). */
+export const promptSourceKey = ({ type, url = '', text = '' }) => JSON.stringify([type, url.trim(), text.trim()])
+
+/** Suggested import type for a Career Inbox item (P7): resources are usually reading. */
+export const importTypeForInboxItem = (item) => (item?.type === 'resource' ? 'knowledgeItems' : 'opportunities')
+
 /** Rule keys for a type's prompt; time rules only where there are time fields. */
 function promptRules(collection) {
   const hasTimes = IMPORT_TYPES[collection].fields.some((field) => definitionOf(collection, field).kind === 'time')

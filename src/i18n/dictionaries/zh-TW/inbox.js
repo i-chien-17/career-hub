@@ -22,6 +22,7 @@ export default {
     editAria: '編輯：{text}',
     restoreAria: '移回收集箱：{text}',
     archiveAria: '封存：{text}',
+    importAria: '用AI匯入：{text}',
     deleteAria: '刪除：{text}',
     restore: '移回收集箱',
     archive: '封存',

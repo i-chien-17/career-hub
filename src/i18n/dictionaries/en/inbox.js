@@ -22,6 +22,7 @@ export default {
     editAria: 'Edit: {text}',
     restoreAria: 'Move back to Inbox: {text}',
     archiveAria: 'Archive: {text}',
+    importAria: 'Import with AI: {text}',
     deleteAria: 'Delete: {text}',
     restore: 'Move to Inbox',
     archive: 'Archive',

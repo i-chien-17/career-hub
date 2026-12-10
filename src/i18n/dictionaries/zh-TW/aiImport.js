@@ -17,6 +17,7 @@ export default {
     sourceTextHint: '如果AI無法開啟連結，請貼上網頁文字。',
     sourceRequired: '請輸入來源網址或貼上網頁文字。',
     privacy: 'Career Hub不會把任何資料傳給AI。Prompt由你自行複製、結果由你自行貼回，請勿放入不想分享的內容。',
+    fromInbox: '已帶入職涯收集箱項目的內容，並產生Prompt。該項目會保留在收集箱，處理完畢後可自行封存。',
     generate: '產生Prompt',
     copy: '複製Prompt',
     copied: '已複製Prompt。',
