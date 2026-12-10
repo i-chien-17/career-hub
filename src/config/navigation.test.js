@@ -11,6 +11,7 @@ describe('navigation config', () => {
       'Knowledge Library',
       'Experience Hub',
       'Career Inbox',
+      'Career Roadmap',
       'Career Calendar',
     ])
     expect(SETTINGS_NAV_ITEM.path).toBe('/settings')
@@ -21,7 +22,7 @@ describe('navigation config', () => {
       [null, ['Dashboard']],
       ['Job Search', ['Opportunities', 'Enterprise Events']],
       ['Growth', ['Knowledge Library', 'Experience Hub']],
-      ['Planning', ['Career Inbox', 'Career Calendar']],
+      ['Planning', ['Career Inbox', 'Career Roadmap', 'Career Calendar']],
     ])
   })
 
@@ -43,6 +44,7 @@ describe('getPageTitle', () => {
     ['/calendar', 'Career Calendar'],
     ['/events', 'Enterprise Events'],
     ['/inbox', 'Career Inbox'],
+    ['/roadmap', 'Career Roadmap'],
     ['/settings', 'Settings'],
     ['/help', 'Help & Guide'],
   ])('returns the section title for %j', (pathname, title) => {
@@ -53,6 +55,7 @@ describe('getPageTitle', () => {
     expect(getPageTitle('/opportunities/123')).toBe('Opportunity Details')
     expect(getPageTitle('/knowledge/abc')).toBe('Knowledge Details')
     expect(getPageTitle('/events/e1')).toBe('Event Details')
+    expect(getPageTitle('/roadmap/g1')).toBe('Goal Details')
   })
 
   it('returns the not-found title for unknown or unsupported paths', () => {
@@ -73,13 +76,14 @@ describe('navigation in Traditional Chinese', () => {
       [null, ['總覽']],
       ['求職', ['職涯機會', '企業活動']],
       ['成長', ['知識庫', '經歷中心']],
-      ['規劃', ['職涯收集箱', '職涯行事曆']],
+      ['規劃', ['職涯收集箱', '職涯藍圖', '職涯行事曆']],
     ])
     expect(SETTINGS_NAV_ITEM.label).toBe('設定')
     expect(getPageTitle('/help')).toBe('使用說明')
     expect(getPageTitle('/opportunities/x')).toBe('職涯機會詳情')
+    expect(getPageTitle('/roadmap/x')).toBe('目標詳情')
     expect(getPageTitle('/nope')).toBe('找不到頁面')
     // Keys and paths do not depend on the language.
-    expect(MAIN_NAV_ITEMS.map((item) => item.path)).toEqual(['/', '/opportunities', '/events', '/knowledge', '/experience', '/inbox', '/calendar'])
+    expect(MAIN_NAV_ITEMS.map((item) => item.path)).toEqual(['/', '/opportunities', '/events', '/knowledge', '/experience', '/inbox', '/roadmap', '/calendar'])
   })
 })

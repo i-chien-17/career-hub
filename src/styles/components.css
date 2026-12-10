@@ -1985,3 +1985,168 @@ ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--sp
 .language-options {
   margin-top: var(--space-3);
 }
+
+/* ---------- V0.3 Career Roadmap ---------- */
+
+.roadmap-status { font-weight: 500; }
+.roadmap-status--not_started { background-color: #eef1f4; color: #4b5563; }
+.roadmap-status--in_progress { background-color: var(--color-primary-soft); color: #2a5f5b; }
+.roadmap-status--completed { background-color: #e6f4ea; color: #2f6b3f; }
+.roadmap-status--on_hold { background-color: #f1f3f5; color: #5f6873; }
+
+.goal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-card { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+.goal-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.goal-card-title {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.goal-card-description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.goal-card-meta,
+.roadmap-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.goal-meta-item { display: inline-flex; align-items: center; gap: var(--space-1); }
+
+.goal-card .goal-progress { margin-top: auto; }
+
+.goal-progress { display: flex; flex-direction: column; gap: var(--space-2); }
+.goal-progress--empty { margin: 0; font-size: var(--font-size-sm); }
+
+.progress-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5e8ec;
+}
+
+.progress-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+}
+
+.goal-progress-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.goal-progress-percent { font-weight: 600; }
+
+.goal-layout { grid-template-columns: minmax(0, 1fr); }
+.goal-layout .detail-list { margin-top: var(--space-4); }
+
+.milestone-hint { margin-bottom: var(--space-3); }
+
+.milestone-list,
+.action-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.milestone-list { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.milestone-item {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.milestone-header,
+.action-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-2) var(--space-3);
+}
+
+.milestone-main,
+.action-main { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+
+.milestone-title {
+  margin: 0;
+  font-size: var(--font-size-md, 1rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.roadmap-description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.move-buttons { display: flex; flex-direction: column; gap: 2px; }
+
+.action-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-left: var(--space-6, 1.5rem);
+}
+
+.action-list { display: flex; flex-direction: column; align-self: stretch; gap: var(--space-2); }
+
+.action-item {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.action-title { font-weight: 500; overflow-wrap: anywhere; }
+.action-title--done { color: var(--color-text-secondary); text-decoration: line-through; }
+.action-empty { margin: 0; font-size: var(--font-size-sm); }
+
+@media (max-width: 600px) {
+  .milestone-item { padding: var(--space-3); }
+  .action-block { padding-left: 0; }
+  .milestone-header,
+  .action-item { grid-template-columns: auto minmax(0, 1fr); }
+  .milestone-header > .row-actions,
+  .action-item > .row-actions { grid-column: 2; justify-self: start; }
+}

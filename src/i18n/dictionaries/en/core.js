@@ -26,6 +26,7 @@ export default {
       knowledge: 'Knowledge Library',
       experience: 'Experience Hub',
       inbox: 'Career Inbox',
+      roadmap: 'Career Roadmap',
       calendar: 'Career Calendar',
       settings: 'Settings',
       help: 'Help & Guide',
@@ -36,6 +37,7 @@ export default {
     opportunityDetails: 'Opportunity Details',
     knowledgeDetails: 'Knowledge Details',
     eventDetails: 'Event Details',
+    goalDetails: 'Goal Details',
     notFound: 'Page Not Found',
   },
 

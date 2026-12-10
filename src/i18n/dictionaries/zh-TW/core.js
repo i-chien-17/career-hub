@@ -26,6 +26,7 @@ export default {
       knowledge: '知識庫',
       experience: '經歷中心',
       inbox: '職涯收集箱',
+      roadmap: '職涯藍圖',
       calendar: '職涯行事曆',
       settings: '設定',
       help: '使用說明',
@@ -36,6 +37,7 @@ export default {
     opportunityDetails: '職涯機會詳情',
     knowledgeDetails: '知識詳情',
     eventDetails: '活動詳情',
+    goalDetails: '目標詳情',
     notFound: '找不到頁面',
   },
 

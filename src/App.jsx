@@ -17,6 +17,8 @@ const InboxPage = lazy(() => import('./pages/inbox/InboxPage.jsx'))
 const KnowledgeDetailPage = lazy(() => import('./pages/knowledge/KnowledgeDetailPage.jsx'))
 const KnowledgePage = lazy(() => import('./pages/knowledge/KnowledgePage.jsx'))
 const OpportunitiesPage = lazy(() => import('./pages/opportunities/OpportunitiesPage.jsx'))
+const GoalDetailPage = lazy(() => import('./pages/roadmap/GoalDetailPage.jsx'))
+const RoadmapPage = lazy(() => import('./pages/roadmap/RoadmapPage.jsx'))
 const OpportunityDetailPage = lazy(() => import('./pages/opportunities/OpportunityDetailPage.jsx'))
 const SettingsPage = lazy(() => import('./pages/settings/SettingsPage.jsx'))
 
@@ -39,6 +41,8 @@ export default function App() {
         <Route path="events" element={<EnterpriseEventsPage />} />
         <Route path="events/:id" element={<EnterpriseEventDetailPage />} />
         <Route path="inbox" element={<InboxPage />} />
+        <Route path="roadmap" element={<RoadmapPage />} />
+        <Route path="roadmap/:id" element={<GoalDetailPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="help" element={<HelpPage />} />
         <Route path="*" element={<NotFoundPage />} />

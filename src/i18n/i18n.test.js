@@ -85,6 +85,7 @@ describe('dictionaries', () => {
       knowledge: '知識庫',
       experience: '經歷中心',
       inbox: '職涯收集箱',
+      roadmap: '職涯藍圖',
       calendar: '職涯行事曆',
       settings: '設定',
       help: '使用說明',

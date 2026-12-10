@@ -29,6 +29,7 @@ export const MAIN_NAV_ITEMS = [
   navItem('knowledge', '/knowledge', 'growth'),
   navItem('experience', '/experience', 'growth'),
   navItem('inbox', '/inbox', 'planning'),
+  navItem('roadmap', '/roadmap', 'planning'),
   navItem('calendar', '/calendar', 'planning'),
 ]
 
@@ -56,6 +57,7 @@ const DETAIL_TITLE_KEYS = {
   opportunities: 'pageTitles.opportunityDetails',
   knowledge: 'pageTitles.knowledgeDetails',
   events: 'pageTitles.eventDetails',
+  roadmap: 'pageTitles.goalDetails',
 }
 
 /**

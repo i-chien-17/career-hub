@@ -7,6 +7,7 @@ import {
   Inbox,
   Layers,
   LayoutDashboard,
+  Milestone,
   Settings,
   X,
 } from 'lucide-react'
@@ -22,6 +23,7 @@ const NAV_ICONS = {
   calendar: CalendarDays,
   events: Building2,
   inbox: Inbox,
+  roadmap: Milestone,
   settings: Settings,
 }
 
