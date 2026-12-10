@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen, Briefcase, CalendarClock, CalendarDays, Gauge, Inbox, Plus, Send } from 'lucide-react'
+import { AlertTriangle, BookOpen, Briefcase, CalendarClock, CalendarDays, Coffee, Gauge, Inbox, Milestone, Plus, Send } from 'lucide-react'
 import { Suspense, lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
@@ -13,6 +13,7 @@ import {
   EVENT_TYPES,
   INBOX_TYPES,
   KNOWLEDGE_CATEGORIES,
+  MEETING_TYPES,
   OPPORTUNITY_STATUSES,
   STATUS_TONES,
   getLabel,
@@ -26,15 +27,18 @@ import {
   getOverdueOpportunities,
   getRecentExperiences,
   getRecentKnowledge,
+  getRoadmapSummary,
+  getUpcomingCoffeeChats,
   getUpcomingDeadlines,
   getUpcomingEvents,
 } from '../../selectors/dashboard.js'
+import { chatTitle } from '../../selectors/coffeeChats.js'
 import { formatItemTime } from '../../selectors/calendar.js'
 import { getTopPriorities, weightsOf } from '../../selectors/evaluation.js'
 import { formatPeriod } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { getLocalToday } from '../../utils/date.js'
-import { describeDeadline, formatShortDate, formatTimestamp } from '../../utils/format.js'
+import { describeDeadline, formatDate, formatShortDate, formatTimestamp } from '../../utils/format.js'
 import EventFormModal from '../calendar/EventFormModal.jsx'
 import EnterpriseEventFormModal from '../events/EnterpriseEventFormModal.jsx'
 import InboxItemFormModal from '../inbox/InboxItemFormModal.jsx'
@@ -114,6 +118,8 @@ export default function DashboardPage() {
   const priorities = getTopPriorities(workspace.opportunities, weightsOf(workspace), DASHBOARD_LIST_SIZE)
   const upcomingEvents = getUpcomingEvents(workspace, today)
   const inbox = getInboxSummary(workspace.inboxItems)
+  const roadmap = getRoadmapSummary(workspace)
+  const coffeeChats = getUpcomingCoffeeChats(workspace.coffeeChats, today)
 
   const AddForm = adding ? (FORMS[adding] ?? null) : null
   const addButton = (kind, label) => (
@@ -301,6 +307,71 @@ export default function DashboardPage() {
                   {addButton('event', t('dashboard.add.event'))}
                   {addButton('enterpriseEvent', t('dashboard.add.enterpriseEvent'))}
                 </div>
+              }
+            />
+          }
+        />
+
+        <DashboardList
+          title={t('dashboard.upcomingCoffeeChats')}
+          viewAllTo="/coffee-chats?status=planned"
+          viewAllLabel={t('dashboard.openCoffeeChats')}
+          rows={coffeeChats.map((chat) => ({
+            key: chat.id,
+            to: `/coffee-chats/${chat.id}`,
+            primary: chatTitle(chat),
+            secondary: [formatShortDate(chat.meetingDate), chat.meetingTime || t('time.allDay'), chat.jobTitle].filter(Boolean).join(' · '),
+            aside: chat.meetingType && <StatusBadge label={getLabel(MEETING_TYPES, chat.meetingType)} tone="neutral" />,
+          }))}
+          empty={
+            <EmptyState
+              compact
+              icon={Coffee}
+              title={t('dashboard.noCoffeeChatsTitle', { days: UPCOMING_WINDOW_DAYS })}
+              description={t('dashboard.noCoffeeChatsText')}
+              action={
+                <Link className="btn btn--secondary btn--sm" to="/coffee-chats">
+                  {t('dashboard.goToCoffeeChats')}
+                </Link>
+              }
+            />
+          }
+        />
+
+        <DashboardList
+          title={t('dashboard.activeGoals')}
+          headerExtra={
+            roadmap.activeCount > 0 && (
+              <span className="dashboard-count dashboard-count--neutral">
+                {roadmap.activeCount}
+                <span className="visually-hidden"> {t('dashboard.activeGoalsCountHidden')}</span>
+              </span>
+            )
+          }
+          viewAllTo="/roadmap?status=in_progress"
+          viewAllLabel={t('dashboard.openRoadmap')}
+          rows={roadmap.goals.map(({ goal, progress }) => ({
+            key: goal.id,
+            to: `/roadmap/${goal.id}`,
+            primary: goal.title,
+            secondary: [
+              goal.targetDate ? t('roadmap.targetOn', { date: formatDate(goal.targetDate) }) : t('dashboard.noTargetDate'),
+              progress.percent === null
+                ? t('roadmap.noMilestones')
+                : t('roadmap.progressLabel', { completed: progress.completed, count: progress.total }),
+            ].join(' · '),
+            aside: progress.percent !== null && <span className="dashboard-percent">{t('roadmap.percent', { percent: progress.percent })}</span>,
+          }))}
+          empty={
+            <EmptyState
+              compact
+              icon={Milestone}
+              title={t('dashboard.noActiveGoalsTitle')}
+              description={t('dashboard.noActiveGoalsText')}
+              action={
+                <Link className="btn btn--secondary btn--sm" to="/roadmap">
+                  {t('dashboard.goToRoadmap')}
+                </Link>
               }
             />
           }

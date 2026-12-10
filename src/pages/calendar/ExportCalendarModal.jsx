@@ -129,6 +129,7 @@ export default function ExportCalendarModal({ onClose }) {
                 })}
               </p>
               <p className="text-muted">{breakdown.join(t('common.listSeparator'))}</p>
+              {counts.coffeeChats > 0 && <p className="form-hint">{t('calendar.export.coffeeChatPrivacy')}</p>}
             </>
           )}
         </div>

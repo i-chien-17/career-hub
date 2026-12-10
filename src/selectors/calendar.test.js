@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest'
+import { createEmptyWorkspace } from '../data/schema.js'
 import {
   buildAgenda,
   buildMonthGrid,
+  buildWorkspaceCalendarItems,
   compareItems,
+  deriveCoffeeChatItems,
   deriveDeadlineItems,
   formatItemTime,
   formatMonthLabel,
   formatMonthParam,
+  isHiddenOnGrid,
+  itemStatus,
   parseMonth,
   placeItemsByDay,
   shiftMonth,
@@ -201,5 +206,33 @@ describe('formatItemTime / compareItems', () => {
     const a = { startDate: '2026-12-10', allDay: true, startTime: null, title: 'A' }
     const b = { ...a, title: 'B' }
     expect(compareItems(a, b)).toBeLessThan(0)
+  })
+})
+
+describe('coffee chats on the calendar (V0.3 §3.4 E, P8)', () => {
+  const chat = (id, overrides) => ({ id, contactName: 'Mei', company: 'Acme', meetingDate: '2026-12-12', meetingTime: null, status: 'planned', ...overrides })
+
+  it('derives one read-only item per dated chat, timed when a meeting time is set', () => {
+    const items = toCalendarItems([], [], [], [], deriveCoffeeChatItems([chat('a'), chat('b', { meetingTime: '09:30' }), chat('c', { meetingDate: '' })]))
+    expect(items.map((i) => [i.key, i.kind, i.title, i.allDay, i.startTime])).toEqual([
+      ['coffeeChat:a', 'coffeeChat', 'Mei · Acme', true, null],
+      ['coffeeChat:b', 'coffeeChat', 'Mei · Acme', false, '09:30'],
+    ])
+    expect(itemStatus(items[0])).toBe('planned')
+  })
+
+  it('never copies chats into calendar events', () => {
+    const workspace = { ...createEmptyWorkspace(), coffeeChats: [chat('a')] }
+    const items = buildWorkspaceCalendarItems(workspace)
+    expect(items.map((i) => i.kind)).toEqual(['coffeeChat'])
+    expect(workspace.calendarEvents).toEqual([])
+  })
+
+  it('hides cancelled chats from the grid and from the agenda unless cancelled items are shown', () => {
+    const items = toCalendarItems([], [], [], [], deriveCoffeeChatItems([chat('p'), chat('x', { status: 'cancelled' }), chat('d', { status: 'completed' })]))
+    expect(items.filter((i) => !isHiddenOnGrid(i)).map((i) => i.key)).toEqual(['coffeeChat:p', 'coffeeChat:d'])
+    expect(buildAgenda(items, '2026-12-10').map((i) => i.key)).toEqual(['coffeeChat:p', 'coffeeChat:d'])
+    expect(buildAgenda(items, '2026-12-10', { includeCancelled: true }).map((i) => i.key)).toContain('coffeeChat:x')
+    expect(buildAgenda(items, '2026-12-13')).toEqual([])
   })
 })

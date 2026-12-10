@@ -1815,6 +1815,10 @@ body:has(dialog[open]) {
 }
 .cal-chip--legend.cal-chip--enterprise { border-color: transparent; }
 
+/* V0.3 coffee chats on the calendar: solid soft purple (read-only, from Coffee Chat). */
+.cal-chip--coffee { background: #efe8f7; color: #4f2f73; }
+.cal-chip--legend.cal-chip--coffee { border-color: transparent; }
+
 ul.calendar-legend {
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
@@ -1901,6 +1905,7 @@ ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--sp
 
 /* ---------- V0.2 Dashboard additions (D17) ---------- */
 .dashboard-count--neutral { background: var(--color-primary-soft); color: var(--color-primary-hover); }
+.dashboard-percent { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
 
 /* ---------- First-use tips (V0.2 §3.6) ---------- */
 .tip-banner {
@@ -1942,6 +1947,7 @@ ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--sp
 .help-section { scroll-margin-top: var(--space-4); line-height: 1.6; }
 .help-section p { margin: 0 0 var(--space-3); }
 .help-section ul { margin: 0; padding-left: 1.2em; }
+.help-section ol { margin: 0 0 var(--space-3); padding-left: 1.4em; }
 .help-section li + li { margin-top: var(--space-2); }
 .help-section a { color: var(--color-primary); }
 

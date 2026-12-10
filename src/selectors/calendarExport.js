@@ -4,13 +4,16 @@
  *
  * Sources: calendar events, enterprise events, opportunity deadlines
  * (deduplicated against manual deadline events exactly like the calendar),
- * and registration deadlines of enterprise events. One entry per source
+ * registration deadlines of enterprise events, and dated coffee chats
+ * (V0.3 §3.4 E). One entry per source
  * record; UIDs are stable so re-importing updates instead of duplicating.
  */
 import {
+  COFFEE_CHAT_STATUSES,
   ENTERPRISE_EVENT_STATUSES,
   ENTERPRISE_EVENT_TYPES,
   EVENT_TYPES,
+  MEETING_TYPES,
   OPPORTUNITY_STATUSES,
   getLabel,
 } from '../data/schema.js'
@@ -110,6 +113,23 @@ function toEntry(item, workspace) {
         transparent: true,
       }
     }
+    case 'coffeeChat': {
+      const chat = workspace.coffeeChats.find((c) => c.id === item.coffeeChat.chatId)
+      // Only who, when, and how: answers and reflections stay out of the file (§3.4 D).
+      return {
+        ...base,
+        source: 'coffeeChats',
+        uid: `coffee-chat-${item.coffeeChat.chatId}@${UID_DOMAIN}`,
+        summary: `${mark}${t('calendarExport.ics.coffeeChatSummary', { title: item.title })}`,
+        description: lines(
+          chat?.jobTitle && t('calendarExport.ics.jobTitle', { title: chat.jobTitle }),
+          chat?.meetingType && t('calendarExport.ics.meetingType', { type: getLabel(MEETING_TYPES, chat.meetingType) }),
+          t('calendarExport.ics.status', { status: getLabel(COFFEE_CHAT_STATUSES, item.coffeeChat.status) }),
+        ),
+        categories: ['Career Hub', t('calendarExport.ics.categoryCoffeeChat')],
+        cancelled,
+      }
+    }
     default: {
       const { registration } = item
       const e = workspace.enterpriseEvents.find((x) => x.id === registration.eventId)
@@ -132,7 +152,7 @@ function toEntry(item, workspace) {
 
 /**
  * Entries to export for [from, to] (inclusive). Multi-day items count when
- * they overlap the range. Cancelled events only with includeCancelled (D5);
+ * they overlap the range. Cancelled events and coffee chats only with includeCancelled (D5);
  * deadlines of closed opportunities only with includeClosed (D8).
  * Sorted by start date, then all-day first, then time, then title.
  */
@@ -159,9 +179,10 @@ export const EXPORT_SOURCES = [
   { key: 'enterprise' },
   { key: 'deadlines' },
   { key: 'registrations' },
+  { key: 'coffeeChats' },
 ]
 
-/** { events, enterprise, deadlines, registrations, total } */
+/** { events, enterprise, deadlines, registrations, coffeeChats, total } */
 export function countBySource(entries) {
   const counts = Object.fromEntries(EXPORT_SOURCES.map(({ key }) => [key, 0]))
   for (const entry of entries) counts[entry.source] += 1

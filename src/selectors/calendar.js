@@ -7,6 +7,7 @@
 import { isTerminalStatus } from '../data/schema.js'
 import { addDays, compareDateStrings, isValidDateString } from '../utils/date.js'
 import { formatMonthYear } from '../utils/format.js'
+import { chatTitle } from './coffeeChats.js'
 import { opportunityLabel } from './opportunities.js'
 import { t } from '../i18n/index.js'
 
@@ -110,6 +111,25 @@ export function deriveRegistrationItems(enterpriseEvents) {
     }))
 }
 
+/**
+ * Coffee chats with a meeting date (V0.3 §3.4 E, D12): read-only derived
+ * items, never copied into calendarEvents. Cancelled chats are kept here so
+ * the agenda's "Show cancelled" and the .ics option can include them; the
+ * month grid leaves them out (see isHiddenOnGrid).
+ */
+export function deriveCoffeeChatItems(coffeeChats) {
+  return coffeeChats
+    .filter((chat) => isValidDateString(chat.meetingDate))
+    .map((chat) => ({
+      source: 'coffeeChat',
+      chatId: chat.id,
+      date: chat.meetingDate,
+      time: chat.meetingTime || null,
+      title: chatTitle(chat),
+      status: chat.status,
+    }))
+}
+
 const spanOf = (record) => ({
   startDate: record.startDate,
   endDate: record.endDate && compareDateStrings(record.endDate, record.startDate) > 0 ? record.endDate : record.startDate,
@@ -127,9 +147,10 @@ const oneDay = (date) => ({ startDate: date, endDate: date, allDay: true, startT
  *   kind 'deadline'     → derived opportunity deadline (deadline)
  *   kind 'enterprise'   → enterprise event projected read-only (enterpriseEvent, V0.2 §3.3)
  *   kind 'registration' → derived registration deadline (registration, D9)
- * Enterprise events are never copied into calendarEvents.
+ *   kind 'coffeeChat'   → coffee chat projected read-only (coffeeChat, V0.3 §3.4 E)
+ * Enterprise events and coffee chats are never copied into calendarEvents.
  */
-export function toCalendarItems(events, deadlines, enterpriseEvents = [], registrations = []) {
+export function toCalendarItems(events, deadlines, enterpriseEvents = [], registrations = [], coffeeChats = []) {
   return [
     ...events.map((event) => ({ key: `event:${event.id}`, kind: 'event', title: event.title, ...spanOf(event), event })),
     ...deadlines.map((deadline) => ({
@@ -153,15 +174,35 @@ export function toCalendarItems(events, deadlines, enterpriseEvents = [], regist
       ...oneDay(registration.date),
       registration,
     })),
+    ...coffeeChats.map((coffeeChat) => ({
+      key: `coffeeChat:${coffeeChat.chatId}`,
+      kind: 'coffeeChat',
+      title: coffeeChat.title,
+      startDate: coffeeChat.date,
+      endDate: coffeeChat.date,
+      allDay: !coffeeChat.time,
+      startTime: coffeeChat.time,
+      endTime: null,
+      coffeeChat,
+    })),
   ]
 }
 
-/** All calendar items of a workspace: events, opportunity deadlines, enterprise events, registrations. */
+/** All calendar items of a workspace: events, opportunity deadlines, enterprise events, registrations, coffee chats. */
 export function buildWorkspaceCalendarItems(workspace) {
   const events = workspace.calendarEvents
   const enterprise = workspace.enterpriseEvents ?? []
-  return toCalendarItems(events, deriveDeadlineItems(workspace.opportunities, events), enterprise, deriveRegistrationItems(enterprise))
+  return toCalendarItems(
+    events,
+    deriveDeadlineItems(workspace.opportunities, events),
+    enterprise,
+    deriveRegistrationItems(enterprise),
+    deriveCoffeeChatItems(workspace.coffeeChats ?? []),
+  )
 }
+
+/** Cancelled coffee chats stay off the month grid (§3.4 E); other cancelled items show struck through. */
+export const isHiddenOnGrid = (item) => item.kind === 'coffeeChat' && item.coffeeChat.status === 'cancelled'
 
 /** Sort: start date, then all-day before timed, then start time, then title (03 §3.5, 02 §B10). */
 export function compareItems(a, b) {
@@ -215,6 +256,7 @@ export function itemStatus(item) {
   if (item.kind === 'event') return item.event.status
   if (item.kind === 'enterprise') return item.enterpriseEvent.status
   if (item.kind === 'registration') return item.registration.status
+  if (item.kind === 'coffeeChat') return item.coffeeChat.status
   return null
 }
 

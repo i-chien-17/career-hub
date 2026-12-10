@@ -11,6 +11,8 @@ export default {
     addActionTo: '新增行動到「{title}」',
     editAction: '編輯行動',
     allStatuses: '所有狀態',
+    tipTitle: '目標、里程碑與行動',
+    tipBody: '先新增目標，拆成里程碑，再為每個里程碑新增行動。進度只計算已完成的里程碑。刪除目標時，其里程碑與行動也會一併刪除。',
     caption: '職涯藍圖目標',
     progress: '進度',
     progressLabel: { other: '已完成{completed}／{count}個里程碑' },

@@ -53,6 +53,9 @@ export default {
     sections: 'Coffee Chat sections',
     tabs: { chats: 'Coffee Chats', questions: 'Question Bank' },
     untitled: 'Coffee chat',
+    tipTitle: 'Prepare with the question bank',
+    tipBody:
+      'Add a coffee chat, pick questions from the Question Bank or write your own, then record answers and a reflection afterwards. Chats with a date also appear on the Career Calendar.',
     add: 'Add Coffee Chat',
     edit: 'Edit Coffee Chat',
     privacyNote: 'Names, companies, and answers may be personal information about someone else. Record only what you need. Everything stays in this browser.',

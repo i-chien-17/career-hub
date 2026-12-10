@@ -3,6 +3,8 @@ import PageHeader from '../../components/layout/PageHeader.jsx'
 import Tabs from '../../components/ui/Tabs.jsx'
 import ChatsTab from './ChatsTab.jsx'
 import QuestionBankTab from './QuestionBankTab.jsx'
+import TipBanner from '../../components/ui/TipBanner.jsx'
+import { TIP_IDS } from '../../config/tips.js'
 import { t } from '../../i18n/index.js'
 
 /** Tab order and URL keys (?tab=questions). */
@@ -23,6 +25,9 @@ export default function CoffeeChatsPage() {
   return (
     <>
       <PageHeader title={t('coffeeChats.title')} description={t('coffeeChats.description')} />
+      <TipBanner id={TIP_IDS.coffeeChat} title={t('coffeeChats.tipTitle')} learnMoreTo="/help#coffee-chat">
+        {t('coffeeChats.tipBody')}
+      </TipBanner>
       <Tabs
         tabs={COFFEE_CHAT_TABS}
         activeKey={activeTab}

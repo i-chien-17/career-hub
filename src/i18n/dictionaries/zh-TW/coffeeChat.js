@@ -53,6 +53,8 @@ export default {
     sections: 'Coffee Chat分頁',
     tabs: { chats: '會談紀錄', questions: '題庫' },
     untitled: 'Coffee Chat',
+    tipTitle: '用題庫做好準備',
+    tipBody: '新增一場Coffee Chat，從題庫挑選題目或自行撰寫，會後再記錄回答與心得。有日期的會談也會顯示在職涯行事曆上。',
     add: '新增Coffee Chat',
     edit: '編輯Coffee Chat',
     privacyNote: '姓名、公司與回答可能是他人的個人資料，請只記錄必要資訊。所有資料只存在這個瀏覽器。',

@@ -79,7 +79,7 @@ describe('buildExportEntries', () => {
     })
     const entries = buildExportEntries(workspace, JULY)
     expect(uids(entries)).toEqual(['registration-f', 'enterprise-f', 'event-manual', 'deadline-b'])
-    expect(countBySource(entries)).toEqual({ events: 1, enterprise: 1, deadlines: 1, registrations: 1, total: 4 })
+    expect(countBySource(entries)).toEqual({ events: 1, enterprise: 1, deadlines: 1, registrations: 1, coffeeChats: 0, total: 4 })
     const deadline = entries.find((e) => e.source === 'deadlines')
     expect(deadline).toMatchObject({ summary: 'Deadline: Co b · Intern', url: 'https://jobs.example.com/b', allDay: true, transparent: true })
     expect(deadline.categories).toEqual(['Career Hub', 'Opportunity deadline'])
@@ -112,5 +112,56 @@ describe('buildExportEntries', () => {
     expect(text).toContain('DTSTART:20260731T233000\r\n')
     expect(text).toContain('DTEND:20260731T235900\r\n')
     expect(text).toContain('UID:enterprise-t@career-hub.local\r\n')
+  })
+})
+
+describe('coffee chats in the .ics export (V0.3 §3.4 E, P8)', () => {
+  const chat = (id, overrides) => ({
+    id,
+    contactName: 'Mei Lin',
+    company: 'Harborview',
+    jobTitle: 'Analyst',
+    meetingDate: '2026-07-12',
+    meetingTime: null,
+    meetingType: 'online',
+    selectedQuestions: [{ id: 'q1', builtinKey: null, text: 'Secret question?', answer: 'Secret answer', sortOrder: 0 }],
+    reflection: 'Private reflection',
+    followUpActions: 'Private follow-up',
+    status: 'planned',
+    ...overrides,
+  })
+
+  it('exports dated chats with who, when, and how — never questions, answers, or notes', () => {
+    const entries = buildExportEntries(ws({ coffeeChats: [chat('c', { meetingTime: '14:30' })] }), JULY)
+    expect(uids(entries)).toEqual(['coffee-chat-c'])
+    expect(entries[0]).toMatchObject({
+      source: 'coffeeChats',
+      summary: 'Coffee chat: Mei Lin · Harborview',
+      allDay: false,
+      startTime: '14:30',
+      categories: ['Career Hub', 'Coffee chat'],
+    })
+    expect(entries[0].description).toBe('Job title: Analyst\nMeeting type: Online\nStatus: Planned')
+    const text = serializeCalendar(entries)
+    expect(text).toContain('DTSTART:20260712T143000\r\n')
+    for (const secret of ['Secret question', 'Secret answer', 'Private reflection', 'Private follow-up']) expect(text).not.toContain(secret)
+    expect(countBySource(entries)).toMatchObject({ coffeeChats: 1, total: 1 })
+  })
+
+  it('exports an untimed chat as an all-day entry', () => {
+    const [entry] = buildExportEntries(ws({ coffeeChats: [chat('c')] }), JULY)
+    expect(entry).toMatchObject({ allDay: true, startDate: '2026-07-12', endDate: '2026-07-12' })
+  })
+
+  it('leaves cancelled chats out unless cancelled items are included, then marks them', () => {
+    const workspace = ws({ coffeeChats: [chat('x', { status: 'cancelled' }), chat('done', { status: 'completed' })] })
+    expect(uids(buildExportEntries(workspace, JULY))).toEqual(['coffee-chat-done'])
+    const entries = buildExportEntries(workspace, { ...JULY, includeCancelled: true })
+    const cancelled = entries.find((e) => e.uid.startsWith('coffee-chat-x'))
+    expect(cancelled).toMatchObject({ cancelled: true, summary: '[Cancelled] Coffee chat: Mei Lin · Harborview' })
+  })
+
+  it('respects the date range', () => {
+    expect(buildExportEntries(ws({ coffeeChats: [chat('c', { meetingDate: '2026-08-01' })] }), JULY)).toEqual([])
   })
 })

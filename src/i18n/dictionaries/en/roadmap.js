@@ -11,6 +11,9 @@ export default {
     addActionTo: 'Add action to {title}',
     editAction: 'Edit Action',
     allStatuses: 'All statuses',
+    tipTitle: 'Goals, milestones, and actions',
+    tipBody:
+      'Add a goal, break it into milestones, then add the actions for each milestone. Progress counts completed milestones only. Deleting a goal also deletes its milestones and actions.',
     caption: 'Roadmap goals',
     progress: 'Progress',
     progressLabel: { one: '{completed} of {count} milestone completed', other: '{completed} of {count} milestones completed' },

@@ -66,6 +66,10 @@ export default {
       categoryEnterprise: 'Enterprise event',
       categoryDeadline: 'Opportunity deadline',
       categoryRegistration: 'Registration deadline',
+      categoryCoffeeChat: 'Coffee chat',
+      coffeeChatSummary: 'Coffee chat: {title}',
+      jobTitle: 'Job title: {title}',
+      meetingType: 'Meeting type: {type}',
     },
   },
 }

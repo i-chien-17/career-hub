@@ -7,6 +7,8 @@ import {
   getRecentExperiences,
   getRecentKnowledge,
   getInboxSummary,
+  getRoadmapSummary,
+  getUpcomingCoffeeChats,
   getUpcomingDeadlines,
   getUpcomingEvents,
 } from './dashboard.js'
@@ -233,5 +235,58 @@ describe('getInboxSummary (V0.2 D17)', () => {
     const summary = getInboxSummary([item('a', 1), item('b', 4), item('c', 2), item('d', 5, ts(6)), item('e', 3)])
     expect(summary.openCount).toBe(4)
     expect(summary.latest.map((i) => i.id)).toEqual(['b', 'e', 'c'])
+  })
+})
+
+describe('getRoadmapSummary (V0.3 §4.2)', () => {
+  const goal = (id, overrides) => ({ id, title: `Goal ${id}`, status: 'in_progress', targetDate: null, createdAt: ts(1), ...overrides })
+  const milestone = (id, goalId, status) => ({ id, goalId, title: id, status, sortOrder: 0 })
+
+  it('counts goals in progress and lists the first 3 by target date with progress', () => {
+    const workspace = ws({
+      roadmapGoals: [
+        goal('late', { targetDate: '2027-06-01' }),
+        goal('none'),
+        goal('soon', { targetDate: '2027-01-01' }),
+        goal('mid', { targetDate: '2027-03-01' }),
+        goal('done', { status: 'completed', targetDate: '2026-12-01' }),
+        goal('held', { status: 'on_hold' }),
+      ],
+      roadmapMilestones: [milestone('m1', 'soon', 'completed'), milestone('m2', 'soon', 'in_progress')],
+    })
+    const summary = getRoadmapSummary(workspace)
+    expect(summary.activeCount).toBe(4)
+    expect(summary.goals.map((g) => g.goal.id)).toEqual(['soon', 'mid', 'late'])
+    expect(summary.goals[0].progress).toEqual({ total: 2, completed: 1, percent: 50 })
+    expect(summary.goals[1].progress.percent).toBeNull()
+  })
+
+  it('is empty without goals in progress', () => {
+    expect(getRoadmapSummary(ws({ roadmapGoals: [goal('a', { status: 'not_started' })] }))).toEqual({ activeCount: 0, goals: [] })
+  })
+})
+
+describe('getUpcomingCoffeeChats (V0.3 §4.2)', () => {
+  const chat = (id, overrides) => ({ id, meetingDate: TODAY, meetingTime: null, status: 'planned', createdAt: ts(1), ...overrides })
+
+  it('lists planned chats from today through 14 days, soonest first, at most 5', () => {
+    const chats = [
+      chat('past', { meetingDate: '2026-12-07' }),
+      chat('timed', { meetingTime: '10:00' }),
+      chat('today'),
+      chat('edge', { meetingDate: '2026-12-22' }),
+      chat('beyond', { meetingDate: '2026-12-23' }),
+      chat('cancelled', { status: 'cancelled' }),
+      chat('completed', { status: 'completed' }),
+      chat('d1', { meetingDate: '2026-12-09' }),
+      chat('d2', { meetingDate: '2026-12-10' }),
+      chat('d3', { meetingDate: '2026-12-11' }),
+    ]
+    expect(getUpcomingCoffeeChats(chats, TODAY).map((c) => c.id)).toEqual(['today', 'timed', 'd1', 'd2', 'd3'])
+    expect(getUpcomingCoffeeChats(chats.slice(0, 5), TODAY).map((c) => c.id)).toEqual(['today', 'timed', 'edge'])
+  })
+
+  it('handles a workspace without chats', () => {
+    expect(getUpcomingCoffeeChats(undefined, TODAY)).toEqual([])
   })
 })

@@ -5,6 +5,7 @@
 import { STATUS_GROUPS } from '../data/schema.js'
 import { addDays, compareDateStrings } from '../utils/date.js'
 import { buildWorkspaceCalendarItems, compareItems, deriveDeadlineItems, deriveRegistrationItems } from './calendar.js'
+import { goalProgress, sortGoals } from './roadmap.js'
 
 export const UPCOMING_WINDOW_DAYS = 14
 const LIST_SIZE = 5
@@ -130,6 +131,40 @@ export function getInboxSummary(inboxItems) {
     openCount: open.length,
     latest: [...open].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, RECENT_SIZE),
   }
+}
+
+/**
+ * Active Roadmap Goals (V0.3 §4.2): number of goals in progress and the 3
+ * that come first in the roadmap order (earliest target date first,
+ * undated last), each with its milestone progress.
+ */
+export function getRoadmapSummary(workspace) {
+  const active = (workspace.roadmapGoals ?? []).filter((goal) => goal.status === 'in_progress')
+  return {
+    activeCount: active.length,
+    goals: sortGoals(active)
+      .slice(0, RECENT_SIZE)
+      .map((goal) => ({ goal, progress: goalProgress(workspace, goal.id) })),
+  }
+}
+
+/**
+ * Upcoming Coffee Chats (V0.3 §4.2): planned chats dated within
+ * [today, today + 14 days], soonest first (untimed before timed that day,
+ * like the calendar), at most 5.
+ */
+export function getUpcomingCoffeeChats(coffeeChats, today) {
+  const end = addDays(today, UPCOMING_WINDOW_DAYS)
+  return (coffeeChats ?? [])
+    .filter((chat) => chat.status === 'planned' && compareDateStrings(chat.meetingDate, today) >= 0 && compareDateStrings(chat.meetingDate, end) <= 0)
+    .sort(
+      (a, b) =>
+        compareDateStrings(a.meetingDate, b.meetingDate) ||
+        Number(Boolean(a.meetingTime)) - Number(Boolean(b.meetingTime)) ||
+        (a.meetingTime ?? '').localeCompare(b.meetingTime ?? '') ||
+        String(a.createdAt).localeCompare(String(b.createdAt)),
+    )
+    .slice(0, LIST_SIZE)
 }
 
 export const DASHBOARD_LIST_SIZE = LIST_SIZE

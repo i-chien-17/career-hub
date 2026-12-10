@@ -22,6 +22,8 @@ import { formatDate } from '../../utils/format.js'
 import GoalProgress from './GoalProgress.jsx'
 import RoadmapFormModal from './RoadmapFormModal.jsx'
 import RoadmapStatusSelect from './RoadmapStatusSelect.jsx'
+import TipBanner from '../../components/ui/TipBanner.jsx'
+import { TIP_IDS } from '../../config/tips.js'
 import { t } from '../../i18n/index.js'
 
 /**
@@ -52,6 +54,10 @@ export default function RoadmapPage() {
   return (
     <>
       <PageHeader title={t('roadmap.title')} description={t('roadmap.description')} actions={addButton} />
+
+      <TipBanner id={TIP_IDS.roadmap} title={t('roadmap.tipTitle')} learnMoreTo="/help#career-roadmap">
+        {t('roadmap.tipBody')}
+      </TipBanner>
 
       <div className="list-panel">
         <div className="toolbar">

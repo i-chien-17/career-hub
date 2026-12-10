@@ -1,5 +1,5 @@
-import { Check, ClipboardList, Flag, X } from 'lucide-react'
-import { ENTERPRISE_EVENT_STATUSES, ENTERPRISE_EVENT_TYPES, EVENT_STATUSES, EVENT_TYPES, getLabel } from '../../data/schema.js'
+import { Check, ClipboardList, Coffee, Flag, X } from 'lucide-react'
+import { COFFEE_CHAT_STATUSES, ENTERPRISE_EVENT_STATUSES, ENTERPRISE_EVENT_TYPES, EVENT_STATUSES, EVENT_TYPES, getLabel } from '../../data/schema.js'
 import { formatItemTime, itemStatus } from '../../selectors/calendar.js'
 import { t } from '../../i18n/index.js'
 
@@ -30,6 +30,15 @@ function describeKind(item) {
         icon: ClipboardList,
         muted: item.registration.isDone,
         statusText: item.registration.isDone ? suffix(getLabel(ENTERPRISE_EVENT_STATUSES, status)) : '',
+      }
+    case 'coffeeChat':
+      return {
+        typeLabel: t('calendar.chip.coffeeChatType'),
+        className: 'cal-chip--coffee',
+        prefix: '',
+        icon: Coffee,
+        muted: status !== 'planned',
+        statusText: status !== 'planned' ? suffix(getLabel(COFFEE_CHAT_STATUSES, status)) : '',
       }
     case 'enterprise':
       return {

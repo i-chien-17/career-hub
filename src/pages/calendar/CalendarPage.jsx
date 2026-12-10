@@ -18,6 +18,7 @@ import {
   formatItemTime,
   formatMonthLabel,
   formatMonthParam,
+  isHiddenOnGrid,
   monthOf,
   parseMonth,
   placeItemsByDay,
@@ -71,9 +72,13 @@ export default function CalendarPage() {
   const rangeStart = weeks[0][0].date
   const rangeEnd = weeks.at(-1).at(-1).date
 
-  // Enterprise events and registration deadlines are projected read-only (V0.2 §3.3, D9).
+  // Enterprise events, registration deadlines, and coffee chats are projected read-only (V0.2 §3.3, D9; V0.3 §3.4 E).
   const items = buildWorkspaceCalendarItems(workspace)
-  const byDay = placeItemsByDay(items, rangeStart, rangeEnd)
+  const byDay = placeItemsByDay(
+    items.filter((item) => !isHiddenOnGrid(item)),
+    rangeStart,
+    rangeEnd,
+  )
   const agenda = buildAgenda(items, today, { includeCancelled })
   const monthLabel = formatMonthLabel(month)
 
@@ -84,6 +89,7 @@ export default function CalendarPage() {
     if (item.kind === 'deadline') navigate(`/opportunities/${item.deadline.opportunityId}`)
     else if (item.kind === 'enterprise') navigate(`/events/${item.enterpriseEvent.id}`)
     else if (item.kind === 'registration') navigate(`/events/${item.registration.eventId}`)
+    else if (item.kind === 'coffeeChat') navigate(`/coffee-chats/${item.coffeeChat.chatId}`)
     else dialogs.openView(item.event)
   }
 
@@ -155,6 +161,12 @@ export default function CalendarPage() {
                   {t('calendar.legend.registration')}
                 </span>
                 <span className="text-muted">{t('calendar.legend.registrationFrom')}</span>
+              </li>
+              <li>
+                <span className="cal-chip cal-chip--coffee cal-chip--legend" aria-hidden="true">
+                  {t('calendar.legend.coffeeChat')}
+                </span>
+                <span className="text-muted">{t('calendar.legend.coffeeChatFrom')}</span>
               </li>
             </ul>
           </div>

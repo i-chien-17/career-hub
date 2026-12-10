@@ -9,6 +9,8 @@ export const TIP_IDS = Object.freeze({
   calendar: 'calendar-sources',
   events: 'enterprise-events',
   evaluation: 'evaluation-score',
+  roadmap: 'career-roadmap',
+  coffeeChat: 'coffee-chat',
 })
 
 export const isTipDismissed = (meta, id) => Array.isArray(meta?.dismissedTips) && meta.dismissedTips.includes(id)

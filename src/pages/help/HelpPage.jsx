@@ -12,6 +12,9 @@ const SECTIONS = [
   { id: 'workspaces', key: 'workspaces' },
   { id: 'adding', key: 'adding' },
   { id: 'evaluation', key: 'evaluation' },
+  { id: 'ai-import', key: 'aiImport' },
+  { id: 'career-roadmap', key: 'roadmap' },
+  { id: 'coffee-chat', key: 'coffeeChat' },
   { id: 'calendar-and-events', key: 'calendarAndEvents' },
   { id: 'calendar-export', key: 'calendarExport' },
   { id: 'backup', key: 'backup' },
@@ -24,7 +27,9 @@ const MODULES = [
   { to: '/events', key: 'events' },
   { to: '/knowledge', key: 'knowledge' },
   { to: '/experience', key: 'experience' },
+  { to: '/coffee-chats', key: 'coffeeChats' },
   { to: '/inbox', key: 'inbox' },
+  { to: '/roadmap', key: 'roadmap' },
   { to: '/calendar', key: 'calendar' },
   { to: '/settings', key: 'settings' },
 ]
@@ -136,6 +141,51 @@ export default function HelpPage() {
             </ul>
           </HelpSection>
 
+          <HelpSection id="ai-import">
+            <p>
+              <Rich text={t('help.aiImport.intro')} values={{ name: strong('aiImport.title') }} />
+            </p>
+            <ol>
+              <li>{t('help.aiImport.step1')}</li>
+              <li>{t('help.aiImport.step2')}</li>
+              <li>{t('help.aiImport.step3')}</li>
+            </ol>
+            <ul>
+              <li>
+                <Rich text={t('help.aiImport.entry')} values={{ inbox: link('/inbox', 'inbox.title') }} />
+              </li>
+              <li>{t('help.aiImport.privacy')}</li>
+              <li>{t('help.aiImport.check')}</li>
+            </ul>
+          </HelpSection>
+
+          <HelpSection id="career-roadmap">
+            <p>
+              <Rich text={t('help.roadmap.intro')} values={{ page: link('/roadmap', 'roadmap.title') }} />
+            </p>
+            <ul>
+              <li>{t('help.roadmap.levels')}</li>
+              <li>{t('help.roadmap.progress')}</li>
+              <li>{t('help.roadmap.order')}</li>
+              <li>{t('help.roadmap.delete')}</li>
+              <li>{t('help.roadmap.inbox')}</li>
+              <li>{t('help.roadmap.calendar')}</li>
+            </ul>
+          </HelpSection>
+
+          <HelpSection id="coffee-chat">
+            <p>
+              <Rich text={t('help.coffeeChat.intro')} values={{ page: link('/coffee-chats', 'coffeeChats.title') }} />
+            </p>
+            <p className="help-callout">{t('help.coffeeChat.privacy')}</p>
+            <ul>
+              <li>{t('help.coffeeChat.bank')}</li>
+              <li>{t('help.coffeeChat.language')}</li>
+              <li>{t('help.coffeeChat.record')}</li>
+              <li>{t('help.coffeeChat.calendar')}</li>
+            </ul>
+          </HelpSection>
+
           <HelpSection id="calendar-and-events">
             <p>{t('help.calendar.intro')}</p>
             <ul>
@@ -150,6 +200,9 @@ export default function HelpPage() {
               </li>
               <li>
                 <Rich text={t('help.calendar.deadlines')} values={{ name: strong('help.calendar.deadlinesName') }} />
+              </li>
+              <li>
+                <Rich text={t('help.calendar.coffeeChats')} values={{ name: strong('coffeeChats.title') }} />
               </li>
             </ul>
             <p>{t('help.calendar.legacy')}</p>

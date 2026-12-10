@@ -66,6 +66,10 @@ export default {
       categoryEnterprise: '企業活動',
       categoryDeadline: '職涯機會截止日',
       categoryRegistration: '報名截止日',
+      categoryCoffeeChat: 'Coffee Chat',
+      coffeeChatSummary: 'Coffee Chat：{title}',
+      jobTitle: '職稱：{title}',
+      meetingType: '會談方式：{type}',
     },
   },
 }
