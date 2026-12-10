@@ -16,6 +16,7 @@ import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
 import ProjectFormModal from './ProjectFormModal.jsx'
 import RelatedKnowledge from './RelatedKnowledge.jsx'
+import { t } from '../../i18n/index.js'
 
 // Projects have no "ongoing" meaning for a missing end date (02 §B6).
 const period = (p) => formatPeriod(p.startDate, p.endDate, { openEndLabel: null })
@@ -25,7 +26,7 @@ function ProjectLinks({ project }) {
   return (
     <span className="link-group">
       {project.githubUrl && <ExternalLink href={project.githubUrl}>GitHub</ExternalLink>}
-      {project.demoUrl && <ExternalLink href={project.demoUrl}>Demo</ExternalLink>}
+      {project.demoUrl && <ExternalLink href={project.demoUrl}>{t('projects.demo')}</ExternalLink>}
     </span>
   )
 }
@@ -41,7 +42,7 @@ export default function ProjectsTab() {
   const columns = [
     {
       key: 'name',
-      header: 'Project',
+      header: t('projects.project'),
       primary: true,
       render: (p) => (
         <button type="button" className="link-button record-link" onClick={() => dialogs.openView(p)}>
@@ -49,13 +50,13 @@ export default function ProjectsTab() {
         </button>
       ),
     },
-    { key: 'category', header: 'Category' },
-    { key: 'period', header: 'Period', render: (p) => period(p) || <span className="text-muted">—</span> },
-    { key: 'role', header: 'Role' },
-    { key: 'links', header: 'Links', render: (p) => <ProjectLinks project={p} /> },
+    { key: 'category', header: t('fields.common.category') },
+    { key: 'period', header: t('experience.columns.period'), render: (p) => period(p) || <span className="text-muted">—</span> },
+    { key: 'role', header: t('projects.role') },
+    { key: 'links', header: t('projects.links'), render: (p) => <ProjectLinks project={p} /> },
     {
       key: 'actions',
-      header: 'Actions',
+      header: t('listPage.columns.actions'),
       actions: true,
       render: (p) => (
         <RowActions recordLabel={p.name} onView={() => dialogs.openView(p)} onEdit={() => dialogs.openEdit(p)} onDelete={() => dialogs.openDelete(p)} />
@@ -67,23 +68,23 @@ export default function ProjectsTab() {
 
   return (
     <TabSection
-      title="Projects"
-      description="Course, side, and competition projects with your role and results."
-      addLabel="Add Project"
+      title={t('experience.tabs.projects')}
+      description={t('projects.description')}
+      addLabel={t('projects.add')}
       onAdd={dialogs.openCreate}
     >
       <RecordList
         columns={columns}
         rows={rows}
-        caption="Projects"
+        caption={t('experience.tabs.projects')}
         emptyState={
           <EmptyState
             icon={FolderKanban}
-            title="No projects yet"
-            description="Add a project to record your contribution, methods, and results."
+            title={t('projects.emptyTitle')}
+            description={t('projects.emptyText')}
             action={
               <Button variant="primary" onClick={dialogs.openCreate}>
-                Add Project
+                {t('projects.add')}
               </Button>
             }
           />
@@ -102,17 +103,17 @@ export default function ProjectsTab() {
           <>
             <DetailList
               items={[
-                { label: 'Objective', value: viewing.objective, wide: true },
-                { label: 'Contribution', value: viewing.contribution, wide: true },
-                { label: 'Methods', value: tags(viewing.methods, 'Methods') },
-                { label: 'Tools', value: tags(viewing.tools, 'Tools') },
-                { label: 'Skills', value: tags(viewing.skills, 'Skills') },
-                { label: 'Results', value: viewing.results, wide: true },
-                { label: 'Reflection', value: viewing.reflection, wide: true },
+                { label: t('fields.projects.objective'), value: viewing.objective, wide: true },
+                { label: t('fields.projects.contribution'), value: viewing.contribution, wide: true },
+                { label: t('fields.projects.methods'), value: tags(viewing.methods, t('fields.projects.methods')) },
+                { label: t('fields.projects.tools'), value: tags(viewing.tools, t('fields.projects.tools')) },
+                { label: t('fields.projects.skills'), value: tags(viewing.skills, t('fields.projects.skills')) },
+                { label: t('fields.projects.results'), value: viewing.results, wide: true },
+                { label: t('fields.common.reflection'), value: viewing.reflection, wide: true },
                 { label: 'GitHub', value: viewing.githubUrl && <ExternalLink href={viewing.githubUrl} /> },
-                { label: 'Demo', value: viewing.demoUrl && <ExternalLink href={viewing.demoUrl} /> },
-                { label: 'Tags', value: tags(viewing.tags, 'Tags'), wide: true },
-                { label: 'Last updated', value: formatTimestamp(viewing.updatedAt) },
+                { label: t('projects.demo'), value: viewing.demoUrl && <ExternalLink href={viewing.demoUrl} /> },
+                { label: t('fields.common.tags'), value: tags(viewing.tags, t('fields.common.tags')), wide: true },
+                { label: t('listPage.columns.lastUpdated'), value: formatTimestamp(viewing.updatedAt) },
               ]}
             />
             <RelatedKnowledge collection="projects" record={viewing} />
@@ -126,7 +127,6 @@ export default function ProjectsTab() {
         open={Boolean(dialogs.deleting)}
         collection="projects"
         record={dialogs.deleting}
-        recordNoun="project"
         recordLabel={dialogs.deleting?.name}
         onCancel={dialogs.closeDelete}
         onDeleted={dialogs.closeDelete}

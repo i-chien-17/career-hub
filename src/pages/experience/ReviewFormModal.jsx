@@ -11,6 +11,7 @@ import { opportunityLabel } from '../../selectors/opportunities.js'
 import { findDiscardedFields } from '../../selectors/reviews.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { joinWithAnd } from '../../utils/format.js'
+import { t } from '../../i18n/index.js'
 
 const MULTILINE = ['questions']
 
@@ -23,7 +24,7 @@ const MULTILINE = ['questions']
  */
 export default function ReviewFormModal({ record, defaults, onClose }) {
   const { workspace } = useWorkspace()
-  const save = useSaveRecord('reviews', 'review')
+  const save = useSaveRecord('reviews')
   const form = useRecordForm('reviews', record, { multiline: MULTILINE, defaults })
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
@@ -34,7 +35,7 @@ export default function ReviewFormModal({ record, defaults, onClose }) {
   // Fields of the other type that still hold data (kept in the form until saved).
   const discarded = findDiscardedFields(form.toInput())
   const discardedLabels = joinWithAnd(discarded.map((f) => f.label))
-  const typeLabel = isWork ? 'a work review' : 'an interview review'
+  const typeLabel = t(`reviews.typeArticle.${isWork ? 'work' : 'interview'}`)
 
   const saveAndClose = () => {
     setConfirmingDiscard(false)
@@ -63,8 +64,8 @@ export default function ReviewFormModal({ record, defaults, onClose }) {
     <>
     <RecordFormModal
       open
-      title={editing ? 'Edit Review' : 'Add Review'}
-      description="Fields marked * are required. Keep the original notes here; prepare a shareable copy later."
+      title={editing ? t('reviews.edit') : t('reviews.add')}
+      description={t('reviews.formNote')}
       form={form}
       editing={editing}
       onSubmit={handleSubmit}
@@ -72,12 +73,12 @@ export default function ReviewFormModal({ record, defaults, onClose }) {
     >
       <fieldset className="form-section">
         <legend className="form-section-title">
-          Review type
+          {t('fields.reviews.type')}
           <span className="form-required" aria-hidden="true">
             *
           </span>
         </legend>
-        <div className="segmented" role="radiogroup" aria-label="Review type" aria-required="true" aria-invalid={errors.type ? true : undefined}>
+        <div className="segmented" role="radiogroup" aria-label={t('fields.reviews.type')} aria-required="true" aria-invalid={errors.type ? true : undefined}>
           {REVIEW_TYPES.map((option) => (
             <label key={option.value} className="segmented-option">
               <input type="radio" name="type" value={option.value} checked={values.type === option.value} onChange={(e) => setField('type', e.target.value)} />
@@ -95,26 +96,25 @@ export default function ReviewFormModal({ record, defaults, onClose }) {
           <div className="notice notice--warning" role="status">
             <AlertTriangle size={16} aria-hidden="true" />
             <p>
-              {discardedLabels} {discarded.length === 1 ? "doesn't" : "don't"} apply to {typeLabel} and will be removed when you
-              save. Switch back to keep {discarded.length === 1 ? 'it' : 'them'}.
+              {t('reviews.discardWarning', { count: discarded.length, fields: discardedLabels, type: typeLabel })}
             </p>
           </div>
         )}
       </fieldset>
 
       <fieldset className="form-section">
-        <legend className="form-section-title">Basic information</legend>
+        <legend className="form-section-title">{t('forms.sections.basic')}</legend>
         <div className="form-grid">
-          <FormField label="Company" required error={errors.company}>
+          <FormField label={t('fields.common.company')} required error={errors.company}>
             <input className="input" autoComplete="off" {...bind('company')} />
           </FormField>
-          <FormField label="Position" error={errors.position}>
+          <FormField label={t('fields.common.position')} error={errors.position}>
             <input className="input" autoComplete="off" {...bind('position')} />
           </FormField>
           <FormField
-            label={isWork ? 'Date written' : 'Interview date'}
+            label={isWork ? t('fields.reviews.dateWritten') : t('fields.reviews.interviewDate')}
             required
-            hint={isWork ? 'The date you wrote this review.' : undefined}
+            hint={isWork ? t('reviews.dateWrittenHint') : undefined}
             error={errors.date}
           >
             <input className="input" type="date" {...bind('date')} />
@@ -124,12 +124,12 @@ export default function ReviewFormModal({ record, defaults, onClose }) {
 
       {isInterview && (
         <fieldset className="form-section">
-          <legend className="form-section-title">Interview</legend>
+          <legend className="form-section-title">{t('reviews.interview')}</legend>
           <div className="form-grid">
-            <FormField label="Related opportunity" hint="Optional." error={errors.opportunityId} className="form-field--wide">
+            <FormField label={t('fields.common.relatedOpportunityId')} hint={t('forms.optionalHint')} error={errors.opportunityId} className="form-field--wide">
               <select className="select" name="opportunityId" value={values.opportunityId} onChange={handleOpportunityChange}>
-                <option value="">None</option>
-                {opportunityMissing && <option value={values.opportunityId}>(Deleted opportunity)</option>}
+                <option value="">{t('common.none')}</option>
+                {opportunityMissing && <option value={values.opportunityId}>{t('reviews.deletedOpportunity')}</option>}
                 {opportunities.map((o) => (
                   <option key={o.id} value={o.id}>
                     {opportunityLabel(o)}
@@ -137,15 +137,15 @@ export default function ReviewFormModal({ record, defaults, onClose }) {
                 ))}
               </select>
             </FormField>
-            <FormField label="Stage" hint="e.g. HR screen, Technical, Final" error={errors.stage}>
+            <FormField label={t('fields.reviews.stage')} hint={t('reviews.stageHint')} error={errors.stage}>
               <input className="input" {...bind('stage')} />
             </FormField>
-            <FormField label="Round" error={errors.round}>
+            <FormField label={t('fields.reviews.round')} error={errors.round}>
               <input className="input" type="number" min="1" step="1" inputMode="numeric" {...bind('round')} />
             </FormField>
-            <FormField label="Format" error={errors.format}>
+            <FormField label={t('fields.reviews.format')} error={errors.format}>
               <select className="select" {...bind('format')}>
-                <option value="">Not set</option>
+                <option value="">{t('reviews.notSet')}</option>
                 {INTERVIEW_FORMATS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
@@ -153,10 +153,10 @@ export default function ReviewFormModal({ record, defaults, onClose }) {
                 ))}
               </select>
             </FormField>
-            <FormField label="Process" error={errors.process} className="form-field--wide">
+            <FormField label={t('fields.reviews.process')} error={errors.process} className="form-field--wide">
               <textarea className="textarea" rows={3} {...bind('process')} />
             </FormField>
-            <FormField label="Questions" hint="One question per line." error={errors.questions} className="form-field--wide">
+            <FormField label={t('fields.reviews.questions')} hint={t('reviews.questionsHint')} error={errors.questions} className="form-field--wide">
               <textarea className="textarea" rows={4} {...bind('questions')} />
             </FormField>
           </div>
@@ -165,12 +165,12 @@ export default function ReviewFormModal({ record, defaults, onClose }) {
 
       {isWork && (
         <fieldset className="form-section">
-          <legend className="form-section-title">Work</legend>
+          <legend className="form-section-title">{t('experience.sectionTitles.work')}</legend>
           <div className="form-grid">
-            <FormField label="Work period" hint="e.g. 2025/07 – 2025/08" error={errors.workPeriod}>
+            <FormField label={t('fields.reviews.workPeriod')} hint={t('reviews.workPeriodHint')} error={errors.workPeriod}>
               <input className="input" {...bind('workPeriod')} />
             </FormField>
-            <FormField label="Work experience" error={errors.roleDescription} className="form-field--wide">
+            <FormField label={t('fields.reviews.roleDescription')} error={errors.roleDescription} className="form-field--wide">
               <textarea className="textarea" rows={4} {...bind('roleDescription')} />
             </FormField>
           </div>
@@ -178,35 +178,35 @@ export default function ReviewFormModal({ record, defaults, onClose }) {
       )}
 
       <fieldset className="form-section">
-        <legend className="form-section-title">Reflection</legend>
+        <legend className="form-section-title">{t('experience.sectionTitles.reflection')}</legend>
         <div className="form-grid">
-          <FormField label="Highlights" error={errors.highlights} className="form-field--wide">
+          <FormField label={t('fields.reviews.highlights')} error={errors.highlights} className="form-field--wide">
             <textarea className="textarea" rows={3} {...bind('highlights')} />
           </FormField>
-          <FormField label="Reflection" error={errors.reflection} className="form-field--wide">
+          <FormField label={t('fields.common.reflection')} error={errors.reflection} className="form-field--wide">
             <textarea className="textarea" rows={3} {...bind('reflection')} />
           </FormField>
-          <FormField label="Advice" error={errors.advice} className="form-field--wide">
+          <FormField label={t('fields.reviews.advice')} error={errors.advice} className="form-field--wide">
             <textarea className="textarea" rows={3} {...bind('advice')} />
           </FormField>
-          <FormField label="Tags" hint="Press Enter or comma to add a tag. Tags are never included in the publishing copy." error={errors.tags} className="form-field--wide">
+          <FormField label={t('fields.common.tags')} hint={t('reviews.tagsHint')} error={errors.tags} className="form-field--wide">
             <TagInput value={values.tags} onChange={(tags) => setField('tags', tags)} />
           </FormField>
         </div>
       </fieldset>
 
       <fieldset className="form-section">
-        <legend className="form-section-title">Publishing</legend>
+        <legend className="form-section-title">{t('reviews.publishing')}</legend>
         <PublishFields bind={bind} errors={errors} />
       </fieldset>
     </RecordFormModal>
 
     <ConfirmDialog
       open={confirmingDiscard}
-      title="Remove fields and save?"
-      message={`Saving this as ${typeLabel} will permanently remove: ${discardedLabels}.`}
-      confirmLabel="Remove and Save"
-      cancelLabel="Keep Editing"
+      title={t('reviews.discardTitle')}
+      message={t('reviews.discardMessage', { type: typeLabel, fields: discardedLabels })}
+      confirmLabel={t('reviews.discardConfirm')}
+      cancelLabel={t('reviews.keepEditing')}
       onCancel={() => setConfirmingDiscard(false)}
       onConfirm={saveAndClose}
     />
@@ -218,7 +218,7 @@ export default function ReviewFormModal({ record, defaults, onClose }) {
 export function PublishFields({ bind, errors }) {
   return (
     <div className="form-grid">
-      <FormField label="Publish status" error={errors.publishStatus}>
+      <FormField label={t('fields.reviews.publishStatus')} error={errors.publishStatus}>
         <select className="select" {...bind('publishStatus')}>
           {PUBLISH_STATUSES.map((option) => (
             <option key={option.value} value={option.value}>
@@ -227,13 +227,13 @@ export function PublishFields({ bind, errors }) {
           ))}
         </select>
       </FormField>
-      <FormField label="Platform" hint="e.g. a forum or blog" error={errors.publishPlatform}>
+      <FormField label={t('fields.reviews.publishPlatform')} hint={t('reviews.platformHint')} error={errors.publishPlatform}>
         <input className="input" {...bind('publishPlatform')} />
       </FormField>
-      <FormField label="Published URL" error={errors.publishUrl}>
+      <FormField label={t('fields.reviews.publishUrl')} error={errors.publishUrl}>
         <input className="input" type="url" inputMode="url" placeholder="https://" {...bind('publishUrl')} />
       </FormField>
-      <FormField label="Published date" error={errors.publishedDate}>
+      <FormField label={t('fields.reviews.publishedDate')} error={errors.publishedDate}>
         <input className="input" type="date" {...bind('publishedDate')} />
       </FormField>
     </div>

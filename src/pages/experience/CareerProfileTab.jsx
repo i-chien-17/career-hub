@@ -12,6 +12,7 @@ import { sortProfileItems } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
 import ProfileItemFormModal from './ProfileItemFormModal.jsx'
+import { t } from '../../i18n/index.js'
 
 /** Links to portfolio, GitHub, LinkedIn, website, certificates, and other assets (03 §3.4). */
 export default function CareerProfileTab() {
@@ -20,18 +21,18 @@ export default function CareerProfileTab() {
   const rows = sortProfileItems(workspace.profileItems)
 
   const columns = [
-    { key: 'title', header: 'Title', primary: true },
-    { key: 'type', header: 'Type', render: (p) => getLabel(PROFILE_TYPES, p.type) },
-    { key: 'url', header: 'Link', render: (p) => (p.url ? <ExternalLink href={p.url} /> : <span className="text-muted">—</span>) },
+    { key: 'title', header: t('fields.common.title'), primary: true },
+    { key: 'type', header: t('fields.common.type'), render: (p) => getLabel(PROFILE_TYPES, p.type) },
+    { key: 'url', header: t('common.link'), render: (p) => (p.url ? <ExternalLink href={p.url} /> : <span className="text-muted">—</span>) },
     {
       key: 'description',
-      header: 'Description',
+      header: t('fields.common.description'),
       render: (p) => (p.description ? <span className="cell-clamp">{p.description}</span> : <span className="text-muted">—</span>),
     },
-    { key: 'updatedAt', header: 'Updated', render: (p) => formatTimestamp(p.updatedAt) },
+    { key: 'updatedAt', header: t('profile.updated'), render: (p) => formatTimestamp(p.updatedAt) },
     {
       key: 'actions',
-      header: 'Actions',
+      header: t('listPage.columns.actions'),
       actions: true,
       render: (p) => <RowActions recordLabel={p.title} onEdit={() => dialogs.openEdit(p)} onDelete={() => dialogs.openDelete(p)} />,
     },
@@ -39,23 +40,23 @@ export default function CareerProfileTab() {
 
   return (
     <TabSection
-      title="Career Profile"
-      description="Portfolio, GitHub, LinkedIn, personal website, certificates, and other career assets."
-      addLabel="Add Profile Item"
+      title={t('experience.tabs.profile')}
+      description={t('profile.description')}
+      addLabel={t('profile.add')}
       onAdd={dialogs.openCreate}
     >
       <RecordList
         columns={columns}
         rows={rows}
-        caption="Career profile items"
+        caption={t('profile.caption')}
         emptyState={
           <EmptyState
             icon={Link2}
-            title="No profile items yet"
-            description="Add links you share with employers, such as your portfolio or LinkedIn."
+            title={t('profile.emptyTitle')}
+            description={t('profile.emptyText')}
             action={
               <Button variant="primary" onClick={dialogs.openCreate}>
-                Add Profile Item
+                {t('profile.add')}
               </Button>
             }
           />
@@ -68,7 +69,6 @@ export default function CareerProfileTab() {
         open={Boolean(dialogs.deleting)}
         collection="profileItems"
         record={dialogs.deleting}
-        recordNoun="profile item"
         recordLabel={dialogs.deleting?.title}
         onCancel={dialogs.closeDelete}
         onDeleted={dialogs.closeDelete}

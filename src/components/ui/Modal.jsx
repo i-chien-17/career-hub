@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import { getFocusableElements, getWrapIndex } from './focusTrap.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Modal built on the native <dialog> element (showModal):
@@ -124,7 +125,7 @@ export default function Modal({
                 </p>
               )}
             </div>
-            <button type="button" className="icon-button modal-close" onClick={onClose} aria-label="Close">
+            <button type="button" className="icon-button modal-close" onClick={onClose} aria-label={t('common.close')}>
               <X size={18} aria-hidden="true" />
             </button>
           </header>

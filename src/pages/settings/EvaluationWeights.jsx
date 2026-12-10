@@ -4,9 +4,11 @@ import Button from '../../components/ui/Button.jsx'
 import { DEFAULT_EVALUATION_WEIGHTS, EVALUATION_DIMENSIONS } from '../../data/schema.js'
 import { validateEvaluationWeights } from '../../data/validators.js'
 import { localizeError } from '../../i18n/errors.js'
+import Rich from '../../i18n/Rich.jsx'
 import { weightsOf, weightsTotal } from '../../selectors/evaluation.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
+import { t } from '../../i18n/index.js'
 
 const toForm = (weights) => Object.fromEntries(EVALUATION_DIMENSIONS.map(({ key }) => [key, String(weights[key])]))
 
@@ -61,11 +63,11 @@ export default function EvaluationWeights() {
       return
     }
     if (!dirty) {
-      showToast({ message: 'No changes to save.' })
+      showToast({ message: t('settings.weights.noChanges') })
       return
     }
     const result = updateEvaluationWeights(weights)
-    if (result.ok) showToast({ message: result.changed ? 'Evaluation weights saved. Scores are updated.' : 'No changes to save.' })
+    if (result.ok) showToast({ message: result.changed ? t('settings.weights.saved') : t('settings.weights.noChanges') })
     else if (result.message) showToast({ type: 'error', message: result.message })
   }
 
@@ -73,12 +75,13 @@ export default function EvaluationWeights() {
     <section className="card settings-section" aria-labelledby="evaluation-weights" id="evaluation-weights-section">
       <h2 id="evaluation-weights" className="section-title">
         <Gauge size={18} aria-hidden="true" />
-        Opportunity Evaluation
+        {t('settings.weights.title')}
       </h2>
       <p className="settings-note">
-        Weights decide how much each dimension counts toward an opportunity’s priority score. They apply to the{' '}
-        <strong>{active === 'demo' ? 'Demo' : 'Personal'}</strong> workspace and are included in its backup. Set a dimension to 0% to
-        leave it out.
+        <Rich
+          text={t('settings.weights.note')}
+          values={{ workspace: <strong>{t(active === 'demo' ? 'workspace.demo' : 'workspace.personal')}</strong> }}
+        />
       </p>
 
       <form className="weights-form" noValidate onSubmit={handleSubmit} aria-describedby={totalId}>
@@ -124,15 +127,16 @@ export default function EvaluationWeights() {
         <div className="weights-footer">
           <p id={totalId} className={`weights-total${total === 100 ? ' weights-total--ok' : ' weights-total--off'}`} role="status">
             {total === 100 ? <CheckCircle2 size={16} aria-hidden="true" /> : <AlertCircle size={16} aria-hidden="true" />}
-            Total: {total}%{total === 100 ? '' : ' — must be 100%'}
+            {t('settings.weights.total', { total })}
+            {total === 100 ? '' : ` ${t('settings.weights.mustBe100')}`}
           </p>
           <div className="weights-actions">
             <Button type="button" icon={RotateCcw} disabled={isDefault} onClick={() => setForm(toForm(DEFAULT_EVALUATION_WEIGHTS))}>
-              Restore Defaults
+              {t('settings.weights.restore')}
             </Button>
             {/* Stays enabled so focus is kept after saving; unchanged weights show "No changes to save." */}
             <Button type="submit" variant="primary">
-              Save Weights
+              {t('settings.weights.save')}
             </Button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { ExternalLink as ExternalLinkIcon } from 'lucide-react'
 import { formatUrlForDisplay, isSafeHttpUrl } from '../../utils/url.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Safe external navigation (03_UI_Spec §4, PRD §8):
@@ -13,7 +14,7 @@ export default function ExternalLink({ href, children, className = '', showIcon 
 
   if (!isSafeHttpUrl(href)) {
     return (
-      <span className="external-link--invalid" title="Unsupported or invalid link">
+      <span className="external-link--invalid" title={t('common.invalidLink')}>
         {children ?? href}
       </span>
     )
@@ -28,7 +29,7 @@ export default function ExternalLink({ href, children, className = '', showIcon 
     >
       {children ?? formatUrlForDisplay(href)}
       {showIcon && <ExternalLinkIcon className="external-link-icon" size={13} aria-hidden="true" />}
-      <span className="visually-hidden"> (opens in a new tab)</span>
+      <span className="visually-hidden"> {t('common.opensInNewTab')}</span>
     </a>
   )
 }

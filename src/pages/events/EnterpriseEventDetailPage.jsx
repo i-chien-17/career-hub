@@ -16,6 +16,7 @@ import { formatTimestamp } from '../../utils/format.js'
 import EnterpriseEventFormModal from './EnterpriseEventFormModal.jsx'
 import EventStatusSelect from './EventStatusSelect.jsx'
 import RegistrationCell from './RegistrationCell.jsx'
+import { t } from '../../i18n/index.js'
 
 /** Enterprise event details (V0.2 §3.3). Calendar items for the event link here. */
 export default function EnterpriseEventDetailPage() {
@@ -30,15 +31,15 @@ export default function EnterpriseEventDetailPage() {
   if (!event) {
     return (
       <>
-        <PageHeader title="Event Details" />
+        <PageHeader title={t('events.detail.title')} />
         <div className="card">
           <EmptyState
             icon={FileSearch}
-            title="Event not found"
-            description="It may have been deleted, or it belongs to the other workspace."
+            title={t('events.detail.notFound')}
+            description={t('detail.notFoundText')}
             action={
               <Link className="btn btn--secondary btn--md" to="/events">
-                Back to Enterprise Events
+                {t('events.detail.back')}
               </Link>
             }
           />
@@ -54,7 +55,7 @@ export default function EnterpriseEventDetailPage() {
     <>
       <Link className="back-link" to="/events">
         <ArrowLeft size={16} aria-hidden="true" />
-        Enterprise Events
+        {t('events.title')}
       </Link>
 
       <PageHeader
@@ -63,10 +64,10 @@ export default function EnterpriseEventDetailPage() {
         actions={
           <>
             <Button icon={Pencil} onClick={() => setEditing(true)}>
-              Edit
+              {t('common.edit')}
             </Button>
             <Button variant="danger" icon={Trash2} onClick={() => setDeleting(true)}>
-              Delete
+              {t('common.delete')}
             </Button>
           </>
         }
@@ -79,13 +80,13 @@ export default function EnterpriseEventDetailPage() {
         <EventStatusSelect event={event} />
         <Link className="detail-summary-link" to={`/calendar?month=${event.startDate.slice(0, 7)}`}>
           <CalendarDays size={16} aria-hidden="true" />
-          View in calendar
+          {t('events.detail.viewInCalendar')}
         </Link>
       </div>
 
       {event.sourceUrl && (
         <p className="source-link">
-          <span className="source-link-label">Source link</span>
+          <span className="source-link-label">{t('detail.sourceLink')}</span>
           <ExternalLink href={event.sourceUrl} />
         </p>
       )}
@@ -93,28 +94,28 @@ export default function EnterpriseEventDetailPage() {
       <div className="detail-layout detail-layout--stack">
         <section className="card detail-section" aria-labelledby="event-details">
           <h2 id="event-details" className="section-title">
-            Details
+            {t('forms.sections.details')}
           </h2>
           <DetailList
             items={[
-              { label: 'Event type', value: typeLabel },
-              { label: 'Company or organizer', value: event.organizer },
-              { label: 'Date', value: formatEventDates(event) },
-              { label: 'Time', value: formatEventTime(event) },
-              { label: 'Location', value: event.location, wide: true },
+              { label: t('fields.enterpriseEvents.type'), value: typeLabel },
+              { label: t('fields.enterpriseEvents.organizer'), value: event.organizer },
+              { label: t('forms.date'), value: formatEventDates(event) },
+              { label: t('forms.time'), value: formatEventTime(event) },
+              { label: t('fields.common.location'), value: event.location, wide: true },
               {
-                label: 'Registration deadline',
+                label: t('fields.enterpriseEvents.registrationDeadline'),
                 value: event.registrationDeadline && <RegistrationCell event={event} today={today} />,
               },
-              { label: 'Notes', value: event.notes, wide: true },
-              { label: 'Tags', value: event.tags.length > 0 && <TagList tags={event.tags} />, wide: true },
+              { label: t('fields.common.notes'), value: event.notes, wide: true },
+              { label: t('fields.common.tags'), value: event.tags.length > 0 && <TagList tags={event.tags} />, wide: true },
             ]}
           />
         </section>
       </div>
 
       <p className="record-timestamps text-muted">
-        Added {formatTimestamp(event.createdAt)} · Last updated {formatTimestamp(event.updatedAt)}
+        {t('detail.timestamps', { created: formatTimestamp(event.createdAt), updated: formatTimestamp(event.updatedAt) })}
       </p>
 
       {editing && <EnterpriseEventFormModal record={event} onClose={() => setEditing(false)} />}
@@ -123,7 +124,6 @@ export default function EnterpriseEventDetailPage() {
         open={deleting}
         collection="enterpriseEvents"
         record={event}
-        recordNoun="event"
         recordLabel={event.title}
         onCancel={() => setDeleting(false)}
         onDeleted={() => navigate('/events', { replace: true })}

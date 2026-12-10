@@ -15,7 +15,7 @@ import { KNOWLEDGE_CATEGORIES, READ_STATUSES, getLabel } from '../../data/schema
 import {
   DEFAULT_KNOWLEDGE_QUERY,
   KNOWLEDGE_SORT_OPTIONS,
-  KNOWLEDGE_TAB_LABELS,
+  knowledgeTabLabel,
   countByCategory,
   filterKnowledge,
   hasActiveKnowledgeFilters,
@@ -24,16 +24,22 @@ import {
   toKnowledgeSearchParams,
 } from '../../selectors/knowledge.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
-import { formatTimestamp, pluralize } from '../../utils/format.js'
+import { formatTimestamp } from '../../utils/format.js'
 import KnowledgeFormModal from './KnowledgeFormModal.jsx'
 import LinkedTags from './LinkedTags.jsx'
 import ReadStatusSelect from './ReadStatusSelect.jsx'
+import { t } from '../../i18n/index.js'
 
 const VALUE_FILTERS = [
-  { key: 'role', label: 'Role' },
-  { key: 'skill', label: 'Skill' },
-  { key: 'tag', label: 'Tag' },
-]
+  { key: 'role' },
+  { key: 'skill' },
+  { key: 'tag' },
+].map((filter) => ({
+  ...filter,
+  get label() {
+    return t(`knowledge.valueFilter.${filter.key}`)
+  },
+}))
 
 export default function KnowledgePage() {
   const { workspace } = useWorkspace()
@@ -53,8 +59,8 @@ export default function KnowledgePage() {
 
   const activeTab = query.category || 'all'
   const tabs = [
-    { key: 'all', label: 'All', count: all.length },
-    ...KNOWLEDGE_CATEGORIES.map((c) => ({ key: c.value, label: KNOWLEDGE_TAB_LABELS[c.value], count: categoryCounts[c.value] })),
+    { key: 'all', label: t('common.all'), count: all.length },
+    ...KNOWLEDGE_CATEGORIES.map((c) => ({ key: c.value, label: knowledgeTabLabel(c.value), count: categoryCounts[c.value] })),
   ]
   const valueChips = VALUE_FILTERS.filter(({ key }) => query[key])
   const filtered = hasActiveKnowledgeFilters(query)
@@ -62,7 +68,7 @@ export default function KnowledgePage() {
   const columns = [
     {
       key: 'title',
-      header: 'Title',
+      header: t('fields.common.title'),
       primary: true,
       render: (k) => (
         <Link className="record-link" to={`/knowledge/${k.id}`}>
@@ -70,23 +76,23 @@ export default function KnowledgePage() {
         </Link>
       ),
     },
-    { key: 'category', header: 'Category', render: (k) => getLabel(KNOWLEDGE_CATEGORIES, k.category) },
-    { key: 'source', header: 'Source' },
-    { key: 'createdAt', header: 'Added', render: (k) => formatTimestamp(k.createdAt) },
-    { key: 'readStatus', header: 'Reading status', render: (k) => <ReadStatusSelect item={k} /> },
+    { key: 'category', header: t('fields.common.category'), render: (k) => getLabel(KNOWLEDGE_CATEGORIES, k.category) },
+    { key: 'source', header: t('fields.common.source') },
+    { key: 'createdAt', header: t('knowledge.columns.added'), render: (k) => formatTimestamp(k.createdAt) },
+    { key: 'readStatus', header: t('fields.common.readStatus'), render: (k) => <ReadStatusSelect item={k} /> },
     {
       key: 'tags',
-      header: 'Tags',
+      header: t('fields.common.tags'),
       render: (k) =>
         k.tags.length ? (
-          <LinkedTags items={k.tags} param="tag" label={`Tags for ${k.title}`} max={3} />
+          <LinkedTags items={k.tags} param="tag" label={t('knowledge.tagsFor', { title: k.title })} max={3} />
         ) : (
           <span className="text-muted">—</span>
         ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: t('listPage.columns.actions'),
       actions: true,
       render: (k) => (
         <RowActions
@@ -102,11 +108,11 @@ export default function KnowledgePage() {
   return (
     <>
       <PageHeader
-        title="Knowledge Library"
-        description="Build your personal career knowledge base."
+        title={t('knowledge.title')}
+        description={t('knowledge.description')}
         actions={
           <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
-            Add Knowledge
+            {t('knowledge.add')}
           </Button>
         }
       />
@@ -115,7 +121,7 @@ export default function KnowledgePage() {
         tabs={tabs}
         activeKey={activeTab}
         idPrefix="knowledge-categories"
-        label="Categories"
+        label={t('knowledge.categories')}
         onChange={(key) => updateQuery({ category: key === 'all' ? '' : key })}
       />
 
@@ -127,20 +133,20 @@ export default function KnowledgePage() {
       >
         <div className="toolbar">
           <SearchInput
-            label="Search knowledge"
-            placeholder="Search title, source, summary, notes, or tags…"
+            label={t('knowledge.searchLabel')}
+            placeholder={t('knowledge.searchPlaceholder')}
             value={query.q}
             onChange={(q) => updateQuery({ q })}
           />
           <FilterSelect
-            label="Reading status"
-            allLabel="All reading statuses"
+            label={t('fields.common.readStatus')}
+            allLabel={t('knowledge.allReadStatuses')}
             options={READ_STATUSES}
             value={query.status}
             onChange={(status) => updateQuery({ status })}
           />
           <FilterSelect
-            label="Sort by"
+            label={t('knowledge.sortBy')}
             allLabel={null}
             options={KNOWLEDGE_SORT_OPTIONS}
             value={query.sort}
@@ -151,13 +157,13 @@ export default function KnowledgePage() {
         {filtered && (
           <div className="list-meta">
             {valueChips.map(({ key, label }) => (
-              <FilterChip key={key} label={`${label}: ${query[key]}`} onRemove={() => updateQuery({ [key]: '' })} />
+              <FilterChip key={key} label={t('knowledge.chip', { label, value: query[key] })} onRemove={() => updateQuery({ [key]: '' })} />
             ))}
             <p className="list-count" role="status">
-              Showing {pluralize(rows.length, 'item')} of {all.length}
+              {t('listPage.showing', { shown: t('records.count.knowledgeItems', { count: rows.length }), total: all.length })}
             </p>
             <Button size="sm" variant="ghost" onClick={clearFilters}>
-              Clear filters
+              {t('listPage.clearFilters')}
             </Button>
           </div>
         )}
@@ -165,25 +171,25 @@ export default function KnowledgePage() {
         <RecordList
           columns={columns}
           rows={rows}
-          caption="Knowledge items"
+          caption={t('knowledge.caption')}
           emptyState={
             all.length === 0 ? (
               <EmptyState
                 icon={BookOpen}
-                title="No knowledge saved yet"
-                description="Save an article, industry research, role notes, or a career insight."
+                title={t('knowledge.emptyTitle')}
+                description={t('knowledge.emptyText')}
                 action={
                   <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
-                    Add Knowledge
+                    {t('knowledge.add')}
                   </Button>
                 }
               />
             ) : (
               <EmptyState
                 icon={SearchX}
-                title="No matching knowledge items"
-                description="Try a different search or clear the filters."
-                action={<Button onClick={clearFilters}>Clear filters</Button>}
+                title={t('knowledge.noMatchTitle')}
+                description={t('listPage.noMatchText')}
+                action={<Button onClick={clearFilters}>{t('listPage.clearFilters')}</Button>}
               />
             )
           }
@@ -196,7 +202,6 @@ export default function KnowledgePage() {
         open={Boolean(deleting)}
         collection="knowledgeItems"
         record={deleting}
-        recordNoun="knowledge item"
         recordLabel={deleting?.title}
         onCancel={() => setDeleting(null)}
         onDeleted={() => setDeleting(null)}

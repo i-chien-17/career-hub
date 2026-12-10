@@ -1,0 +1,71 @@
+/** Sort and filter options, short labels, and generated text used by list logic. */
+export default {
+  lists: {
+    sort: {
+      updated: 'Recently updated',
+      added: 'Recently added',
+      deadline: 'Deadline (soonest first)',
+      score: 'Priority score (highest first)',
+      title: 'Title (A–Z)',
+    },
+    deadlineFilter: { upcoming: 'Upcoming deadlines', expired: 'Expired deadlines' },
+    whenFilter: { upcoming: 'Upcoming and ongoing', past: 'Past' },
+    inboxView: { inbox: 'Inbox', archived: 'Archived' },
+    knowledgeTabs: {
+      article: 'Articles',
+      industry_research: 'Industry',
+      role_knowledge: 'Roles',
+      skill_note: 'Skills',
+      career_insight: 'Insights',
+    },
+    reviewDate: { '30d': 'Last 30 days', '90d': 'Last 90 days', '365d': 'Last 12 months' },
+    experienceGroups: { internships: 'Internships', projects: 'Projects' },
+  },
+
+  time: {
+    allDay: 'All day',
+    present: 'Present',
+    from: 'From {date}',
+    until: 'Until {date}',
+    round: 'Round {round}',
+    registrationClosed: 'Registration closed',
+  },
+
+  reviewCopy: {
+    line: '{label}: {value}',
+    interview: 'Interview Review',
+    work: 'Work Review',
+    date: 'Date',
+    stageRound: 'Stage / Round',
+    format: 'Format',
+    process: 'Process',
+    questions: 'Questions',
+    workPeriod: 'Work Period',
+    workExperience: 'Work Experience',
+    highlights: 'Highlights',
+    reflection: 'Reflection',
+    advice: 'Advice',
+  },
+
+  calendarExport: {
+    presets: { this_month: 'This Month', next_30_days: 'Next 30 Days', custom: 'Custom' },
+    invalidStart: 'Enter a valid start date.',
+    invalidEnd: 'Enter a valid end date.',
+    endBeforeStart: 'End date cannot be earlier than start date.',
+    ics: {
+      cancelledMark: '[Cancelled]',
+      closedMark: '[Closed]',
+      relatedOpportunity: 'Related opportunity: {name}',
+      organizer: 'Organizer: {name}',
+      status: 'Status: {status}',
+      registrationDeadline: 'Registration deadline: {date}',
+      deadlineSummary: 'Deadline: {title}',
+      deadlineDescription: 'Application deadline from Career Hub. Status: {status}',
+      registrationSummary: 'Registration deadline: {title}',
+      eventStarts: 'Event starts {date}',
+      categoryEnterprise: 'Enterprise event',
+      categoryDeadline: 'Opportunity deadline',
+      categoryRegistration: 'Registration deadline',
+    },
+  },
+}

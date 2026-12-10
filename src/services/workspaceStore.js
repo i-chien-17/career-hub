@@ -16,6 +16,7 @@ import { countRecords, exportFilename, serializeWorkspace, totalRecords } from '
 import { buildDemoWorkspace } from '../data/demoData.js'
 import { SCHEMA_VERSION, createEmptyWorkspace } from '../data/schema.js'
 import { getLocalToday } from '../utils/date.js'
+import { t } from '../i18n/index.js'
 
 function state(service, fields) {
   return {
@@ -28,16 +29,20 @@ function state(service, fields) {
   }
 }
 
-/** Seeds the Demo key once if it is missing. Existing Demo data is never recalculated. */
-export function ensureDemo(service, { now = new Date() } = {}) {
+/**
+ * Seeds the Demo key once if it is missing. Existing Demo data is never recalculated,
+ * so switching the language later does not change it (D22).
+ * locale: Demo text language; defaults to the active interface language.
+ */
+export function ensureDemo(service, { now = new Date(), locale } = {}) {
   if (service.hasWorkspace('demo')) return { ok: true, seeded: false }
-  const result = service.writeWorkspace('demo', buildDemoWorkspace({ now }))
+  const result = service.writeWorkspace('demo', buildDemoWorkspace({ now, locale }))
   return result.ok ? { ok: true, seeded: true } : { ok: false, message: result.message }
 }
 
-/** Replaces Demo with freshly generated sample data. Writes only the Demo key. */
-export function resetDemo(service, { now = new Date() } = {}) {
-  const workspace = buildDemoWorkspace({ now })
+/** Replaces Demo with freshly generated sample data in the current language. Writes only the Demo key. */
+export function resetDemo(service, { now = new Date(), locale } = {}) {
+  const workspace = buildDemoWorkspace({ now, locale })
   const result = service.writeWorkspace('demo', workspace)
   return result.ok ? { ok: true, workspace } : { ok: false, message: result.message }
 }
@@ -54,9 +59,9 @@ export function createPersonalWorkspace(service, { now = new Date() } = {}) {
  * Explicit reset after the user confirmed it twice on the data error screen:
  * Personal → empty workspace; Demo → fresh sample data.
  */
-export function resetWorkspace(service, kind, { now = new Date() } = {}) {
+export function resetWorkspace(service, kind, { now = new Date(), locale } = {}) {
   const workspace =
-    kind === 'demo' ? buildDemoWorkspace({ now }) : { ...createEmptyWorkspace(), lastUpdatedAt: now.toISOString() }
+    kind === 'demo' ? buildDemoWorkspace({ now, locale }) : { ...createEmptyWorkspace(), lastUpdatedAt: now.toISOString() }
   const result = service.writeWorkspace(kind, workspace)
   return result.ok ? { ok: true, workspace } : { ok: false, message: result.message }
 }
@@ -71,7 +76,7 @@ export function openWorkspace(service, kind, { now = new Date() } = {}) {
     return state(service, {
       status: 'unavailable',
       active: kind,
-      error: { code: 'unavailable', message: 'Browser storage is not available.', errors: [] },
+      error: { code: 'unavailable', message: t('storage.notAvailable'), errors: [] },
     })
   }
 
@@ -129,9 +134,9 @@ export function loadInitialState(service, { now = new Date() } = {}) {
  */
 export function exportPersonal(service, { now = new Date() } = {}) {
   const result = service.readWorkspace('personal')
-  if (result.status === 'missing') return { ok: false, message: 'There is no Personal workspace to export yet.' }
+  if (result.status === 'missing') return { ok: false, message: t('storage.noPersonalToExport') }
   if (result.status !== 'ok') {
-    return { ok: false, message: 'Personal data cannot be read, so it cannot be exported. Open the Personal workspace to download the raw data.' }
+    return { ok: false, message: t('storage.personalUnreadableExport') }
   }
   service.writeMeta({ ...service.readMeta(), lastExportAt: now.toISOString() })
   return { ok: true, filename: exportFilename(getLocalToday(now)), text: serializeWorkspace(result.workspace) }
@@ -148,7 +153,7 @@ export function readPersonalSummary(service) {
   const result = service.readWorkspace('personal')
   if (result.status === 'missing') return { status: 'missing' }
   if (result.status !== 'ok') {
-    return { status: 'unreadable', message: 'The current Personal data cannot be read, so its records cannot be counted.' }
+    return { status: 'unreadable', message: t('storage.personalUnreadableCount') }
   }
   return { status: 'ok', counts: countRecords(result.workspace), total: totalRecords(result.workspace) }
 }

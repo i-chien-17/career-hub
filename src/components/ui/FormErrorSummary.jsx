@@ -1,4 +1,5 @@
 import { AlertCircle } from 'lucide-react'
+import { t } from '../../i18n/index.js'
 
 /**
  * Top-of-form summary, shown only when needed (03 §2.3): field errors are
@@ -12,7 +13,7 @@ export default function FormErrorSummary({ errors = {}, message }) {
     <div className="notice notice--danger" role="alert">
       <AlertCircle size={16} aria-hidden="true" />
       <div>
-        {count > 0 && <p>Please fix {count === 1 ? 'the highlighted field' : `the ${count} highlighted fields`}.</p>}
+        {count > 0 && <p>{t('common.fixFields', { count })}</p>}
         {message && <p>{message}</p>}
       </div>
     </div>

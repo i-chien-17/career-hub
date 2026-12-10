@@ -1,0 +1,71 @@
+/** 排序與篩選選項、簡短標籤，以及清單邏輯產生的文字。 */
+export default {
+  lists: {
+    sort: {
+      updated: '最近更新',
+      added: '最近新增',
+      deadline: '截止日（由近到遠）',
+      score: '優先分數（由高到低）',
+      title: '標題（A–Z）',
+    },
+    deadlineFilter: { upcoming: '即將截止', expired: '已過截止日' },
+    whenFilter: { upcoming: '即將舉行與進行中', past: '已結束' },
+    inboxView: { inbox: '收集箱', archived: '已封存' },
+    knowledgeTabs: {
+      article: '文章',
+      industry_research: '產業',
+      role_knowledge: '職務',
+      skill_note: '技能',
+      career_insight: '洞察',
+    },
+    reviewDate: { '30d': '最近30天', '90d': '最近90天', '365d': '最近12個月' },
+    experienceGroups: { internships: '實習經歷', projects: '專案' },
+  },
+
+  time: {
+    allDay: '全天',
+    present: '至今',
+    from: '{date}起',
+    until: '至{date}',
+    round: '第{round}輪',
+    registrationClosed: '報名已截止',
+  },
+
+  reviewCopy: {
+    line: '{label}：{value}',
+    interview: '面試心得',
+    work: '工作回顧',
+    date: '日期',
+    stageRound: '階段／輪次',
+    format: '形式',
+    process: '流程',
+    questions: '面試題目',
+    workPeriod: '工作期間',
+    workExperience: '工作經驗',
+    highlights: '亮點',
+    reflection: '反思',
+    advice: '建議',
+  },
+
+  calendarExport: {
+    presets: { this_month: '本月', next_30_days: '未來30天', custom: '自訂' },
+    invalidStart: '請輸入有效的開始日期。',
+    invalidEnd: '請輸入有效的結束日期。',
+    endBeforeStart: '結束日期不可早於開始日期。',
+    ics: {
+      cancelledMark: '[已取消]',
+      closedMark: '[已結束]',
+      relatedOpportunity: '相關職涯機會：{name}',
+      organizer: '主辦單位：{name}',
+      status: '狀態：{status}',
+      registrationDeadline: '報名截止日：{date}',
+      deadlineSummary: '截止日：{title}',
+      deadlineDescription: '來自Career Hub的申請截止日。狀態：{status}',
+      registrationSummary: '報名截止：{title}',
+      eventStarts: '活動開始：{date}',
+      categoryEnterprise: '企業活動',
+      categoryDeadline: '職涯機會截止日',
+      categoryRegistration: '報名截止日',
+    },
+  },
+}

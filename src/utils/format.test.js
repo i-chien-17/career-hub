@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daysBetween, describeDeadline, formatDate, formatShortDate, formatTimestamp, joinWithAnd, pluralize } from './format.js'
+import { daysBetween, describeDeadline, formatDate, formatShortDate, formatTimestamp, joinWithAnd } from './format.js'
 
 describe('formatDate', () => {
   it('formats calendar dates without timezone shifts', () => {
@@ -44,13 +44,7 @@ describe('daysBetween / describeDeadline', () => {
   })
 })
 
-describe('pluralize / joinWithAnd', () => {
-  it('pluralizes', () => {
-    expect(pluralize(1, 'review')).toBe('1 review')
-    expect(pluralize(2, 'review')).toBe('2 reviews')
-    expect(pluralize(2, 'opportunity', 'opportunities')).toBe('2 opportunities')
-  })
-
+describe('joinWithAnd', () => {
   it('joins lists', () => {
     expect(joinWithAnd([])).toBe('')
     expect(joinWithAnd(['a'])).toBe('a')

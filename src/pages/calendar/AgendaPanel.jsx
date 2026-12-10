@@ -4,6 +4,7 @@ import Button from '../../components/ui/Button.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import { formatShortDate } from '../../utils/format.js'
 import CalendarItemChip from './CalendarItemChip.jsx'
+import { t } from '../../i18n/index.js'
 
 const INITIAL_COUNT = 10
 
@@ -29,22 +30,25 @@ export default function AgendaPanel({ items, today, includeCancelled, onToggleCa
     <section className="card agenda" aria-labelledby={headingId}>
       <div className="agenda-header">
         <h2 id={headingId} className="section-title">
-          Upcoming
+          {t('calendar.agenda.title')}
         </h2>
         <label className="checkbox checkbox--sm">
           <input type="checkbox" checked={includeCancelled} onChange={(event) => onToggleCancelled(event.target.checked)} />
-          <span>Show cancelled</span>
+          <span>{t('calendar.agenda.showCancelled')}</span>
         </label>
       </div>
 
       {groups.length === 0 ? (
-        <EmptyState compact icon={CalendarCheck} title="Nothing upcoming" description="Add an event or a deadline to see it here." />
+        <EmptyState compact icon={CalendarCheck} 
+          title={t('calendar.agenda.emptyTitle')}
+          description={t('calendar.agenda.emptyText')}
+        />
       ) : (
         <ol className="agenda-groups">
           {groups.map((group) => (
             <li key={group.day} className="agenda-group">
               <p className="agenda-date">
-                {group.day === today ? 'Today' : formatShortDate(group.day)}
+                {group.day === today ? t('calendar.today') : formatShortDate(group.day)}
                 {group.day === today && <span className="text-muted"> · {formatShortDate(today)}</span>}
               </p>
               <ul className="agenda-items">
@@ -61,7 +65,7 @@ export default function AgendaPanel({ items, today, includeCancelled, onToggleCa
 
       {items.length > INITIAL_COUNT && (
         <Button size="sm" variant="ghost" onClick={() => setShowAll((value) => !value)}>
-          {showAll ? 'Show fewer' : `Show all ${items.length}`}
+          {showAll ? t('calendar.agenda.showFewer') : t('calendar.agenda.showAll', { count: items.length })}
         </Button>
       )}
     </section>

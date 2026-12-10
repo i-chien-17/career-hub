@@ -24,12 +24,12 @@ import {
 } from '../../selectors/enterpriseEvents.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { getLocalToday } from '../../utils/date.js'
-import { pluralize } from '../../utils/format.js'
 import EnterpriseEventFormModal from './EnterpriseEventFormModal.jsx'
 import EventStatusSelect from './EventStatusSelect.jsx'
 import RegistrationCell from './RegistrationCell.jsx'
 import TipBanner from '../../components/ui/TipBanner.jsx'
 import { TIP_IDS } from '../../config/tips.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Enterprise Events list (V0.2 §3.3). Filters live in the URL:
@@ -62,7 +62,7 @@ export default function EnterpriseEventsPage() {
   const columns = [
     {
       key: 'title',
-      header: 'Event',
+      header: t('events.columns.event'),
       primary: true,
       render: (e) => (
         <Link className="record-link record-link--stacked" to={`/events/${e.id}`}>
@@ -71,10 +71,10 @@ export default function EnterpriseEventsPage() {
         </Link>
       ),
     },
-    { key: 'type', header: 'Type', render: (e) => getLabel(ENTERPRISE_EVENT_TYPES, e.type) },
+    { key: 'type', header: t('events.columns.type'), render: (e) => getLabel(ENTERPRISE_EVENT_TYPES, e.type) },
     {
       key: 'date',
-      header: 'Date',
+      header: t('forms.date'),
       render: (e) => (
         <span className="deadline">
           <span>{formatEventDates(e)}</span>
@@ -82,11 +82,14 @@ export default function EnterpriseEventsPage() {
         </span>
       ),
     },
-    { key: 'registration', header: 'Registration deadline', render: (e) => <RegistrationCell event={e} today={today} /> },
-    { key: 'status', header: 'Status', render: (e) => <EventStatusSelect event={e} /> },
+    {
+      key: 'registration',
+      header: t('fields.enterpriseEvents.registrationDeadline'), render: (e) => <RegistrationCell event={e} today={today} />,
+    },
+    { key: 'status', header: t('fields.common.status'), render: (e) => <EventStatusSelect event={e} /> },
     {
       key: 'actions',
-      header: 'Actions',
+      header: t('listPage.columns.actions'),
       actions: true,
       render: (e) => (
         <RowActions recordLabel={e.title} onView={() => navigate(`/events/${e.id}`)} onEdit={() => setFormRecord(e)} onDelete={() => setDeleting(e)} />
@@ -97,40 +100,43 @@ export default function EnterpriseEventsPage() {
   return (
     <>
       <PageHeader
-        title="Enterprise Events"
-        description="Briefings, career fairs, company visits, and workshops. They also appear on the calendar."
+        title={t('events.title')}
+        description={t('events.description')}
         actions={
           <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
-            Add Event
+            {t('events.add')}
           </Button>
         }
       />
 
-      <TipBanner id={TIP_IDS.events} title="Enterprise events and the calendar" learnMoreTo="/help#calendar-and-events">
-        Events you add here, and their registration deadlines, show up on the Career Calendar automatically. Use your notes for
-        preparation before the event and your reflection afterwards.
+      <TipBanner id={TIP_IDS.events} title={t('events.tipTitle')} learnMoreTo="/help#calendar-and-events">
+        {t('events.tipBody')}
       </TipBanner>
 
       <div className="list-panel">
         <div className="toolbar">
           <SearchInput
-            label="Search events"
-            placeholder="Search title, organizer, location, or notes…"
+            label={t('events.searchLabel')}
+            placeholder={t('events.searchPlaceholder')}
             value={query.q}
             onChange={(q) => updateQuery({ q })}
           />
-          <FilterSelect label="Date" allLabel="All dates" options={WHEN_FILTERS} value={query.when} onChange={(when) => updateQuery({ when })} />
           <FilterSelect
-            label="Organizer"
-            allLabel="All organizers"
+            label={t('forms.date')}
+            allLabel={t('events.allDates')} options={WHEN_FILTERS} value={query.when} onChange={(when) => updateQuery({ when })} />
+          <FilterSelect
+            label={t('events.organizer')}
+            allLabel={t('events.allOrganizers')}
             options={organizerOptions}
             value={organizerValue}
             onChange={(organizer) => updateQuery({ organizer })}
           />
-          <FilterSelect label="Type" allLabel="All types" options={ENTERPRISE_EVENT_TYPES} value={query.type} onChange={(type) => updateQuery({ type })} />
           <FilterSelect
-            label="Status"
-            allLabel="All statuses"
+            label={t('events.columns.type')}
+            allLabel={t('events.allTypes')} options={ENTERPRISE_EVENT_TYPES} value={query.type} onChange={(type) => updateQuery({ type })} />
+          <FilterSelect
+            label={t('fields.common.status')}
+            allLabel={t('events.allStatuses')}
             options={ENTERPRISE_EVENT_STATUSES}
             value={query.status}
             onChange={(status) => updateQuery({ status })}
@@ -140,10 +146,10 @@ export default function EnterpriseEventsPage() {
         {filtered && (
           <div className="list-meta">
             <p className="list-count" role="status">
-              Showing {pluralize(rows.length, 'event')} of {all.length}
+              {t('listPage.showing', { shown: t('records.count.enterpriseEvents', { count: rows.length }), total: all.length })}
             </p>
             <Button size="sm" variant="ghost" onClick={clearFilters}>
-              Clear filters
+              {t('listPage.clearFilters')}
             </Button>
           </div>
         )}
@@ -151,25 +157,25 @@ export default function EnterpriseEventsPage() {
         <RecordList
           columns={columns}
           rows={rows}
-          caption="Enterprise events"
+          caption={t('events.caption')}
           emptyState={
             all.length === 0 ? (
               <EmptyState
                 icon={Building2}
-                title="No enterprise events yet"
-                description="Add a company briefing, career fair, or workshop you plan to attend."
+                title={t('events.emptyTitle')}
+                description={t('events.emptyText')}
                 action={
                   <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
-                    Add Event
+                    {t('events.add')}
                   </Button>
                 }
               />
             ) : (
               <EmptyState
                 icon={SearchX}
-                title="No matching events"
-                description="Try a different search or clear the filters."
-                action={<Button onClick={clearFilters}>Clear filters</Button>}
+                title={t('events.noMatchTitle')}
+                description={t('listPage.noMatchText')}
+                action={<Button onClick={clearFilters}>{t('listPage.clearFilters')}</Button>}
               />
             )
           }
@@ -182,7 +188,6 @@ export default function EnterpriseEventsPage() {
         open={Boolean(deleting)}
         collection="enterpriseEvents"
         record={deleting}
-        recordNoun="event"
         recordLabel={deleting?.title ?? ''}
         onCancel={() => setDeleting(null)}
         onDeleted={() => setDeleting(null)}

@@ -5,11 +5,9 @@
 import { ENTERPRISE_EVENT_STATUSES, ENTERPRISE_EVENT_TYPES } from '../data/schema.js'
 import { compareDateStrings, isValidDateString } from '../utils/date.js'
 import { describeDeadline, formatDate } from '../utils/format.js'
+import { option, t } from '../i18n/index.js'
 
-export const WHEN_FILTERS = [
-  { value: 'upcoming', label: 'Upcoming and ongoing' },
-  { value: 'past', label: 'Past' },
-]
+export const WHEN_FILTERS = [option('upcoming', 'lists.whenFilter.upcoming'), option('past', 'lists.whenFilter.past')]
 
 export const DEFAULT_EVENT_QUERY = { q: '', type: '', status: '', organizer: '', when: '' }
 
@@ -108,7 +106,7 @@ export function formatEventDates(event) {
 
 /** "All day", "14:00", or "14:00–15:30". */
 export function formatEventTime(event) {
-  if (event.allDay || !event.startTime) return 'All day'
+  if (event.allDay || !event.startTime) return t('time.allDay')
   return event.endTime ? `${event.startTime}–${event.endTime}` : event.startTime
 }
 
@@ -121,6 +119,6 @@ export function formatEventTime(event) {
 export function describeRegistration(event, today) {
   if (!isValidDateString(event.registrationDeadline)) return null
   let hint = event.status === 'saved' ? describeDeadline(event.registrationDeadline, today) : null
-  if (hint && compareDateStrings(event.registrationDeadline, today) < 0) hint = { label: 'Registration closed', tone: 'neutral' }
+  if (hint && compareDateStrings(event.registrationDeadline, today) < 0) hint = { label: t('time.registrationClosed'), tone: 'neutral' }
   return { date: event.registrationDeadline, label: formatDate(event.registrationDeadline), hint }
 }

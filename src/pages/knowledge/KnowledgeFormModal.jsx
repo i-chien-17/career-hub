@@ -4,11 +4,12 @@ import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { KNOWLEDGE_CATEGORIES, READ_STATUSES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
 import { useSaveRecord } from '../../hooks/useSaveRecord.js'
+import { t } from '../../i18n/index.js'
 
 const MULTILINE = ['keyTakeaways']
 /** Add / edit knowledge item (03 §3.3). Render only while open. record: existing or null. */
 export default function KnowledgeFormModal({ record, onClose }) {
-  const save = useSaveRecord('knowledgeItems', 'knowledge item')
+  const save = useSaveRecord('knowledgeItems')
   const form = useRecordForm('knowledgeItems', record, { multiline: MULTILINE })
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
@@ -20,22 +21,22 @@ export default function KnowledgeFormModal({ record, onClose }) {
   return (
     <RecordFormModal
       open
-      title={editing ? 'Edit Knowledge' : 'Add Knowledge'}
-      description="Fields marked * are required."
+      title={editing ? t('knowledge.edit') : t('knowledge.add')}
+      description={t('forms.requiredNote')}
       form={form}
       editing={editing}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
       <fieldset className="form-section">
-        <legend className="form-section-title">Basic information</legend>
+        <legend className="form-section-title">{t('forms.sections.basic')}</legend>
         <div className="form-grid">
-          <FormField label="Title" required error={errors.title} className="form-field--wide">
+          <FormField label={t('fields.common.title')} required error={errors.title} className="form-field--wide">
             <input className="input" autoComplete="off" {...bind('title')} />
           </FormField>
-          <FormField label="Category" required error={errors.category}>
+          <FormField label={t('fields.common.category')} required error={errors.category}>
             <select className="select" {...bind('category')}>
-              <option value="">Select a category</option>
+              <option value="">{t('forms.selectCategory')}</option>
               {KNOWLEDGE_CATEGORIES.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -43,7 +44,7 @@ export default function KnowledgeFormModal({ record, onClose }) {
               ))}
             </select>
           </FormField>
-          <FormField label="Reading status" error={errors.readStatus}>
+          <FormField label={t('fields.common.readStatus')} error={errors.readStatus}>
             <select className="select" {...bind('readStatus')}>
               {READ_STATUSES.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -52,43 +53,45 @@ export default function KnowledgeFormModal({ record, onClose }) {
               ))}
             </select>
           </FormField>
-          <FormField label="URL" error={errors.url} className="form-field--wide">
+          <FormField label={t('fields.common.url')} error={errors.url} className="form-field--wide">
             <input className="input" type="url" inputMode="url" placeholder="https://" {...bind('url')} />
           </FormField>
-          <FormField label="Source" hint="e.g. publication, website, course" error={errors.source}>
+          <FormField label={t('fields.common.source')} hint={t('knowledge.form.sourceHint')} error={errors.source}>
             <input className="input" {...bind('source')} />
           </FormField>
-          <FormField label="Author" error={errors.author}>
+          <FormField label={t('fields.knowledgeItems.author')} error={errors.author}>
             <input className="input" {...bind('author')} />
           </FormField>
         </div>
       </fieldset>
 
       <fieldset className="form-section">
-        <legend className="form-section-title">Related roles and skills</legend>
+        <legend className="form-section-title">{t('knowledge.form.related')}</legend>
         <div className="form-grid">
-          <FormField label="Related roles" hint="Press Enter or comma to add." error={errors.relatedRoles}>
-            <TagInput value={values.relatedRoles} onChange={(list) => setField('relatedRoles', list)} placeholder="e.g. Data Analyst" />
+          <FormField label={t('fields.knowledgeItems.relatedRoles')} hint={t('forms.addHint')} error={errors.relatedRoles}>
+            <TagInput value={values.relatedRoles} onChange={(list) => setField('relatedRoles', list)} placeholder={t('knowledge.form.rolePlaceholder')} />
           </FormField>
-          <FormField label="Related skills" hint="Press Enter or comma to add." error={errors.relatedSkills}>
-            <TagInput value={values.relatedSkills} onChange={(list) => setField('relatedSkills', list)} placeholder="e.g. SQL" />
+          <FormField label={t('fields.knowledgeItems.relatedSkills')} hint={t('forms.addHint')} error={errors.relatedSkills}>
+            <TagInput value={values.relatedSkills} onChange={(list) => setField('relatedSkills', list)} placeholder={t('knowledge.form.skillPlaceholder')} />
           </FormField>
         </div>
       </fieldset>
 
       <fieldset className="form-section">
-        <legend className="form-section-title">Notes</legend>
+        <legend className="form-section-title">{t('knowledge.detail.notes')}</legend>
         <div className="form-grid">
-          <FormField label="Summary" error={errors.summary} className="form-field--wide">
+          <FormField label={t('fields.knowledgeItems.summary')} error={errors.summary} className="form-field--wide">
             <textarea className="textarea" rows={3} {...bind('summary')} />
           </FormField>
-          <FormField label="Key takeaways" hint="One takeaway per line." error={errors.keyTakeaways} className="form-field--wide">
+          <FormField
+            label={t('fields.knowledgeItems.keyTakeaways')}
+            hint={t('knowledge.form.takeawaysHint')} error={errors.keyTakeaways} className="form-field--wide">
             <textarea className="textarea" rows={4} {...bind('keyTakeaways')} />
           </FormField>
-          <FormField label="Personal notes" error={errors.personalNotes} className="form-field--wide">
+          <FormField label={t('fields.knowledgeItems.personalNotes')} error={errors.personalNotes} className="form-field--wide">
             <textarea className="textarea" rows={3} {...bind('personalNotes')} />
           </FormField>
-          <FormField label="Tags" hint="Press Enter or comma to add a tag." error={errors.tags} className="form-field--wide">
+          <FormField label={t('fields.common.tags')} hint={t('forms.tagsHint')} error={errors.tags} className="form-field--wide">
             <TagInput value={values.tags} onChange={(tags) => setField('tags', tags)} />
           </FormField>
         </div>

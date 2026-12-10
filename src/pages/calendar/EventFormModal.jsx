@@ -5,6 +5,7 @@ import { useRecordForm } from '../../hooks/useRecordForm.js'
 import { useSaveRecord } from '../../hooks/useSaveRecord.js'
 import { opportunityLabel } from '../../selectors/opportunities.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Add / edit calendar event (03 §3.5, 02 §B10). Render only while open.
@@ -13,7 +14,7 @@ import { useWorkspace } from '../../state/useWorkspace.js'
  */
 export default function EventFormModal({ record, defaults, onClose }) {
   const { workspace } = useWorkspace()
-  const save = useSaveRecord('calendarEvents', 'event')
+  const save = useSaveRecord('calendarEvents')
   const form = useRecordForm('calendarEvents', record, { defaults })
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
@@ -24,22 +25,22 @@ export default function EventFormModal({ record, defaults, onClose }) {
   return (
     <RecordFormModal
       open
-      title={editing ? 'Edit Event' : 'Add Event'}
-      description="Fields marked * are required."
+      title={editing ? t('calendar.editEvent') : t('calendar.addEvent')}
+      description={t('forms.requiredNote')}
       form={form}
       editing={editing}
       onSubmit={() => save(form, record) && onClose()}
       onClose={onClose}
     >
       <fieldset className="form-section">
-        <legend className="form-section-title">Event</legend>
+        <legend className="form-section-title">{t('calendar.form.section')}</legend>
         <div className="form-grid">
-          <FormField label="Title" required error={errors.title} className="form-field--wide">
+          <FormField label={t('fields.common.title')} required error={errors.title} className="form-field--wide">
             <input className="input" autoComplete="off" {...bind('title')} />
           </FormField>
-          <FormField label="Event type" required error={errors.type}>
+          <FormField label={t('fields.calendarEvents.type')} required error={errors.type}>
             <select className="select" {...bind('type')}>
-              <option value="">Select a type</option>
+              <option value="">{t('forms.selectType')}</option>
               {EVENT_TYPES.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -47,7 +48,7 @@ export default function EventFormModal({ record, defaults, onClose }) {
               ))}
             </select>
           </FormField>
-          <FormField label="Status" error={errors.status}>
+          <FormField label={t('fields.common.status')} error={errors.status}>
             <select className="select" {...bind('status')}>
               {EVENT_STATUSES.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -60,26 +61,26 @@ export default function EventFormModal({ record, defaults, onClose }) {
       </fieldset>
 
       <fieldset className="form-section">
-        <legend className="form-section-title">Date and time</legend>
+        <legend className="form-section-title">{t('forms.sections.dateTime')}</legend>
         <div className="form-grid">
-          <FormField label="Start date" required error={errors.startDate}>
+          <FormField label={t('fields.common.startDate')} required error={errors.startDate}>
             <input className="input" type="date" {...bind('startDate')} />
           </FormField>
-          <FormField label="End date" hint="Leave empty for a one-day event." error={errors.endDate}>
+          <FormField label={t('fields.common.endDate')} hint={t('forms.oneDayHint')} error={errors.endDate}>
             <input className="input" type="date" {...bind('endDate')} />
           </FormField>
           <div className="form-field form-field--wide">
             <label className="checkbox">
               <input type="checkbox" name="allDay" checked={values.allDay} onChange={(event) => setField('allDay', event.target.checked)} />
-              <span>All day</span>
+              <span>{t('fields.common.allDay')}</span>
             </label>
           </div>
           {!values.allDay && (
             <>
-              <FormField label="Start time" required error={errors.startTime}>
+              <FormField label={t('fields.common.startTime')} required error={errors.startTime}>
                 <input className="input" type="time" {...bind('startTime')} />
               </FormField>
-              <FormField label="End time" hint="Optional." error={errors.endTime}>
+              <FormField label={t('fields.common.endTime')} hint={t('forms.optionalHint')} error={errors.endTime}>
                 <input className="input" type="time" {...bind('endTime')} />
               </FormField>
             </>
@@ -88,18 +89,18 @@ export default function EventFormModal({ record, defaults, onClose }) {
       </fieldset>
 
       <fieldset className="form-section">
-        <legend className="form-section-title">Details</legend>
+        <legend className="form-section-title">{t('forms.sections.details')}</legend>
         <div className="form-grid">
-          <FormField label="Location" hint="Address or meeting link name" error={errors.location}>
+          <FormField label={t('fields.common.location')} hint={t('calendar.form.locationHint')} error={errors.location}>
             <input className="input" {...bind('location')} />
           </FormField>
-          <FormField label="Source URL" error={errors.sourceUrl}>
+          <FormField label={t('fields.common.sourceUrl')} error={errors.sourceUrl}>
             <input className="input" type="url" inputMode="url" placeholder="https://" {...bind('sourceUrl')} />
           </FormField>
-          <FormField label="Related opportunity" hint="Optional." error={errors.relatedOpportunityId} className="form-field--wide">
+          <FormField label={t('fields.common.relatedOpportunityId')} hint={t('forms.optionalHint')} error={errors.relatedOpportunityId} className="form-field--wide">
             <select className="select" {...bind('relatedOpportunityId')}>
-              <option value="">None</option>
-              {opportunityMissing && <option value={values.relatedOpportunityId}>(Deleted opportunity)</option>}
+              <option value="">{t('common.none')}</option>
+              {opportunityMissing && <option value={values.relatedOpportunityId}>{t('calendar.form.deletedOpportunity')}</option>}
               {opportunities.map((o) => (
                 <option key={o.id} value={o.id}>
                   {opportunityLabel(o)}
@@ -107,7 +108,7 @@ export default function EventFormModal({ record, defaults, onClose }) {
               ))}
             </select>
           </FormField>
-          <FormField label="Description" error={errors.description} className="form-field--wide">
+          <FormField label={t('fields.common.description')} error={errors.description} className="form-field--wide">
             <textarea className="textarea" rows={3} {...bind('description')} />
           </FormField>
         </div>

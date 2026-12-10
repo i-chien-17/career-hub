@@ -18,11 +18,12 @@ import { addDays, compareDateStrings, daysInMonth, isValidDateString } from '../
 import { formatDate } from '../utils/format.js'
 import { buildWorkspaceCalendarItems, itemStatus } from './calendar.js'
 import { opportunityLabel } from './opportunities.js'
+import { option, t } from '../i18n/index.js'
 
 export const EXPORT_PRESETS = [
-  { value: 'this_month', label: 'This Month' },
-  { value: 'next_30_days', label: 'Next 30 Days' },
-  { value: 'custom', label: 'Custom' },
+  option('this_month', 'calendarExport.presets.this_month'),
+  option('next_30_days', 'calendarExport.presets.next_30_days'),
+  option('custom', 'calendarExport.presets.custom'),
 ]
 
 /** { from, to } for a preset. "Next 30 Days" is today plus the following 29 days. */
@@ -35,9 +36,9 @@ export function presetRange(preset, today) {
 
 /** @returns {{ field: 'from' | 'to', message: string } | null} */
 export function validateRange(from, to) {
-  if (!isValidDateString(from)) return { field: 'from', message: 'Enter a valid start date.' }
-  if (!isValidDateString(to)) return { field: 'to', message: 'Enter a valid end date.' }
-  if (compareDateStrings(from, to) > 0) return { field: 'to', message: 'End date cannot be earlier than start date.' }
+  if (!isValidDateString(from)) return { field: 'from', message: t('calendarExport.invalidStart') }
+  if (!isValidDateString(to)) return { field: 'to', message: t('calendarExport.invalidEnd') }
+  if (compareDateStrings(from, to) > 0) return { field: 'to', message: t('calendarExport.endBeforeStart') }
   return null
 }
 
@@ -58,7 +59,7 @@ function toEntry(item, workspace) {
     endTime: item.endTime,
   }
   const cancelled = itemStatus(item) === 'cancelled'
-  const mark = cancelled ? '[Cancelled] ' : ''
+  const mark = cancelled ? `${t('calendarExport.ics.cancelledMark')} ` : ''
 
   switch (item.kind) {
     case 'event': {
@@ -69,7 +70,7 @@ function toEntry(item, workspace) {
         source: 'events',
         uid: `event-${event.id}@${UID_DOMAIN}`,
         summary: `${mark}${event.title}`,
-        description: lines(event.description, opportunity && `Related opportunity: ${opportunityLabel(opportunity)}`),
+        description: lines(event.description, opportunity && t('calendarExport.ics.relatedOpportunity', { name: opportunityLabel(opportunity) })),
         location: event.location,
         url: event.sourceUrl,
         categories: ['Career Hub', getLabel(EVENT_TYPES, event.type)],
@@ -84,14 +85,14 @@ function toEntry(item, workspace) {
         uid: `enterprise-${e.id}@${UID_DOMAIN}`,
         summary: `${mark}${e.title}`,
         description: lines(
-          e.organizer && `Organizer: ${e.organizer}`,
-          `Status: ${getLabel(ENTERPRISE_EVENT_STATUSES, e.status)}`,
-          e.registrationDeadline && `Registration deadline: ${formatDate(e.registrationDeadline)}`,
+          e.organizer && t('calendarExport.ics.organizer', { name: e.organizer }),
+          t('calendarExport.ics.status', { status: getLabel(ENTERPRISE_EVENT_STATUSES, e.status) }),
+          e.registrationDeadline && t('calendarExport.ics.registrationDeadline', { date: formatDate(e.registrationDeadline) }),
           e.notes,
         ),
         location: e.location,
         url: e.sourceUrl,
-        categories: ['Career Hub', 'Enterprise event', getLabel(ENTERPRISE_EVENT_TYPES, e.type)],
+        categories: ['Career Hub', t('calendarExport.ics.categoryEnterprise'), getLabel(ENTERPRISE_EVENT_TYPES, e.type)],
         cancelled,
       }
     }
@@ -102,10 +103,10 @@ function toEntry(item, workspace) {
         ...base,
         source: 'deadlines',
         uid: `deadline-${deadline.opportunityId}@${UID_DOMAIN}`,
-        summary: `${deadline.isTerminal ? '[Closed] ' : ''}Deadline: ${deadline.title}`,
-        description: `Application deadline from Career Hub. Status: ${getLabel(OPPORTUNITY_STATUSES, deadline.status)}`,
+        summary: `${deadline.isTerminal ? `${t('calendarExport.ics.closedMark')} ` : ''}${t('calendarExport.ics.deadlineSummary', { title: deadline.title })}`,
+        description: t('calendarExport.ics.deadlineDescription', { status: getLabel(OPPORTUNITY_STATUSES, deadline.status) }),
         url: opportunity?.jobUrl,
-        categories: ['Career Hub', 'Opportunity deadline'],
+        categories: ['Career Hub', t('calendarExport.ics.categoryDeadline')],
         transparent: true,
       }
     }
@@ -116,10 +117,13 @@ function toEntry(item, workspace) {
         ...base,
         source: 'registrations',
         uid: `registration-${registration.eventId}@${UID_DOMAIN}`,
-        summary: `Registration deadline: ${registration.title}`,
-        description: lines(e?.organizer && `Organizer: ${e.organizer}`, `Event starts ${formatDate(e?.startDate)}`),
+        summary: t('calendarExport.ics.registrationSummary', { title: registration.title }),
+        description: lines(
+          e?.organizer && t('calendarExport.ics.organizer', { name: e.organizer }),
+          t('calendarExport.ics.eventStarts', { date: formatDate(e?.startDate) }),
+        ),
         url: e?.sourceUrl,
-        categories: ['Career Hub', 'Registration deadline'],
+        categories: ['Career Hub', t('calendarExport.ics.categoryRegistration')],
         transparent: true,
       }
     }
@@ -151,10 +155,10 @@ export function buildExportEntries(workspace, { from, to, includeCancelled = fal
 }
 
 export const EXPORT_SOURCES = [
-  { key: 'events', singular: 'calendar event', plural: 'calendar events' },
-  { key: 'enterprise', singular: 'enterprise event', plural: 'enterprise events' },
-  { key: 'deadlines', singular: 'opportunity deadline', plural: 'opportunity deadlines' },
-  { key: 'registrations', singular: 'registration deadline', plural: 'registration deadlines' },
+  { key: 'events' },
+  { key: 'enterprise' },
+  { key: 'deadlines' },
+  { key: 'registrations' },
 ]
 
 /** { events, enterprise, deadlines, registrations, total } */

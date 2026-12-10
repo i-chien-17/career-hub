@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import Button from './Button.jsx'
 import Modal from './Modal.jsx'
+import { t } from '../../i18n/index.js'
 
 /**
  * Confirmation for destructive or important actions (03_UI_Spec §2.3).
@@ -11,8 +12,8 @@ export default function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel = t('common.confirm'),
+  cancelLabel = t('common.cancel'),
   variant = 'danger',
   busy = false,
   onConfirm,

@@ -17,14 +17,14 @@ describe('describeReferenceCounts', () => {
 describe('V0.2 reference nouns', () => {
   it('names knowledge items linked to an internship or project', () => {
     expect(describeReferenceCounts([{ collection: 'knowledgeItems', count: 2 }])).toBe('2 knowledge items')
-    expect(buildDeleteMessage('project', [{ collection: 'knowledgeItems', count: 1 }])).toMatch(/^1 knowledge item is linked to this project/)
+    expect(buildDeleteMessage('projects', [{ collection: 'knowledgeItems', count: 1 }])).toMatch(/^1 knowledge item is linked to this project/)
   })
 })
 
 describe('buildDeleteMessage', () => {
   it('explains that links are cleared and records kept (02 §A8)', () => {
     expect(
-      buildDeleteMessage('opportunity', [
+      buildDeleteMessage('opportunities', [
         { collection: 'reviews', count: 2 },
         { collection: 'calendarEvents', count: 1 },
       ]),
@@ -34,12 +34,12 @@ describe('buildDeleteMessage', () => {
   })
 
   it('uses singular verb for one linked record', () => {
-    expect(buildDeleteMessage('resume version', [{ collection: 'opportunities', count: 1 }])).toMatch(
+    expect(buildDeleteMessage('resumeVersions', [{ collection: 'opportunities', count: 1 }])).toMatch(
       /^1 opportunity is linked to this resume version\./,
     )
   })
 
   it('has a simple message when nothing is linked', () => {
-    expect(buildDeleteMessage('opportunity', [])).toBe('This opportunity will be permanently deleted.')
+    expect(buildDeleteMessage('opportunities', [])).toBe('This opportunity will be permanently deleted.')
   })
 })

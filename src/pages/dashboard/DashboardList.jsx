@@ -1,13 +1,14 @@
 import { ArrowRight } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
+import { t } from '../../i18n/index.js'
 
 /**
  * Dashboard list card: title, optional "View all" link, rows or an empty state.
  * rows: [{ key, to, primary, secondary?, aside? }] — every row is a link.
  * footer: optional note below the rows (shown with rows only).
  */
-export default function DashboardList({ title, viewAllTo, viewAllLabel = 'View all', rows, empty, tone, headerExtra, footer }) {
+export default function DashboardList({ title, viewAllTo, viewAllLabel = t('dashboard.viewAll'), rows, empty, tone, headerExtra, footer }) {
   const titleId = useId()
   return (
     <section className={`card dashboard-list${tone ? ` dashboard-list--${tone}` : ''}`} aria-labelledby={titleId}>

@@ -1,6 +1,7 @@
 import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { useWorkspace } from '../../state/useWorkspace.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Shown inside an open form when another tab changed the workspace after the
@@ -15,8 +16,8 @@ export default function ExternalChangeNotice({ editing = false }) {
     <div className="notice notice--warning" role="status">
       <RefreshCw size={16} aria-hidden="true" />
       <p>
-        This workspace was updated in another tab. Your input here has been kept.
-        {editing ? ' Saving will overwrite this record with the values in this form.' : ''}
+        {t('externalChange.notice')}
+        {editing ? ` ${t('externalChange.overwrite')}` : ''}
       </p>
     </div>
   )

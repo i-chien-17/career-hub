@@ -1,0 +1,80 @@
+/** Help & Guide page. {placeholders} are filled with links or bold text by the page. */
+export default {
+  help: {
+    title: 'Help & Guide',
+    description: 'How Career Hub works, what each section is for, and where your data is kept.',
+    onThisPage: 'On this page',
+    sections: {
+      about: 'What Career Hub is for',
+      sections: 'Sections at a glance',
+      workspaces: 'Personal and Demo workspaces',
+      adding: 'Adding records',
+      evaluation: 'Opportunity Priority Score',
+      calendarAndEvents: 'Calendar events and enterprise events',
+      calendarExport: 'Exporting to your calendar (.ics)',
+      backup: 'Backups and storage limits',
+    },
+    about:
+      'Career Hub keeps your career planning in one place: the opportunities you are considering, what you learn, your experience and resumes, and the dates that matter. It is a personal tool — there is no account, and your data stays in this browser.',
+    modules: {
+      dashboard: "Today's priorities, upcoming deadlines and events, and recent activity. Quick Add creates any record.",
+      opportunities: 'Jobs, internships, and programs you track, with status, deadline, and an optional evaluation.',
+      events: 'Company briefings, career fairs, company visits, and workshops, with registration deadlines.',
+      knowledge: 'Articles, industry research, and skill notes, linkable to your internships and projects.',
+      experience: 'Internships, projects, reviews (lessons learned), resume versions, and your career profile.',
+      inbox: 'A quick place for ideas, questions, and resources to sort out later.',
+      calendar: 'A month view of everything with a date. It can be exported as an .ics file.',
+      settings: 'Language, backups, workspaces, evaluation weights, and these tips.',
+    },
+    workspaces: {
+      personal: '{name} holds your own data. Only Personal is exported and imported as a backup.',
+      demo: '{name} is filled with fictional sample data — the companies, people, and events in it are made up. Use it to try features freely; Settings can reset it at any time.',
+      separate: 'The two workspaces are stored separately and never mix. Switch between them at the top of the page.',
+    },
+    adding: {
+      quickAdd:
+        '{quickAdd} on the Dashboard creates any kind of record: an opportunity, knowledge item, internship, project, review, calendar event, enterprise event, or inbox item.',
+      addButtons: 'Each section also has its own Add button at the top of the page.',
+      inbox: 'Not sure where something belongs yet? Write it down in the {inbox} and sort it out later.',
+      links:
+        "Links between records — such as a knowledge item and the project it helped with, or the resume version used for an application — are added from the record's detail page or form.",
+    },
+    evaluation: {
+      intro: 'You can rate an opportunity from 1 to 5 on five dimensions. Career Hub combines the ratings with your weights into a {score}.',
+      scoreRange: 'Priority Score from 20 to 100',
+      callout:
+        'The score shows how much you want to pursue an opportunity, based on your own judgment. It is not a chance of getting an offer.',
+      caption: 'Evaluation dimensions and default weights',
+      consider: 'What to consider',
+      defaultWeight: 'Default weight',
+      formula: 'Score = the sum of (rating ÷ 5 × weight). All five ratings are needed; otherwise the opportunity shows “Not evaluated”.',
+      weights: 'Change the weights in {settings}. A weight of 0% leaves that dimension out.',
+      deadline: 'The score is shown next to the deadline, never combined with it — check both when deciding what to do first.',
+    },
+    calendar: {
+      intro: 'The Career Calendar shows several kinds of items together:',
+      eventsName: 'Calendar events',
+      events: '{name} are entries you add on the calendar itself — interviews, personal tasks, reminders.',
+      enterpriseName: 'Enterprise events',
+      enterprise:
+        '{name} are managed in {page}. They appear on the calendar automatically, together with their registration deadlines, so there is no need to add them twice.',
+      deadlinesName: 'Opportunity deadlines',
+      deadlines: '{name} come from the deadline you set on each opportunity.',
+      legacy:
+        'Calendar events of type Career Event or Workshop that you created before Enterprise Events existed stay as they are; they are not converted. You can keep them, or re-create them as enterprise events to track registration and status.',
+    },
+    export: {
+      intro:
+        '{name} on the Career Calendar downloads a file that Google Calendar, Apple Calendar, and Outlook can import. Choose a date range; cancelled events and closed opportunities are left out unless you include them.',
+      oneTime: 'The file is a one-time copy, not a live subscription. After changing something in Career Hub, export again.',
+      timeZone: 'Times use your local time zone as entered, without time-zone conversion.',
+      reimport: 'Whether re-importing updates or duplicates items depends on your calendar app.',
+    },
+    backup: {
+      local: "All data is stored in this browser's LocalStorage. Nothing is sent to a server, and nothing syncs between devices.",
+      risk: 'Clearing browsing data, private/incognito mode, or another browser or device can remove your data or make it unavailable.',
+      export: 'Export a JSON backup regularly from {settings} and keep it somewhere safe. Importing a backup replaces the Personal workspace.',
+      limit: 'Browsers limit LocalStorage to a few megabytes, which is plenty for text records; files and images are not stored.',
+    },
+  },
+}

@@ -3,9 +3,9 @@ import { useId, useRef, useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import Modal from '../../components/ui/Modal.jsx'
 import { parseBackup } from '../../data/backup.js'
-import { fieldLabel } from '../../data/validators.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
-import { formatTimestamp, pluralize } from '../../utils/format.js'
+import { formatTimestamp } from '../../utils/format.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Import a JSON backup into the Personal workspace (02 §A7):
@@ -31,7 +31,7 @@ export default function ImportBackup() {
     try {
       text = await file.text()
     } catch {
-      setFailure({ message: 'The file could not be read.', errors: [], totalErrors: 0 })
+      setFailure({ message: t('settings.import.unreadable'), errors: [], totalErrors: 0 })
       return
     }
     const result = parseBackup(text)
@@ -47,17 +47,15 @@ export default function ImportBackup() {
       setFileName(null)
     } else {
       setPending(null)
-      setFailure({ message: `The data could not be saved: ${result.message} Nothing was changed.`, errors: [], totalErrors: 0 })
+      setFailure({ message: t('settings.import.saveFailed', { detail: result.message }), errors: [], totalErrors: 0 })
     }
   }
 
   return (
     <div className="settings-action">
       <div>
-        <h3 className="settings-action-title">Import JSON backup</h3>
-        <p className="settings-action-text">
-          Replaces all data in the Personal workspace with the backup. The file is checked first; nothing changes unless it is valid and you confirm.
-        </p>
+        <h3 className="settings-action-title">{t('settings.import.title')}</h3>
+        <p className="settings-action-text">{t('settings.import.text')}</p>
       </div>
       <div className="settings-action-controls">
         <input
@@ -70,7 +68,7 @@ export default function ImportBackup() {
           onChange={handleFile}
         />
         <Button icon={FileUp} onClick={() => inputRef.current?.click()} aria-describedby={failure ? errorId : undefined}>
-          Choose Backup File
+          {t('settings.import.choose')}
         </Button>
       </div>
 
@@ -79,7 +77,7 @@ export default function ImportBackup() {
           <AlertTriangle size={16} aria-hidden="true" />
           <div>
             <p>
-              <strong>{fileName ? `Could not import “${fileName}”.` : 'Could not import the file.'}</strong> {failure.message}
+              <strong>{fileName ? t('settings.import.failedNamed', { file: fileName }) : t('settings.import.failed')}</strong> {failure.message}
             </p>
             {failure.errors.length > 0 && (
               <>
@@ -89,9 +87,7 @@ export default function ImportBackup() {
                   ))}
                 </ul>
                 {failure.totalErrors > failure.errors.length && (
-                  <p>
-                    Showing {failure.errors.length} of {failure.totalErrors} problems.
-                  </p>
+                  <p>{t('settings.import.showing', { shown: failure.errors.length, total: failure.totalErrors })}</p>
                 )}
               </>
             )}
@@ -102,17 +98,15 @@ export default function ImportBackup() {
       <Modal
         open={Boolean(pending)}
         onClose={() => setPending(null)}
-        title="Replace Personal data?"
+        title={t('settings.import.confirmTitle')}
         description={fileName ?? undefined}
         size="md"
         closeOnBackdrop={false}
         footer={
           <>
-            <Button onClick={() => setPending(null)}>
-              Cancel
-            </Button>
+            <Button onClick={() => setPending(null)}>{t('common.cancel')}</Button>
             <Button variant="danger" onClick={confirmImport}>
-              Replace Personal Data
+              {t('settings.import.confirmButton')}
             </Button>
           </>
         }
@@ -131,43 +125,50 @@ function ImportComparison({ summary, current }) {
   const hasCurrent = current.status === 'ok'
   return (
     <div className="import-summary">
-      <p>The backup is valid. Importing it replaces the Personal workspace as follows:</p>
+      <p>{t('settings.import.valid')}</p>
       <table className="summary-table">
         <thead>
           <tr>
-            <th scope="col">Data</th>
-            <th scope="col">Current Personal</th>
-            <th scope="col">Backup</th>
+            <th scope="col">{t('settings.import.colData')}</th>
+            <th scope="col">{t('settings.import.colCurrent')}</th>
+            <th scope="col">{t('settings.import.colBackup')}</th>
           </tr>
         </thead>
         <tbody>
           {Object.entries(summary.counts).map(([collection, count]) => (
             <tr key={collection}>
-              <th scope="row">{fieldLabel(collection)}</th>
+              <th scope="row">{t(`collections.${collection}`)}</th>
               <td>{hasCurrent ? current.counts[collection] : '—'}</td>
               <td>{count}</td>
             </tr>
           ))}
           <tr className="summary-total">
-            <th scope="row">Total</th>
+            <th scope="row">{t('settings.import.total')}</th>
             <td>{hasCurrent ? current.total : '—'}</td>
             <td>{summary.total}</td>
           </tr>
         </tbody>
       </table>
       <p className="text-muted">
-        Backup: schema version {summary.schemaVersion} · last updated {summary.lastUpdatedAt ? formatTimestamp(summary.lastUpdatedAt) : 'unknown'}
+        {t('settings.import.backupMeta', {
+          version: summary.schemaVersion,
+          updated: summary.lastUpdatedAt ? formatTimestamp(summary.lastUpdatedAt) : t('settings.import.unknown'),
+        })}
       </p>
       <div className="notice notice--warning" role="note">
         <AlertTriangle size={16} aria-hidden="true" />
         <p>
           {current.status === 'ok' &&
-            `All ${pluralize(current.total, 'record')} currently in Personal will be permanently replaced by the ${pluralize(summary.total, 'record')} in this backup. This cannot be undone — export a backup first if you may need the current data.`}
+            t('settings.import.replaceAll', {
+              count: current.total,
+              current: t('settings.import.recordCount', { count: current.total }),
+              backup: t('settings.import.recordCount', { count: summary.total }),
+            })}
           {current.status === 'missing' &&
-            'There is no existing Personal data: no Personal workspace exists yet. A Personal workspace will be created from this backup.'}
+            t('settings.import.noPersonal')}
           {current.status === 'unreadable' &&
-            `${current.message} Whatever is stored there now will be permanently replaced by this backup.`}{' '}
-          Demo data is not affected. You will be switched to the Personal workspace.
+            t('settings.import.unreadablePersonal', { detail: current.message })}{' '}
+          {t('settings.import.afterImport')}
         </p>
       </div>
     </div>

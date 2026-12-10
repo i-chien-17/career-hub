@@ -12,6 +12,8 @@
  * knowledge–experience links, Enterprise Events (incl. registration
  * deadlines, a cancelled and a past one), and Career Inbox items.
  */
+import { getActiveLocale } from '../i18n/index.js'
+import { LOCALES } from '../i18n/locales.js'
 import { addDays, getLocalToday } from '../utils/date.js'
 import { createId as defaultCreateId } from '../utils/id.js'
 import { COLLECTIONS, SCHEMA_VERSION, createDefaultSettings } from './schema.js'
@@ -20,10 +22,19 @@ import { normalizeRecord } from './validators.js'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
- * @param {{ today?: string, now?: Date, createId?: () => string }} [options]
+ * Text comes from the locale's Demo pack (V0.3 P2): English is written here;
+ * other languages override text fields by record key (src/i18n/demo/).
+ * Structure, dates, statuses, ratings, and links are the same in every language.
+ *
+ * @param {{ today?: string, now?: Date, createId?: () => string, locale?: string }} [options]
  * @returns {object} a complete, valid workspace
  */
-export function buildDemoWorkspace({ now = new Date(), today = getLocalToday(now), createId = defaultCreateId } = {}) {
+export function buildDemoWorkspace({
+  now = new Date(),
+  today = getLocalToday(now),
+  createId = defaultCreateId,
+  locale = getActiveLocale(),
+} = {}) {
   const ids = new Map()
   const id = (key) => {
     if (!ids.has(key)) ids.set(key, createId())
@@ -34,14 +45,32 @@ export function buildDemoWorkspace({ now = new Date(), today = getLocalToday(now
   const ts = (daysAgo) => new Date(now.getTime() - daysAgo * DAY_MS).toISOString()
 
   const template = buildTemplate({ id, day, ts })
+  const localize = localizer(LOCALES[locale]?.demo)
 
   const workspace = { schemaVersion: SCHEMA_VERSION, lastUpdatedAt: now.toISOString(), settings: createDefaultSettings() }
   for (const collection of COLLECTIONS) {
     workspace[collection] = (template[collection] ?? []).map(({ key, created, updated = created, ...fields }) =>
-      normalizeRecord(collection, { id: id(key), createdAt: ts(created), updatedAt: ts(updated), ...fields }),
+      normalizeRecord(collection, { id: id(key), createdAt: ts(created), updatedAt: ts(updated), ...localize(key, fields) }),
     )
   }
   return workspace
+}
+
+/** Template record keys per collection, in record order (used to check Demo text packs). */
+export function listDemoRecordKeys() {
+  const template = buildTemplate({ id: (key) => key, day: () => '2000-01-01', ts: () => new Date(0).toISOString() })
+  return Object.fromEntries(COLLECTIONS.map((collection) => [collection, (template[collection] ?? []).map(({ key }) => key)]))
+}
+
+/** Applies a Demo text pack ({ records: { [key]: fields }, tags: { en: translated } }) to one record. */
+function localizer(pack) {
+  if (!pack) return (key, fields) => fields
+  const tagMap = pack.tags ?? {}
+  return (key, fields) => {
+    const localized = { ...fields, ...pack.records?.[key] }
+    if (Array.isArray(localized.tags)) localized.tags = localized.tags.map((tag) => tagMap[tag] ?? tag)
+    return localized
+  }
 }
 
 /**
@@ -66,7 +95,7 @@ function buildTemplate({ id, day, ts }) {
   const evaluations = {
     oppLumen: evaluation([5, 4, 4, 4, 4], 2, 'Strong data team; mentoring program mentioned in the interview.', ts),
     oppHarborview: evaluation([4, 3, 5, 3, 3], 4, 'Great learning curve; long hours expected.', ts),
-    oppAsterfield: evaluation([3, 4, 4, 5, 4], 6, 'Stable program with rotations; less hands-on analysis.', ts),
+    oppYuheng: evaluation([3, 4, 4, 5, 4], 6, 'Stable program with rotations; less hands-on analysis.', ts),
     oppTidewater: evaluation([4, 2, 4, 3, 2], 3, 'Interesting UX research work, but I lack research methods experience.', ts),
     oppNorthbeam: evaluation([3, 4, null, null, null], 0, 'Started rating; need to check the team first.', ts),
   }
@@ -109,7 +138,7 @@ function buildTemplate({ id, day, ts }) {
         jobUrl: 'https://example.com/jobs/lumen-data-analyst-intern',
         location: 'Taipei',
         workMode: 'hybrid',
-        description: 'Support the analytics team with weekly reporting and ad-hoc analysis.',
+        description: 'Taipei office of a global analytics company. Support the analytics team with weekly reporting and ad-hoc analysis.',
         requirements: 'SQL, spreadsheet skills, basic Python. Available 3 days a week.',
         postedDate: day(-14),
         deadline: day(5),
@@ -125,6 +154,7 @@ function buildTemplate({ id, day, ts }) {
         company: 'Harborview Consulting',
         position: 'Business Analyst Intern',
         category: 'internship',
+        description: 'Global strategy consulting firm, Taipei office. Interviews are in English.',
         source: 'Company careers page',
         jobUrl: 'https://example.com/careers/harborview-ba-intern',
         location: 'Taipei',
@@ -139,17 +169,17 @@ function buildTemplate({ id, day, ts }) {
         tags: ['consulting'],
       },
       {
-        key: 'oppAsterfield',
+        key: 'oppYuheng',
         created: 8,
         updated: 2,
-        company: 'Asterfield Bank',
+        company: 'Yuheng Commercial Bank',
         position: 'Management Associate Program',
         category: 'program',
         source: 'Job fair',
-        jobUrl: 'https://example.com/programs/asterfield-ma',
+        jobUrl: 'https://example.com/programs/yuheng-ma',
         location: 'Taipei / Hsinchu',
         workMode: 'on_site',
-        description: 'Two-year rotational program across retail banking, risk, and digital.',
+        description: 'Taiwanese bank. Two-year rotational program across retail banking, risk, and digital.',
         postedDate: day(-20),
         deadline: day(12),
         status: 'applied',
@@ -165,6 +195,7 @@ function buildTemplate({ id, day, ts }) {
         category: 'internship',
         source: 'Friend referral',
         location: 'Remote',
+        description: 'Overseas design studio with a fully remote, English-speaking team.',
         workMode: 'remote',
         deadline: day(25),
         status: 'researching',
@@ -178,6 +209,7 @@ function buildTemplate({ id, day, ts }) {
         company: 'Northbeam Health',
         position: 'Junior Data Analyst',
         category: 'full_time',
+        description: 'International digital health company; Taichung data team.',
         source: 'Job board',
         jobUrl: 'https://example.com/jobs/northbeam-junior-analyst',
         location: 'Taichung',
@@ -188,12 +220,14 @@ function buildTemplate({ id, day, ts }) {
         tags: ['data', 'healthcare'],
       },
       {
-        key: 'oppKestrel',
+        key: 'oppChangying',
         created: 50,
         updated: 18,
-        company: 'Kestrel Logistics',
+        company: 'Changying Logistics',
         position: 'Operations Intern',
         category: 'internship',
+        location: 'Taoyuan',
+        description: 'Taiwanese logistics group with an airport cargo hub.',
         deadline: day(-30),
         status: 'rejected',
         appliedDate: day(-40),
@@ -201,11 +235,13 @@ function buildTemplate({ id, day, ts }) {
         tags: ['operations'],
       },
       {
-        key: 'oppClearwater',
+        key: 'oppChengfeng',
         created: 70,
         updated: 25,
-        company: 'Clearwater Energy',
+        company: 'Chengfeng Semiconductor',
         position: 'Sustainability Analyst (Part-time)',
+        location: 'Hsinchu',
+        description: 'Taiwanese chipmaker. Supports the ESG team with carbon-data reporting.',
         category: 'part_time',
         deadline: day(-45),
         status: 'offered',
@@ -214,9 +250,9 @@ function buildTemplate({ id, day, ts }) {
         tags: ['sustainability'],
       },
       {
-        key: 'oppPinecrest',
+        key: 'oppSongyue',
         created: 3,
-        company: 'Pinecrest Foundation',
+        company: 'Songyue Youth Foundation',
         position: 'Youth Program Coordinator',
         category: 'other',
         workMode: 'unknown',
@@ -316,14 +352,14 @@ function buildTemplate({ id, day, ts }) {
         tags: ['case-interview'],
       },
       {
-        key: 'rvKestrel',
+        key: 'rvChangying',
         created: 28,
         updated: 22,
         type: 'interview',
-        company: 'Kestrel Logistics',
+        company: 'Changying Logistics',
         position: 'Operations Intern',
         date: day(-28),
-        opportunityId: id('oppKestrel'),
+        opportunityId: id('oppChangying'),
         stage: 'On-site interview',
         round: 1,
         format: 'on_site',
@@ -363,7 +399,7 @@ function buildTemplate({ id, day, ts }) {
         position: 'Research Assistant Intern',
         startDate: day(-150),
         endDate: day(-90),
-        description: 'Market research firm (fictional). Worked on a consumer survey project.',
+        description: 'International market research firm (fictional), Taipei office. Worked on a consumer survey project.',
         responsibilities: ['Cleaned and coded survey responses', 'Built weekly summary tables', 'Drafted slides for client updates'],
         tools: ['Excel', 'Python', 'Google Slides'],
         skills: ['Data cleaning', 'Survey analysis'],
@@ -374,10 +410,10 @@ function buildTemplate({ id, day, ts }) {
         tags: ['research', 'automation'],
       },
       {
-        key: 'inMaple',
+        key: 'inFengting',
         created: 200,
         updated: 180,
-        company: 'Maple Street Retail',
+        company: 'Fengting Lifestyle Retail',
         position: 'Marketing Intern',
         startDate: day(-400),
         endDate: day(-340),
@@ -529,17 +565,17 @@ function buildTemplate({ id, day, ts }) {
         status: 'registered',
       },
       {
-        key: 'eeAsterfieldBriefing',
+        key: 'eeYuhengBriefing',
         created: 4,
-        title: 'Asterfield Bank management associate briefing',
-        organizer: 'Asterfield Bank',
+        title: 'Yuheng Commercial Bank management associate briefing',
+        organizer: 'Yuheng Commercial Bank',
         type: 'company_briefing',
         startDate: day(6),
         allDay: false,
         startTime: '19:00',
         endTime: '20:30',
         location: 'Online (webinar)',
-        sourceUrl: 'https://example.com/events/asterfield-briefing',
+        sourceUrl: 'https://example.com/events/yuheng-briefing',
         registrationDeadline: day(3),
         status: 'saved',
         tags: ['finance'],
@@ -560,11 +596,11 @@ function buildTemplate({ id, day, ts }) {
         notes: 'Met two UX researchers; they value usability-test write-ups.',
       },
       {
-        key: 'eeKestrelSession',
+        key: 'eeChangyingSession',
         created: 12,
         updated: 3,
-        title: 'Kestrel Logistics info session',
-        organizer: 'Kestrel Logistics',
+        title: 'Changying Logistics info session',
+        organizer: 'Changying Logistics',
         type: 'company_briefing',
         startDate: day(11),
         allDay: true,

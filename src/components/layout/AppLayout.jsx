@@ -6,6 +6,7 @@ import DataErrorScreen from '../workspace/DataErrorScreen.jsx'
 import PageErrorBoundary from './PageErrorBoundary.jsx'
 import Sidebar from './Sidebar.jsx'
 import TopBar from './TopBar.jsx'
+import { t } from '../../i18n/index.js'
 
 const NAV_ID = 'app-sidebar'
 const MOBILE_QUERY = '(max-width: 900px)'
@@ -45,8 +46,8 @@ export default function AppLayout() {
   }
 
   useEffect(() => {
-    document.title = title === 'Dashboard' ? 'Career Hub' : `${title} · Career Hub`
-  }, [title])
+    document.title = pathname === '/' ? 'Career Hub' : `${title} · Career Hub`
+  }, [pathname, title])
 
   // While the drawer is open: focus it, lock page scroll, close on Esc.
   useEffect(() => {
@@ -80,7 +81,7 @@ export default function AppLayout() {
   return (
     <div className="app-layout">
       <a className="skip-link" href="#main-content">
-        Skip to main content
+        {t('app.skipToContent')}
       </a>
 
       <Sidebar
@@ -106,7 +107,7 @@ export default function AppLayout() {
               <Suspense
                 fallback={
                   <p className="page-loading" role="status">
-                    Loading…
+                    {t('app.loading')}
                   </p>
                 }
               >

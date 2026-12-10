@@ -87,11 +87,6 @@ export function describeDeadline(deadline, today, locale = getActiveLocale()) {
   return { label: tr('deadline.inDays', { count: days }), tone: days <= 14 ? 'warning' : 'neutral' }
 }
 
-/** "1 review", "2 reviews". */
-export function pluralize(count, singular, plural = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : plural}`
-}
-
 /** ["a","b","c"] → "a, b, and c" / "a、b和c". */
 export function joinWithAnd(items, locale = getActiveLocale()) {
   return formatter(Intl.ListFormat, locale, { type: 'conjunction', style: 'long' }).format(items)

@@ -1,4 +1,5 @@
 import { formatScore } from '../../selectors/evaluation.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Priority score (0–100) or "Not evaluated". The visible number is paired
@@ -6,11 +7,11 @@ import { formatScore } from '../../selectors/evaluation.js'
  */
 export default function ScoreBadge({ score, size = 'md' }) {
   if (score === null || score === undefined) {
-    return <span className="score-badge score-badge--none">Not evaluated</span>
+    return <span className="score-badge score-badge--none">{t('common.notEvaluated')}</span>
   }
   const label = formatScore(score)
   return (
-    <span className={`score-badge score-badge--${size}`} aria-label={`Priority score ${label} out of 100`}>
+    <span className={`score-badge score-badge--${size}`} aria-label={t('common.priorityScoreAria', { score: label })}>
       <span aria-hidden="true">{label}</span>
     </span>
   )

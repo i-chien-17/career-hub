@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { addTags, removeTagAt } from './tagUtils.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Edits a string array as chips (02 §B2 TagInput fields).
@@ -14,7 +15,7 @@ import { addTags, removeTagAt } from './tagUtils.js'
 export default function TagInput({
   value = [],
   onChange,
-  placeholder = 'Type and press Enter',
+  placeholder = t('common.tagPlaceholder'),
   id,
   disabled = false,
   ...ariaProps
@@ -82,7 +83,7 @@ export default function TagInput({
                 type="button"
                 className="tag-remove"
                 onClick={() => onChange(removeTagAt(value, index))}
-                aria-label={`Remove ${tag}`}
+                aria-label={t('common.removeTag', { tag })}
                 disabled={disabled}
               >
                 <X size={12} aria-hidden="true" />

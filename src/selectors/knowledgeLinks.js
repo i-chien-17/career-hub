@@ -4,12 +4,18 @@
  * side is derived here, so both sides always show the same links.
  */
 import { formatPeriod, sortByPeriod } from './experience.js'
+import { t } from '../i18n/index.js'
 
 /** Experience collections that can be linked, in display order. */
-export const LINKABLE_EXPERIENCE = [
-  { collection: 'internships', field: 'relatedInternshipIds', noun: 'Internship', group: 'Internships' },
-  { collection: 'projects', field: 'relatedProjectIds', noun: 'Project', group: 'Projects' },
-]
+const linkable = (collection, field) => ({
+  collection,
+  field,
+  get group() {
+    return t(`lists.experienceGroups.${collection}`)
+  },
+})
+
+export const LINKABLE_EXPERIENCE = [linkable('internships', 'relatedInternshipIds'), linkable('projects', 'relatedProjectIds')]
 
 const byCollection = Object.fromEntries(LINKABLE_EXPERIENCE.map((entry) => [entry.collection, entry]))
 

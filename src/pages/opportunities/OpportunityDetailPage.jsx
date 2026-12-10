@@ -30,6 +30,7 @@ import { describeDeadline, formatDate, formatTimestamp } from '../../utils/forma
 import ReviewFormModal from '../experience/ReviewFormModal.jsx'
 import EvaluationSection from './EvaluationSection.jsx'
 import OpportunityFormModal from './OpportunityFormModal.jsx'
+import { t } from '../../i18n/index.js'
 
 export default function OpportunityDetailPage() {
   const { id } = useParams()
@@ -44,15 +45,15 @@ export default function OpportunityDetailPage() {
   if (!opportunity) {
     return (
       <>
-        <PageHeader title="Opportunity Details" />
+        <PageHeader title={t('opportunities.detail.title')} />
         <div className="card">
           <EmptyState
             icon={FileSearch}
-            title="Opportunity not found"
-            description="It may have been deleted, or it belongs to the other workspace."
+            title={t('opportunities.detail.notFound')}
+            description={t('detail.notFoundText')}
             action={
               <Link className="btn btn--secondary btn--md" to="/opportunities">
-                Back to Opportunities
+                {t('opportunities.detail.back')}
               </Link>
             }
           />
@@ -77,7 +78,7 @@ export default function OpportunityDetailPage() {
     <>
       <Link className="back-link" to="/opportunities">
         <ArrowLeft size={16} aria-hidden="true" />
-        Opportunities
+        {t('opportunities.title')}
       </Link>
 
       <PageHeader
@@ -86,10 +87,10 @@ export default function OpportunityDetailPage() {
         actions={
           <>
             <Button icon={Pencil} onClick={() => setEditing('details')}>
-              Edit
+              {t('common.edit')}
             </Button>
             <Button variant="danger" icon={Trash2} onClick={() => setDeleting(true)}>
-              Delete
+              {t('common.delete')}
             </Button>
           </>
         }
@@ -102,58 +103,58 @@ export default function OpportunityDetailPage() {
         />
         <span>{getLabel(OPPORTUNITY_CATEGORIES, opportunity.category)}</span>
         <span className="detail-summary-score">
-          Priority <ScoreBadge score={score} size="sm" />
+          {t('opportunities.detail.priority')} <ScoreBadge score={score} size="sm" />
         </span>
         {opportunity.deadline && (
           <span>
-            Deadline {formatDate(opportunity.deadline)}
+            {t('opportunities.detail.deadline', { date: formatDate(opportunity.deadline) })}
             {deadlineHint && (
               <span className={`deadline-hint deadline-hint--${deadlineHint.tone}`}> · {deadlineHint.label}</span>
             )}
           </span>
         )}
-        {opportunity.jobUrl && <ExternalLink href={opportunity.jobUrl}>Job posting</ExternalLink>}
+        {opportunity.jobUrl && <ExternalLink href={opportunity.jobUrl}>{t('opportunities.detail.jobPosting')}</ExternalLink>}
       </div>
 
       <div className="detail-layout">
         <section className="card detail-section" aria-labelledby="job-info">
           <h2 id="job-info" className="section-title">
-            Job information
+            {t('opportunities.detail.jobInfo')}
           </h2>
           <DetailList
             items={[
-              { label: 'Location', value: opportunity.location },
-              { label: 'Work mode', value: getLabel(WORK_MODES, opportunity.workMode) },
-              { label: 'Source', value: opportunity.source },
+              { label: t('fields.common.location'), value: opportunity.location },
+              { label: t('fields.opportunities.workMode'), value: getLabel(WORK_MODES, opportunity.workMode) },
+              { label: t('fields.common.source'), value: opportunity.source },
               {
-                label: 'Source URL',
+                label: t('fields.common.sourceUrl'),
                 value: opportunity.sourceUrl && <ExternalLink href={opportunity.sourceUrl} />,
               },
               {
-                label: 'Job URL',
+                label: t('fields.opportunities.jobUrl'),
                 value: opportunity.jobUrl && <ExternalLink href={opportunity.jobUrl} />,
               },
-              { label: 'Posted date', value: formatDate(opportunity.postedDate) },
-              { label: 'Deadline', value: formatDate(opportunity.deadline) },
-              { label: 'Description', value: opportunity.description, wide: true },
-              { label: 'Requirements', value: opportunity.requirements, wide: true },
+              { label: t('fields.opportunities.postedDate'), value: formatDate(opportunity.postedDate) },
+              { label: t('fields.opportunities.deadline'), value: formatDate(opportunity.deadline) },
+              { label: t('fields.common.description'), value: opportunity.description, wide: true },
+              { label: t('fields.opportunities.requirements'), value: opportunity.requirements, wide: true },
             ]}
           />
         </section>
 
         <section className="card detail-section" aria-labelledby="application-info">
           <h2 id="application-info" className="section-title">
-            Application
+            {t('opportunities.form.application')}
           </h2>
           <DetailList
             items={[
-              { label: 'Applied date', value: formatDate(opportunity.appliedDate) },
+              { label: t('fields.opportunities.appliedDate'), value: formatDate(opportunity.appliedDate) },
               {
-                label: 'Resume version',
+                label: t('fields.common.resumeVersionId'),
                 value: resume && <Link to={`/experience?tab=resumes&resume=${resume.id}`}>{resume.name}</Link>,
               },
-              { label: 'Cover letter notes', value: opportunity.coverLetterNotes, wide: true },
-              { label: 'Result', value: opportunity.result, wide: true },
+              { label: t('fields.opportunities.coverLetterNotes'), value: opportunity.coverLetterNotes, wide: true },
+              { label: t('fields.opportunities.result'), value: opportunity.result, wide: true },
             ]}
           />
         </section>
@@ -162,12 +163,12 @@ export default function OpportunityDetailPage() {
 
         <section className="card detail-section" aria-labelledby="notes-info">
           <h2 id="notes-info" className="section-title">
-            Notes and tags
+            {t('opportunities.detail.notesAndTags')}
           </h2>
           <DetailList
             items={[
-              { label: 'Notes', value: opportunity.notes, wide: true },
-              { label: 'Tags', value: opportunity.tags.length > 0 && <TagList tags={opportunity.tags} />, wide: true },
+              { label: t('fields.common.notes'), value: opportunity.notes, wide: true },
+              { label: t('fields.common.tags'), value: opportunity.tags.length > 0 && <TagList tags={opportunity.tags} />, wide: true },
             ]}
           />
         </section>
@@ -175,10 +176,10 @@ export default function OpportunityDetailPage() {
         <section className="card detail-section" aria-labelledby="related-reviews">
           <div className="section-heading-row">
             <h2 id="related-reviews" className="section-title">
-              Related reviews
+              {t('opportunities.detail.relatedReviews')}
             </h2>
             <Button size="sm" icon={Plus} onClick={() => setAddingReview(true)}>
-              Add Interview Review
+              {t('opportunities.detail.addInterviewReview')}
             </Button>
           </div>
           {reviews.length ? (
@@ -186,7 +187,7 @@ export default function OpportunityDetailPage() {
               {reviews.map((review) => (
                 <li key={review.id}>
                   <Link className="related-title" to={`/experience?tab=reviews&review=${review.id}`}>
-                    {getLabel(REVIEW_TYPES, review.type)} review
+                    {t('opportunities.detail.reviewLink', { type: getLabel(REVIEW_TYPES, review.type) })}
                     {describeInterviewStage(review) ? ` · ${describeInterviewStage(review)}` : ''}
                   </Link>
                   <span className="text-muted">{formatDate(review.date)}</span>
@@ -194,13 +195,16 @@ export default function OpportunityDetailPage() {
               ))}
             </ul>
           ) : (
-            <EmptyState compact icon={MessagesSquare} title="No linked reviews" description="Interview reviews linked to this opportunity will appear here." />
+            <EmptyState compact icon={MessagesSquare} 
+              title={t('opportunities.detail.noReviewsTitle')}
+              description={t('opportunities.detail.noReviewsText')}
+            />
           )}
         </section>
 
         <section className="card detail-section" aria-labelledby="related-events">
           <h2 id="related-events" className="section-title">
-            Related calendar events
+            {t('opportunities.detail.relatedEvents')}
           </h2>
           {events.length ? (
             <ul className="related-list">
@@ -218,13 +222,16 @@ export default function OpportunityDetailPage() {
               ))}
             </ul>
           ) : (
-            <EmptyState compact icon={CalendarDays} title="No linked events" description="Calendar events linked to this opportunity will appear here." />
+            <EmptyState compact icon={CalendarDays} 
+              title={t('opportunities.detail.noEventsTitle')}
+              description={t('opportunities.detail.noEventsText')}
+            />
           )}
         </section>
       </div>
 
       <p className="record-timestamps text-muted">
-        Added {formatTimestamp(opportunity.createdAt)} · Last updated {formatTimestamp(opportunity.updatedAt)}
+        {t('detail.timestamps', { created: formatTimestamp(opportunity.createdAt), updated: formatTimestamp(opportunity.updatedAt) })}
       </p>
 
       {editing && (
@@ -247,7 +254,6 @@ export default function OpportunityDetailPage() {
         open={deleting}
         collection="opportunities"
         record={opportunity}
-        recordNoun="opportunity"
         recordLabel={opportunityLabel(opportunity)}
         onCancel={() => setDeleting(false)}
         onDeleted={() => navigate('/opportunities', { replace: true })}

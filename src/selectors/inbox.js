@@ -3,11 +3,9 @@
  * Archived items are hidden unless the "archived" view is chosen.
  */
 import { INBOX_TYPES } from '../data/schema.js'
+import { option } from '../i18n/index.js'
 
-export const INBOX_VIEWS = [
-  { key: 'inbox', label: 'Inbox' },
-  { key: 'archived', label: 'Archived' },
-]
+export const INBOX_VIEWS = [option('inbox', 'lists.inboxView.inbox', { key: 'inbox' }), option('archived', 'lists.inboxView.archived', { key: 'archived' })]
 
 export const DEFAULT_INBOX_QUERY = { view: 'inbox', q: '', type: '' }
 

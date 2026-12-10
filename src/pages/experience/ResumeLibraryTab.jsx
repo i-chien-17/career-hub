@@ -17,8 +17,9 @@ import { getResumeUsage } from '../../selectors/experience.js'
 import { opportunityLabel } from '../../selectors/opportunities.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { compareDateStrings } from '../../utils/date.js'
-import { formatDate, formatTimestamp, pluralize } from '../../utils/format.js'
+import { formatDate, formatTimestamp } from '../../utils/format.js'
 import ResumeVersionFormModal from './ResumeVersionFormModal.jsx'
+import { t } from '../../i18n/index.js'
 
 /**
  * Resume Library (03 §3.4): the only place to edit and delete resume
@@ -46,7 +47,7 @@ export default function ResumeLibraryTab() {
   const columns = [
     {
       key: 'name',
-      header: 'Version name',
+      header: t('fields.resumeVersions.name'),
       primary: true,
       render: (r) => (
         <button type="button" className="link-button record-link" onClick={() => dialogs.openView(r)}>
@@ -54,22 +55,27 @@ export default function ResumeLibraryTab() {
         </button>
       ),
     },
-    { key: 'targetRole', header: 'Target role' },
-    { key: 'updatedDate', header: 'Last revised', render: (r) => formatDate(r.updatedDate) || <span className="text-muted">—</span> },
-    { key: 'file', header: 'File', render: (r) => <ResumeFile resume={r} /> },
+    { key: 'targetRole', header: t('fields.resumeVersions.targetRole') },
+    { key: 'updatedDate', header: t('resumes.lastRevised'), render: (r) => formatDate(r.updatedDate) || <span className="text-muted">—</span> },
+    { key: 'file', header: t('resumes.file'), render: (r) => <ResumeFile resume={r} /> },
     {
       key: 'notes',
-      header: 'Notes',
+      header: t('fields.common.notes'),
       render: (r) => (r.notes ? <span className="cell-clamp">{r.notes}</span> : <span className="text-muted">—</span>),
     },
     {
       key: 'usage',
-      header: 'Used by',
-      render: (r) => (usage[r.id] ? pluralize(usage[r.id], 'opportunity', 'opportunities') : <span className="text-muted">Not used</span>),
+      header: t('resumes.usedBy'),
+      render: (r) =>
+        usage[r.id] ? (
+          t('records.count.opportunities', { count: usage[r.id] })
+        ) : (
+          <span className="text-muted">{t('resumes.notUsed')}</span>
+        ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: t('listPage.columns.actions'),
       actions: true,
       render: (r) => (
         <RowActions recordLabel={r.name} onView={() => dialogs.openView(r)} onEdit={() => dialogs.openEdit(r)} onDelete={() => dialogs.openDelete(r)} />
@@ -81,23 +87,23 @@ export default function ResumeLibraryTab() {
 
   return (
     <TabSection
-      title="Resume Library"
-      description="Keep track of resume versions and which applications used them."
-      addLabel="Add Resume Version"
+      title={t('experience.tabs.resumes')}
+      description={t('resumes.description')}
+      addLabel={t('resumes.add')}
       onAdd={dialogs.openCreate}
     >
       <RecordList
         columns={columns}
         rows={rows}
-        caption="Resume versions"
+        caption={t('resumes.caption')}
         emptyState={
           <EmptyState
             icon={FileText}
-            title="No resume versions yet"
-            description="Add a version to select it when you apply for an opportunity."
+            title={t('resumes.emptyTitle')}
+            description={t('resumes.emptyText')}
             action={
               <Button variant="primary" icon={Plus} onClick={dialogs.openCreate}>
-                Add Resume Version
+                {t('resumes.add')}
               </Button>
             }
           />
@@ -107,7 +113,7 @@ export default function ResumeLibraryTab() {
       <RecordViewModal
         record={viewing}
         title={viewing?.name}
-        description={viewing ? [viewing.targetRole, viewing.updatedDate && `Revised ${formatDate(viewing.updatedDate)}`].filter(Boolean).join(' · ') : undefined}
+        description={viewing ? [viewing.targetRole, viewing.updatedDate && t('resumes.revised', { date: formatDate(viewing.updatedDate) })].filter(Boolean).join(' · ') : undefined}
         onClose={dialogs.closeView}
         onEdit={dialogs.openEdit}
         onDelete={dialogs.openDelete}
@@ -121,7 +127,6 @@ export default function ResumeLibraryTab() {
         open={Boolean(dialogs.deleting)}
         collection="resumeVersions"
         record={dialogs.deleting}
-        recordNoun="resume version"
         recordLabel={dialogs.deleting?.name}
         onCancel={dialogs.closeDelete}
         onDeleted={dialogs.closeDelete}
@@ -135,16 +140,16 @@ function ResumeDetails({ resume, opportunities }) {
     <>
       <DetailList
         items={[
-          { label: 'Target role', value: resume.targetRole },
-          { label: 'Last revised', value: formatDate(resume.updatedDate) },
-          { label: 'File', value: (resume.fileName || resume.externalUrl) && <ResumeFile resume={resume} /> },
-          { label: 'Last updated', value: formatTimestamp(resume.updatedAt) },
-          { label: 'Notes', value: resume.notes, wide: true },
+          { label: t('fields.resumeVersions.targetRole'), value: resume.targetRole },
+          { label: t('resumes.lastRevised'), value: formatDate(resume.updatedDate) },
+          { label: t('resumes.file'), value: (resume.fileName || resume.externalUrl) && <ResumeFile resume={resume} /> },
+          { label: t('listPage.columns.lastUpdated'), value: formatTimestamp(resume.updatedAt) },
+          { label: t('fields.common.notes'), value: resume.notes, wide: true },
         ]}
       />
       <section className="linked-records linked-records--modal" aria-labelledby="resume-usage">
         <h3 id="resume-usage" className="section-title">
-          Used by {pluralize(opportunities.length, 'opportunity', 'opportunities')}
+          {t('resumes.usedByCount', { count: opportunities.length })}
         </h3>
         {opportunities.length ? (
           <ul className="related-list">
@@ -158,7 +163,7 @@ function ResumeDetails({ resume, opportunities }) {
             ))}
           </ul>
         ) : (
-          <EmptyState compact icon={Briefcase} title="Not used yet" description="Select this version in an opportunity's Application section." />
+          <EmptyState compact icon={Briefcase} title={t('resumes.notUsedTitle')} description={t('resumes.notUsedText')} />
         )}
       </section>
     </>

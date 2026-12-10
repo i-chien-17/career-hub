@@ -1,11 +1,12 @@
 import { useId } from 'react'
+import { t } from '../../i18n/index.js'
 
 /**
  * Compact select for list filters. The first option ("All …") has value "";
  * pass allLabel={null} to omit it (e.g. a sort selector).
  * options: [{ value, label }]; `onChange` receives the string value.
  */
-export default function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
+export default function FilterSelect({ label, value, onChange, options, allLabel = t('common.all') }) {
   const id = useId()
   return (
     <div className="filter-select">

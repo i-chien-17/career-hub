@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from '../utils/date.js'
-import { buildDemoWorkspace } from './demoData.js'
+import { setActiveLocale } from '../i18n/index.js'
+import { LOCALES } from '../i18n/locales.js'
+import { buildDemoWorkspace, listDemoRecordKeys } from './demoData.js'
 import { isEvaluationComplete } from './evaluation.js'
 import { COLLECTIONS, TERMINAL_STATUSES } from './schema.js'
 import { validateWorkspace } from './validators.js'
@@ -100,6 +102,95 @@ describe('buildDemoWorkspace', () => {
   it('uses only fictional example.com URLs', () => {
     const urls = JSON.stringify(demo).match(/https?:\/\/[^"]+/g) ?? []
     expect(urls.length).toBeGreaterThan(0)
+    for (const url of urls) expect(new URL(url).hostname).toBe('example.com')
+  })
+})
+
+describe('bilingual Demo (V0.3 P2)', () => {
+  const build = (locale) => {
+    let n = 0
+    return buildDemoWorkspace({ now: NOW, today: TODAY, locale, createId: () => `id-${++n}` })
+  }
+  const en = build('en')
+  const zh = build('zh-TW')
+  const pack = LOCALES['zh-TW'].demo
+  const keys = listDemoRecordKeys()
+
+  it('zh-TW Demo passes full validation', () => {
+    const result = validateWorkspace(zh)
+    expect(result.errors).toEqual([])
+    expect(result.ok).toBe(true)
+  })
+
+  it('defaults to the active language', () => {
+    expect(buildDemoWorkspace({ now: NOW, today: TODAY }).opportunities[0].position).toBe('Data Analyst Intern')
+    setActiveLocale('zh-TW')
+    try {
+      expect(buildDemoWorkspace({ now: NOW, today: TODAY }).opportunities[0].position).toBe('資料分析實習生')
+    } finally {
+      setActiveLocale('en')
+    }
+  })
+
+  it('keeps the same records, ids, dates, statuses, ratings, and links in both languages', () => {
+    for (const collection of COLLECTIONS) {
+      expect(zh[collection].length, collection).toBe(en[collection].length)
+      zh[collection].forEach((record, index) => {
+        const base = en[collection][index]
+        expect(Object.keys(record).sort(), `${collection} ${index}`).toEqual(Object.keys(base).sort())
+        for (const [field, value] of Object.entries(base)) {
+          const isText = typeof value === 'string' || (Array.isArray(value) && value.every((v) => typeof v === 'string'))
+          const isStructural = /(^id$|Id$|Ids$|Date$|At$|^date$|^status$|^type$|^category$|Rating$|^workMode$|^format$|^round$|^allDay$|Time$|Url$|^url$|^readStatus$|^publishStatus$)/.test(field)
+          if (!isText || isStructural) {
+            // Projects keep a free-text category; everything else in this list is structural.
+            if (collection === 'projects' && field === 'category') continue
+            expect(record[field], `${collection}[${index}].${field}`).toEqual(value)
+          }
+        }
+      })
+    }
+    expect(zh.settings).toEqual(en.settings)
+  })
+
+  it('only overrides records and fields that exist, and applies every override', () => {
+    for (const [key, fields] of Object.entries(pack.records)) {
+      const collection = Object.keys(keys).find((c) => keys[c].includes(key))
+      expect(collection, `unknown Demo record key ${key}`).toBeDefined()
+      const record = zh[collection][keys[collection].indexOf(key)]
+      for (const [field, value] of Object.entries(fields)) {
+        expect(Object.hasOwn(record, field), `${key}.${field}`).toBe(true)
+        expect(record[field], `${key}.${field}`).toEqual(value)
+      }
+    }
+  })
+
+  it('translates tags consistently and keeps unmapped tags', () => {
+    const tags = new Set(COLLECTIONS.flatMap((c) => zh[c].flatMap((r) => r.tags ?? [])))
+    expect(tags.has('資料')).toBe(true)
+    expect(tags.has('data')).toBe(false)
+    expect(tags.has('sql')).toBe(true) // not in the map: kept as written
+    for (const english of Object.keys(pack.tags)) expect(tags.has(english), english).toBe(false)
+  })
+
+  it('mixes Taiwanese and international companies (外商 keep English names, 台商 use Chinese in zh-TW)', () => {
+    const han = /[一-鿿]/
+    const zhCompanies = zh.opportunities.map((o) => o.company)
+    const taiwanese = zhCompanies.filter((name) => han.test(name))
+    const international = zhCompanies.filter((name) => !han.test(name))
+    expect(taiwanese.length).toBeGreaterThanOrEqual(3)
+    expect(international.length).toBeGreaterThanOrEqual(3)
+    expect(taiwanese).toEqual(expect.arrayContaining(['玉衡商業銀行', '澄峰半導體']))
+    expect(international).toEqual(expect.arrayContaining(['Lumen Data Co.', 'Harborview Consulting']))
+    // English Demo uses the English names of the same companies.
+    expect(en.opportunities.every((o) => !han.test(o.company))).toBe(true)
+    // International companies keep the same name in both languages.
+    zh.opportunities.forEach((o, i) => {
+      if (!han.test(o.company)) expect(o.company).toBe(en.opportunities[i].company)
+    })
+  })
+
+  it('stays fictional: only example.com URLs', () => {
+    const urls = JSON.stringify(zh).match(/https?:\/\/[^"]+/g) ?? []
     for (const url of urls) expect(new URL(url).hostname).toBe('example.com')
   })
 })

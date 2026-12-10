@@ -4,13 +4,14 @@ import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { ENTERPRISE_EVENT_STATUSES, ENTERPRISE_EVENT_TYPES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
 import { useSaveRecord } from '../../hooks/useSaveRecord.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Add / edit enterprise event (V0.2 §3.3). Render only while open.
  * Date and time rules match calendar events; values are stored as entered.
  */
 export default function EnterpriseEventFormModal({ record, onClose }) {
-  const save = useSaveRecord('enterpriseEvents', 'event')
+  const save = useSaveRecord('enterpriseEvents')
   const form = useRecordForm('enterpriseEvents', record)
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
@@ -18,25 +19,25 @@ export default function EnterpriseEventFormModal({ record, onClose }) {
   return (
     <RecordFormModal
       open
-      title={editing ? 'Edit Enterprise Event' : 'Add Enterprise Event'}
-      description="Fields marked * are required."
+      title={editing ? t('events.edit') : t('events.addFull')}
+      description={t('forms.requiredNote')}
       form={form}
       editing={editing}
       onSubmit={() => save(form, record) && onClose()}
       onClose={onClose}
     >
       <fieldset className="form-section">
-        <legend className="form-section-title">Event</legend>
+        <legend className="form-section-title">{t('events.form.section')}</legend>
         <div className="form-grid">
-          <FormField label="Title" required error={errors.title} className="form-field--wide">
+          <FormField label={t('fields.common.title')} required error={errors.title} className="form-field--wide">
             <input className="input" autoComplete="off" {...bind('title')} />
           </FormField>
-          <FormField label="Company or organizer" error={errors.organizer}>
+          <FormField label={t('fields.enterpriseEvents.organizer')} error={errors.organizer}>
             <input className="input" autoComplete="off" {...bind('organizer')} />
           </FormField>
-          <FormField label="Event type" required error={errors.type}>
+          <FormField label={t('fields.enterpriseEvents.type')} required error={errors.type}>
             <select className="select" {...bind('type')}>
-              <option value="">Select a type</option>
+              <option value="">{t('forms.selectType')}</option>
               {ENTERPRISE_EVENT_TYPES.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -44,7 +45,7 @@ export default function EnterpriseEventFormModal({ record, onClose }) {
               ))}
             </select>
           </FormField>
-          <FormField label="Status" error={errors.status}>
+          <FormField label={t('fields.common.status')} error={errors.status}>
             <select className="select" {...bind('status')}>
               {ENTERPRISE_EVENT_STATUSES.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -53,33 +54,35 @@ export default function EnterpriseEventFormModal({ record, onClose }) {
               ))}
             </select>
           </FormField>
-          <FormField label="Registration deadline" hint="Shown on the calendar." error={errors.registrationDeadline}>
+          <FormField
+            label={t('fields.enterpriseEvents.registrationDeadline')}
+            hint={t('events.form.registrationHint')} error={errors.registrationDeadline}>
             <input className="input" type="date" {...bind('registrationDeadline')} />
           </FormField>
         </div>
       </fieldset>
 
       <fieldset className="form-section">
-        <legend className="form-section-title">Date and time</legend>
+        <legend className="form-section-title">{t('forms.sections.dateTime')}</legend>
         <div className="form-grid">
-          <FormField label="Start date" required error={errors.startDate}>
+          <FormField label={t('fields.common.startDate')} required error={errors.startDate}>
             <input className="input" type="date" {...bind('startDate')} />
           </FormField>
-          <FormField label="End date" hint="Leave empty for a one-day event." error={errors.endDate}>
+          <FormField label={t('fields.common.endDate')} hint={t('forms.oneDayHint')} error={errors.endDate}>
             <input className="input" type="date" {...bind('endDate')} />
           </FormField>
           <div className="form-field form-field--wide">
             <label className="checkbox">
               <input type="checkbox" name="allDay" checked={values.allDay} onChange={(event) => setField('allDay', event.target.checked)} />
-              <span>All day</span>
+              <span>{t('fields.common.allDay')}</span>
             </label>
           </div>
           {!values.allDay && (
             <>
-              <FormField label="Start time" required error={errors.startTime}>
+              <FormField label={t('fields.common.startTime')} required error={errors.startTime}>
                 <input className="input" type="time" {...bind('startTime')} />
               </FormField>
-              <FormField label="End time" hint="Optional." error={errors.endTime}>
+              <FormField label={t('fields.common.endTime')} hint={t('forms.optionalHint')} error={errors.endTime}>
                 <input className="input" type="time" {...bind('endTime')} />
               </FormField>
             </>
@@ -88,18 +91,20 @@ export default function EnterpriseEventFormModal({ record, onClose }) {
       </fieldset>
 
       <fieldset className="form-section">
-        <legend className="form-section-title">Details</legend>
+        <legend className="form-section-title">{t('forms.sections.details')}</legend>
         <div className="form-grid">
-          <FormField label="Location" hint="Address, venue, or online" error={errors.location}>
+          <FormField label={t('fields.common.location')} hint={t('events.form.locationHint')} error={errors.location}>
             <input className="input" {...bind('location')} />
           </FormField>
-          <FormField label="Source URL" hint="http or https only." error={errors.sourceUrl}>
+          <FormField label={t('fields.common.sourceUrl')} hint={t('forms.httpOnlyHint')} error={errors.sourceUrl}>
             <input className="input" type="url" inputMode="url" placeholder="https://" {...bind('sourceUrl')} />
           </FormField>
-          <FormField label="Notes" hint="Preparation before the event, or your reflection afterwards." error={errors.notes} className="form-field--wide">
+          <FormField
+            label={t('fields.common.notes')}
+            hint={t('events.form.notesHint')} error={errors.notes} className="form-field--wide">
             <textarea className="textarea" rows={3} {...bind('notes')} />
           </FormField>
-          <FormField label="Tags" hint="Press Enter or comma to add a tag." error={errors.tags} className="form-field--wide">
+          <FormField label={t('fields.common.tags')} hint={t('forms.tagsHint')} error={errors.tags} className="form-field--wide">
             <TagInput value={values.tags} onChange={(tags) => setField('tags', tags)} />
           </FormField>
         </div>

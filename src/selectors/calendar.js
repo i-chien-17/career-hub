@@ -8,6 +8,7 @@ import { isTerminalStatus } from '../data/schema.js'
 import { addDays, compareDateStrings, isValidDateString } from '../utils/date.js'
 import { formatMonthYear } from '../utils/format.js'
 import { opportunityLabel } from './opportunities.js'
+import { t } from '../i18n/index.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -219,6 +220,6 @@ export function itemStatus(item) {
 
 /** "All day", "10:00", or "10:00–11:30". */
 export function formatItemTime(item) {
-  if (item.allDay || !item.startTime) return 'All day'
+  if (item.allDay || !item.startTime) return t('time.allDay')
   return item.endTime ? `${item.startTime}–${item.endTime}` : item.startTime
 }

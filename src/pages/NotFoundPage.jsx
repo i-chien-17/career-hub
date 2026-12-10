@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import PageHeader from '../components/layout/PageHeader.jsx'
+import { t } from '../i18n/index.js'
 
 export default function NotFoundPage() {
   return (
     <>
-      <PageHeader title="Page not found" description="The page you are looking for does not exist." />
+      <PageHeader title={t('notFoundPage.title')} description={t('notFoundPage.description')} />
       <p>
-        <Link to="/">Go to Dashboard</Link>
+        <Link to="/">{t('notFoundPage.goToDashboard')}</Link>
       </p>
     </>
   )

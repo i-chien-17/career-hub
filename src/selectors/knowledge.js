@@ -3,21 +3,16 @@
  * (03 §3.3, 02 §A3).
  */
 import { KNOWLEDGE_CATEGORIES, READ_STATUSES } from '../data/schema.js'
+import { option, t } from '../i18n/index.js'
 
 export const KNOWLEDGE_SORT_OPTIONS = [
-  { value: 'added', label: 'Recently added' },
-  { value: 'updated', label: 'Recently updated' },
-  { value: 'title', label: 'Title (A–Z)' },
+  option('added', 'lists.sort.added'),
+  option('updated', 'lists.sort.updated'),
+  option('title', 'lists.sort.title'),
 ]
 
-/** Short tab labels for the category quick tabs (03 §3.3 wireframe). */
-export const KNOWLEDGE_TAB_LABELS = {
-  article: 'Articles',
-  industry_research: 'Industry',
-  role_knowledge: 'Roles',
-  skill_note: 'Skills',
-  career_insight: 'Insights',
-}
+/** Short tab label for a category quick tab (03 §3.3 wireframe). */
+export const knowledgeTabLabel = (category) => t(`lists.knowledgeTabs.${category}`)
 
 /**
  * role / skill / tag hold one exact value (case-insensitive), set by

@@ -11,6 +11,7 @@
  * format only on the next deliberate save.
  */
 import { createDefaultSettings, SCHEMA_VERSION } from './schema.js'
+import { t } from '../i18n/index.js'
 
 /** Collections introduced by schema 2. */
 const V2_COLLECTIONS = ['enterpriseEvents', 'inboxItems']
@@ -39,18 +40,18 @@ export const MIGRATIONS = [
  */
 export function migrateWorkspace(data) {
   if (data === null || typeof data !== 'object' || Array.isArray(data)) {
-    return { ok: false, code: 'invalid_root', message: 'The data is not a Career Hub workspace object.' }
+    return { ok: false, code: 'invalid_root', message: t('dataFormat.notWorkspace') }
   }
 
   let version = data.schemaVersion
   if (!Number.isInteger(version) || version < 1) {
-    return { ok: false, code: 'unsupported_version', message: `Unknown schema version: ${JSON.stringify(version)}.` }
+    return { ok: false, code: 'unsupported_version', message: t('dataFormat.unknownVersion', { version: JSON.stringify(version) }) }
   }
   if (version > SCHEMA_VERSION) {
     return {
       ok: false,
       code: 'unsupported_version',
-      message: `This data was created by a newer version of Career Hub (schema ${version}). This app supports schema ${SCHEMA_VERSION}.`,
+      message: t('dataFormat.newerVersion', { version, supported: SCHEMA_VERSION }),
     }
   }
 
@@ -58,7 +59,7 @@ export function migrateWorkspace(data) {
   while (version < SCHEMA_VERSION) {
     const step = MIGRATIONS.find((migration) => migration.from === version)
     if (!step) {
-      return { ok: false, code: 'unsupported_version', message: `No migration from schema ${version}.` }
+      return { ok: false, code: 'unsupported_version', message: t('dataFormat.noMigration', { version }) }
     }
     current = step.migrate(current)
     version = step.to

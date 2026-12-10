@@ -1,0 +1,40 @@
+/** Enterprise Events list, detail, and form. */
+export default {
+  events: {
+    title: 'Enterprise Events',
+    description: 'Briefings, career fairs, company visits, and workshops. They also appear on the calendar.',
+    add: 'Add Event',
+    addFull: 'Add Enterprise Event',
+    edit: 'Edit Enterprise Event',
+    tipTitle: 'Enterprise events and the calendar',
+    tipBody:
+      'Events you add here, and their registration deadlines, show up on the Career Calendar automatically. Use your notes for preparation before the event and your reflection afterwards.',
+    searchLabel: 'Search events',
+    searchPlaceholder: 'Search title, organizer, location, or notes…',
+    allDates: 'All dates',
+    organizer: 'Organizer',
+    allOrganizers: 'All organizers',
+    allTypes: 'All types',
+    allStatuses: 'All statuses',
+    caption: 'Enterprise events',
+    columns: { event: 'Event', type: 'Type' },
+    emptyTitle: 'No enterprise events yet',
+    emptyText: 'Add a company briefing, career fair, or workshop you plan to attend.',
+    noMatchTitle: 'No matching events',
+    statusFor: 'Status for {title}',
+    markedAs: 'Marked as {status}.',
+    gone: 'This event no longer exists.',
+    form: {
+      section: 'Event',
+      registrationHint: 'Shown on the calendar.',
+      locationHint: 'Address, venue, or online',
+      notesHint: 'Preparation before the event, or your reflection afterwards.',
+    },
+    detail: {
+      title: 'Event Details',
+      notFound: 'Event not found',
+      back: 'Back to Enterprise Events',
+      viewInCalendar: 'View in calendar',
+    },
+  },
+}

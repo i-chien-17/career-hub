@@ -6,15 +6,21 @@ import InternshipsTab from './InternshipsTab.jsx'
 import ProjectsTab from './ProjectsTab.jsx'
 import ResumeLibraryTab from './ResumeLibraryTab.jsx'
 import ReviewsTab from './ReviewsTab.jsx'
+import { t } from '../../i18n/index.js'
 
 /** Tab order and URL keys (03 §3.4). */
 const EXPERIENCE_TABS = [
-  { key: 'internships', label: 'Internships' },
-  { key: 'projects', label: 'Projects' },
-  { key: 'reviews', label: 'Reviews' },
-  { key: 'resumes', label: 'Resume Library' },
-  { key: 'profile', label: 'Career Profile' },
-]
+  { key: 'internships' },
+  { key: 'projects' },
+  { key: 'reviews' },
+  { key: 'resumes' },
+  { key: 'profile' },
+].map((tab) => ({
+  ...tab,
+  get label() {
+    return t(`experience.tabs.${tab.key}`)
+  },
+}))
 const DEFAULT_TAB = 'internships'
 
 export default function ExperiencePage() {
@@ -26,14 +32,14 @@ export default function ExperiencePage() {
   return (
     <>
       <PageHeader
-        title="Experience Hub"
-        description="Internships, projects, reviews, resume versions, and career profile links."
+        title={t('experience.title')}
+        description={t('experience.description')}
       />
       <Tabs
         tabs={EXPERIENCE_TABS}
         activeKey={activeTab}
         idPrefix="experience"
-        label="Experience sections"
+        label={t('experience.sections')}
         onChange={(tab) => setSearchParams(tab === DEFAULT_TAB ? {} : { tab }, { replace: true })}
       />
       <div role="tabpanel" id="experience-panel" aria-labelledby={`experience-tab-${activeTab}`} className="tab-panel">

@@ -11,9 +11,9 @@ import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { copyText } from '../../utils/clipboard.js'
 import { PublishFields } from './ReviewFormModal.jsx'
+import { t } from '../../i18n/index.js'
 
 const PUBLISH_FIELDS = ['publishStatus', 'publishPlatform', 'publishUrl', 'publishedDate']
-const REMINDER = 'Before sharing, remove confidential company information, client data, and any non-public information.'
 
 /**
  * Prepare for Publishing, V0.1 minimal (03 §3.4, 02 §B7.1):
@@ -54,13 +54,13 @@ export default function PreparePublishingModal({ review, onClose }) {
 
   const handleCopy = async () => {
     if (await copyText(copy)) {
-      showToast({ message: 'Copied to clipboard.' })
+      showToast({ message: t('publishing.copied') })
       return
     }
     // Fallback: select the text so the user can copy it manually.
     textareaRef.current?.focus()
     textareaRef.current?.select()
-    showToast({ type: 'info', message: 'Copy is not available here. The text is selected — press Ctrl+C (Cmd+C on Mac).' })
+    showToast({ type: 'info', message: t('publishing.copyUnavailable') })
   }
 
   const handleSave = (event) => {
@@ -68,12 +68,12 @@ export default function PreparePublishingModal({ review, onClose }) {
     // Only the publish fields are sent, so the review's notes stay exactly as saved.
     const result = updateRecord('reviews', review.id, values)
     if (result.ok) {
-      showToast({ message: result.changed ? 'Publishing details saved.' : 'No changes to save.' })
+      showToast({ message: result.changed ? t('publishing.saved') : t('saveRecord.noChanges') })
       onClose()
       return
     }
     if (result.notFound) {
-      setMessage('This review was deleted in another tab, so publishing details can no longer be saved.')
+      setMessage(t('publishing.deletedElsewhere'))
       return
     }
     setErrors(errorsByField(result.errors ?? [], localizeError))
@@ -85,15 +85,15 @@ export default function PreparePublishingModal({ review, onClose }) {
     <Modal
       open
       onClose={onClose}
-      title="Prepare for Publishing"
+      title={t('reviews.prepare')}
       description={reviewTitle(review)}
       size="lg"
       closeOnBackdrop={false}
       footer={
         <>
-          <Button onClick={onClose}>Close</Button>
+          <Button onClick={onClose}>{t('common.close')}</Button>
           <Button type="submit" variant="primary" form={formId}>
-            Save Publishing Details
+            {t('publishing.save')}
           </Button>
         </>
       }
@@ -101,16 +101,16 @@ export default function PreparePublishingModal({ review, onClose }) {
       <div className="publishing">
         <div className="notice notice--warning" role="note">
           <ShieldAlert size={16} aria-hidden="true" />
-          <p>{REMINDER}</p>
+          <p>{t('publishing.reminder')}</p>
         </div>
 
         <div className="form-field">
           <div className="publishing-copy-header">
             <label className="form-label" htmlFor={textareaId}>
-              Shareable copy
+              {t('publishing.shareableCopy')}
             </label>
             <span className="publishing-unsaved" id={`${textareaId}-note`}>
-              Edits are not saved
+              {t('publishing.notSaved')}
             </span>
           </div>
           <textarea
@@ -125,15 +125,15 @@ export default function PreparePublishingModal({ review, onClose }) {
           />
           <div className="publishing-copy-actions">
             <Button icon={Copy} onClick={handleCopy}>
-              Copy
+              {t('publishing.copy')}
             </Button>
-            <span className="form-hint">Generated from the saved review. Tags and links to opportunities are never included.</span>
+            <span className="form-hint">{t('publishing.generatedNote')}</span>
           </div>
         </div>
 
         <form id={formId} ref={formRef} className="record-form" noValidate onSubmit={handleSave}>
-          <h3 className="form-section-title">Publishing details</h3>
-          <p className="form-hint publishing-hint">After you publish manually, record where and when. Only these fields are saved.</p>
+          <h3 className="form-section-title">{t('publishing.details')}</h3>
+          <p className="form-hint publishing-hint">{t('publishing.detailsHint')}</p>
           <ExternalChangeNotice />
           <FormErrorSummary errors={errors} message={message} />
           <PublishFields bind={bind} errors={errors} />

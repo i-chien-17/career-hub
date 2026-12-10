@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { t } from '../../i18n/index.js'
 
 const ICONS = { success: CheckCircle2, error: AlertTriangle, info: Info }
 
@@ -50,7 +51,7 @@ export default function Toast({ toasts, onDismiss }) {
                 type="button"
                 className="toast-dismiss"
                 onClick={() => onDismiss(toast.id)}
-                aria-label="Dismiss notification"
+                aria-label={t('common.dismissNotification')}
               >
                 <X size={14} aria-hidden="true" />
               </button>

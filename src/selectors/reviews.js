@@ -11,6 +11,8 @@ import {
 } from '../data/schema.js'
 import { compareDateStrings } from '../utils/date.js'
 import { formatDate } from '../utils/format.js'
+import { collectionFieldLabel } from '../data/validators.js'
+import { option, t } from '../i18n/index.js'
 
 const hasText = (value) => typeof value === 'string' && value.trim() !== ''
 
@@ -22,7 +24,7 @@ export function reviewTitle(review) {
 /** "Interview · Round 2 · Technical" style summary for lists. */
 export function describeInterviewStage(review) {
   const parts = []
-  if (review.round) parts.push(`Round ${review.round}`)
+  if (review.round) parts.push(t('time.round', { round: review.round }))
   if (hasText(review.stage)) parts.push(review.stage.trim())
   return parts.join(' · ')
 }
@@ -35,48 +37,39 @@ export function describeInterviewStage(review) {
  */
 export function buildPublishingCopy(review) {
   const isInterview = review.type === 'interview'
-  const heading = `${isInterview ? 'Interview Review' : 'Work Review'} — ${reviewTitle(review)}`
+  const heading = `${t(isInterview ? 'reviewCopy.interview' : 'reviewCopy.work')} — ${reviewTitle(review)}`
   const sections = []
   const line = (label, value) => {
-    if (hasText(value)) sections.push(`${label}: ${value.trim()}`)
+    if (hasText(value)) sections.push(t('reviewCopy.line', { label, value: value.trim() }))
   }
   const block = (label, value) => {
     if (hasText(value)) sections.push(`${label}\n${value.trim()}`)
   }
 
   if (isInterview) {
-    line('Date', formatDate(review.date))
-    line('Stage / Round', [review.stage?.trim(), review.round ? `Round ${review.round}` : ''].filter(Boolean).join(' / '))
-    line('Format', review.format ? getLabel(INTERVIEW_FORMATS, review.format) : '')
-    block('Process', review.process)
+    line(t('reviewCopy.date'), formatDate(review.date))
+    line(
+      t('reviewCopy.stageRound'),
+      [review.stage?.trim(), review.round ? t('time.round', { round: review.round }) : ''].filter(Boolean).join(' / '),
+    )
+    line(t('reviewCopy.format'), review.format ? getLabel(INTERVIEW_FORMATS, review.format) : '')
+    block(t('reviewCopy.process'), review.process)
     const questions = (review.questions ?? []).filter(hasText)
     if (questions.length) {
-      sections.push(`Questions\n${questions.map((q, i) => `${i + 1}. ${q.trim()}`).join('\n')}`)
+      sections.push(`${t('reviewCopy.questions')}\n${questions.map((q, i) => `${i + 1}. ${q.trim()}`).join('\n')}`)
     }
   } else {
-    line('Work Period', review.workPeriod)
-    block('Work Experience', review.roleDescription)
+    line(t('reviewCopy.workPeriod'), review.workPeriod)
+    block(t('reviewCopy.workExperience'), review.roleDescription)
   }
-  block('Highlights', review.highlights)
-  block('Reflection', review.reflection)
-  block('Advice', review.advice)
+  block(t('reviewCopy.highlights'), review.highlights)
+  block(t('reviewCopy.reflection'), review.reflection)
+  block(t('reviewCopy.advice'), review.advice)
 
   return [heading, ...sections].join('\n\n')
 }
 
 /* ---------------- type change (02 §B7: inapplicable fields are cleared on save) ---------------- */
-
-/** Form labels for type-specific fields, in form order. */
-const TYPE_ONLY_FIELD_LABELS = {
-  opportunityId: 'Related opportunity',
-  stage: 'Stage',
-  round: 'Round',
-  format: 'Format',
-  process: 'Process',
-  questions: 'Questions',
-  workPeriod: 'Work period',
-  roleDescription: 'Work experience',
-}
 
 const hasValue = (value) => {
   if (Array.isArray(value)) return value.some((item) => hasText(String(item ?? '')))
@@ -94,15 +87,15 @@ const hasValue = (value) => {
 export function findDiscardedFields(input) {
   const fields =
     input.type === 'work' ? REVIEW_INTERVIEW_ONLY_FIELDS : input.type === 'interview' ? REVIEW_WORK_ONLY_FIELDS : []
-  return fields.filter((field) => hasValue(input[field])).map((field) => ({ field, label: TYPE_ONLY_FIELD_LABELS[field] }))
+  return fields.filter((field) => hasValue(input[field])).map((field) => ({ field, label: collectionFieldLabel('reviews', field) }))
 }
 
 /* ---------------- list query (03 §3.4: filter by type, company, date) ---------------- */
 
 export const REVIEW_DATE_FILTERS = [
-  { value: '30d', label: 'Last 30 days', days: 30 },
-  { value: '90d', label: 'Last 90 days', days: 90 },
-  { value: '365d', label: 'Last 12 months', days: 365 },
+  option('30d', 'lists.reviewDate.30d', { days: 30 }),
+  option('90d', 'lists.reviewDate.90d', { days: 90 }),
+  option('365d', 'lists.reviewDate.365d', { days: 365 }),
 ]
 
 export const DEFAULT_REVIEW_QUERY = { type: '', company: '', date: '', publish: '' }

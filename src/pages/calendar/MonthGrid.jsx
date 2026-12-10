@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { formatDate, weekdayNames } from '../../utils/format.js'
 import CalendarItemChip from './CalendarItemChip.jsx'
+import { t } from '../../i18n/index.js'
 
 const MAX_CHIPS = 3
 
@@ -41,8 +42,8 @@ export default function MonthGrid({ weeks, byDay, today, label, onAddOnDate, onO
                       type="button"
                       className="month-day-number"
                       onClick={() => onAddOnDate(date)}
-                      aria-label={`Add event on ${fullDate}${isToday ? ' (today)' : ''}`}
-                      title="Add event on this date"
+                      aria-label={t(isToday ? 'calendar.grid.addOnToday' : 'calendar.grid.addOn', { date: fullDate })}
+                      title={t('calendar.grid.addTitle')}
                     >
                       <span aria-hidden="true">{Number(date.slice(8))}</span>
                       <Plus className="month-day-add" size={12} aria-hidden="true" />
@@ -50,7 +51,7 @@ export default function MonthGrid({ weeks, byDay, today, label, onAddOnDate, onO
                   </div>
                   {placements.length > 0 && (
                     <>
-                      <ul className="month-day-items" aria-label={`Items on ${fullDate}`}>
+                      <ul className="month-day-items" aria-label={t('calendar.grid.itemsOn', { date: fullDate })}>
                         {placements.slice(0, MAX_CHIPS).map((placement) => (
                           <li key={placement.item.key}>
                             <CalendarItemChip placement={placement} onOpen={onOpenItem} />
@@ -58,8 +59,9 @@ export default function MonthGrid({ weeks, byDay, today, label, onAddOnDate, onO
                         ))}
                         {hidden > 0 && (
                           <li>
-                            <button type="button" className="month-day-more" onClick={() => onOpenDay(date)} aria-label={`Show all ${placements.length} items on ${fullDate}`}>
-                              +{hidden} more
+                            <button type="button" className="month-day-more" onClick={() => onOpenDay(date)} aria-label={t('calendar.grid.showAllOn', { count: placements.length, date: fullDate })}
+                            >
+                              {t('calendar.grid.more', { count: hidden })}
                             </button>
                           </li>
                         )}
@@ -68,7 +70,7 @@ export default function MonthGrid({ weeks, byDay, today, label, onAddOnDate, onO
                         type="button"
                         className="month-day-count"
                         onClick={() => onOpenDay(date)}
-                        aria-label={`Show ${placements.length} ${placements.length === 1 ? 'item' : 'items'} on ${fullDate}`}
+                        aria-label={t('calendar.grid.showCount', { count: placements.length, date: fullDate })}
                       >
                         {placements.length}
                       </button>

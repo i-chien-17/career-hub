@@ -21,9 +21,10 @@ import {
 } from '../../selectors/inbox.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
-import { formatTimestamp, pluralize } from '../../utils/format.js'
+import { formatTimestamp } from '../../utils/format.js'
 import InboxItemFormModal from './InboxItemFormModal.jsx'
 import InboxQuickAdd from './InboxQuickAdd.jsx'
+import { t } from '../../i18n/index.js'
 
 const preview = (text) => (text.length > 60 ? `${text.slice(0, 57)}…` : text)
 
@@ -61,18 +62,18 @@ export default function InboxPage() {
   const setArchived = (item, index, archived) => {
     const result = updateRecord('inboxItems', item.id, { archivedAt: archived ? new Date().toISOString() : null })
     if (result.ok) {
-      showToast({ message: archived ? 'Archived. Find it under Archived.' : 'Moved back to the Inbox.' })
+      showToast({ message: archived ? t('inbox.archivedToast') : t('inbox.restoredToast') })
       refocus(index)
     } else if (result.notFound) {
-      showToast({ type: 'error', message: 'This item no longer exists.' })
+      showToast({ type: 'error', message: t('inbox.gone') })
     }
   }
 
   return (
     <>
       <PageHeader
-        title="Career Inbox"
-        description="Capture career ideas, questions, goals, and resources before they get lost. Sort them out later."
+        title={t('inbox.title')}
+        description={t('inbox.description')}
       />
 
       <div ref={quickAddRef}>
@@ -83,23 +84,27 @@ export default function InboxPage() {
         tabs={INBOX_VIEWS.map((view) => ({ ...view, count: counts[view.key] }))}
         activeKey={query.view}
         idPrefix="inbox-views"
-        label="Inbox views"
+        label={t('inbox.views')}
         onChange={(view) => updateQuery({ view })}
       />
 
       <div role="tabpanel" id="inbox-views-panel" aria-labelledby={`inbox-views-tab-${query.view}`} className="list-panel">
         <div className="toolbar">
-          <SearchInput label="Search inbox" placeholder="Search text or links…" value={query.q} onChange={(q) => updateQuery({ q })} />
-          <FilterSelect label="Type" allLabel="All types" options={INBOX_TYPES} value={query.type} onChange={(type) => updateQuery({ type })} />
+          <SearchInput
+            label={t('inbox.searchLabel')}
+            placeholder={t('inbox.searchPlaceholder')} value={query.q} onChange={(q) => updateQuery({ q })} />
+          <FilterSelect
+            label={t('fields.common.type')}
+            allLabel={t('inbox.allTypes')} options={INBOX_TYPES} value={query.type} onChange={(type) => updateQuery({ type })} />
         </div>
 
         {filtered && (
           <div className="list-meta">
             <p className="list-count" role="status">
-              Showing {pluralize(rows.length, 'item')} of {counts[query.view]}
+              {t('listPage.showing', { shown: t('records.count.inboxItems', { count: rows.length }), total: counts[query.view] })}
             </p>
             <Button size="sm" variant="ghost" onClick={clearFilters}>
-              Clear filters
+              {t('listPage.clearFilters')}
             </Button>
           </div>
         )}
@@ -111,26 +116,28 @@ export default function InboxPage() {
                 <div className="inbox-item-meta">
                   <span className={`tag inbox-type inbox-type--${item.type}`}>{getLabel(INBOX_TYPES, item.type)}</span>
                   <span className="text-muted">
-                    {item.archivedAt ? `Archived ${formatTimestamp(item.archivedAt)}` : `Added ${formatTimestamp(item.createdAt)}`}
+                    {item.archivedAt
+                      ? t('inbox.archivedOn', { date: formatTimestamp(item.archivedAt) })
+                      : t('inbox.addedOn', { date: formatTimestamp(item.createdAt) })}
                   </span>
                 </div>
                 <p className="inbox-item-content">{item.content}</p>
                 {item.url && <ExternalLink href={item.url} className="inbox-item-link" />}
                 <div className="inbox-item-actions">
-                  <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditing(item)} aria-label={`Edit: ${preview(item.content)}`}>
-                    Edit
+                  <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditing(item)} aria-label={t('inbox.editAria', { text: preview(item.content) })}>
+                    {t('common.edit')}
                   </Button>
                   {item.archivedAt ? (
-                    <Button size="sm" variant="ghost" icon={ArchiveRestore} onClick={() => setArchived(item, index, false)} aria-label={`Move back to Inbox: ${preview(item.content)}`}>
-                      Move to Inbox
+                    <Button size="sm" variant="ghost" icon={ArchiveRestore} onClick={() => setArchived(item, index, false)} aria-label={t('inbox.restoreAria', { text: preview(item.content) })}>
+                      {t('inbox.restore')}
                     </Button>
                   ) : (
-                    <Button size="sm" variant="ghost" icon={Archive} onClick={() => setArchived(item, index, true)} aria-label={`Archive: ${preview(item.content)}`}>
-                      Archive
+                    <Button size="sm" variant="ghost" icon={Archive} onClick={() => setArchived(item, index, true)} aria-label={t('inbox.archiveAria', { text: preview(item.content) })}>
+                      {t('inbox.archive')}
                     </Button>
                   )}
-                  <Button size="sm" variant="ghost-danger" icon={Trash2} onClick={() => setDeleting(item)} aria-label={`Delete: ${preview(item.content)}`}>
-                    Delete
+                  <Button size="sm" variant="ghost-danger" icon={Trash2} onClick={() => setDeleting(item)} aria-label={t('inbox.deleteAria', { text: preview(item.content) })}>
+                    {t('common.delete')}
                   </Button>
                 </div>
               </li>
@@ -138,14 +145,19 @@ export default function InboxPage() {
           </ul>
         ) : filtered ? (
           <div className="card">
-            <EmptyState icon={SearchX} title="No matching items" description="Try a different search or clear the filters." action={<Button onClick={clearFilters}>Clear filters</Button>} />
+            <EmptyState
+              icon={SearchX}
+              title={t('inbox.noMatchTitle')}
+              description={t('listPage.noMatchText')}
+              action={<Button onClick={clearFilters}>{t('listPage.clearFilters')}</Button>}
+            />
           </div>
         ) : (
           <div className="card">
             {query.view === 'archived' ? (
-              <EmptyState icon={Archive} title="No archived items" description="Items you archive are kept here." />
+              <EmptyState icon={Archive} title={t('inbox.noArchivedTitle')} description={t('inbox.noArchivedText')} />
             ) : (
-              <EmptyState icon={Inbox} title="Your inbox is empty" description="Use the box above to capture an idea, question, goal, or resource." />
+              <EmptyState icon={Inbox} title={t('inbox.emptyTitle')} description={t('inbox.emptyText')} />
             )}
           </div>
         )}
@@ -157,7 +169,6 @@ export default function InboxPage() {
         open={Boolean(deleting)}
         collection="inboxItems"
         record={deleting}
-        recordNoun="inbox item"
         recordLabel={deleting ? preview(deleting.content) : ''}
         onCancel={() => setDeleting(null)}
         onDeleted={() => setDeleting(null)}

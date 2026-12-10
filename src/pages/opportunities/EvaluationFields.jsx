@@ -4,6 +4,7 @@ import FormField from '../../components/ui/FormField.jsx'
 import ScoreBadge from '../../components/ui/ScoreBadge.jsx'
 import { RATING_MAX, RATING_MIN } from '../../data/schema.js'
 import { computePriorityScore, countRated, describeDimensions } from '../../selectors/evaluation.js'
+import { t } from '../../i18n/index.js'
 
 const SCALE = Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, i) => String(RATING_MIN + i))
 
@@ -28,7 +29,7 @@ export default function EvaluationFields({ values, errors, bind, setField, weigh
   return (
     <>
       <p className="form-section-intro">
-        Rate how much this opportunity is worth your time. The score is your own priority, not a chance of getting an offer.
+        {t('evaluationUi.intro')}
       </p>
 
       <div className="rating-list">
@@ -37,7 +38,7 @@ export default function EvaluationFields({ values, errors, bind, setField, weigh
             <legend className="rating-legend">
               {label}
               <span className={`rating-weight${counted ? '' : ' rating-weight--off'}`}>
-                {counted ? `${weight}%` : 'Not counted (0%)'}
+                {counted ? t('evaluationUi.weightPercent', { weight }) : t('evaluationUi.notCountedPercent')}
               </span>
             </legend>
             <p id={`${field}-hint`} className="form-hint">
@@ -57,9 +58,9 @@ export default function EvaluationFields({ values, errors, bind, setField, weigh
                 </label>
               ))}
               {values[field] !== '' && (
-                <button type="button" className="rating-clear" onClick={() => setField(field, '')} aria-label={`Clear ${label} rating`}>
+                <button type="button" className="rating-clear" onClick={() => setField(field, '')} aria-label={t('evaluationUi.clearRating', { label })}>
                   <X size={14} aria-hidden="true" />
-                  Clear
+                  {t('evaluationUi.clear')}
                 </button>
               )}
             </div>
@@ -77,17 +78,19 @@ export default function EvaluationFields({ values, errors, bind, setField, weigh
         <ScoreBadge score={score} size="lg" />
         <p>
           {score === null
-            ? `Rate all five dimensions to see the score (${rated} of 5 rated).`
-            : 'Priority score with your current weights.'}{' '}
+            ? t('evaluationUi.rateAll', { rated })
+            : t('evaluationUi.withWeights')}{' '}
           <Link to="/settings#evaluation-weights" onClick={onLeave}>
-            Adjust weights
+            {t('evaluationUi.adjustWeights')}
           </Link>{' '}
-          <span className="text-muted">(closes this form without saving)</span>
+          <span className="text-muted">{t('forms.closesWithoutSaving')}</span>
         </p>
       </div>
 
       <div className="form-grid">
-        <FormField label="Evaluation notes" hint="Why you rated it this way." error={errors.evaluationNotes} className="form-field--wide">
+        <FormField
+          label={t('fields.opportunities.evaluationNotes')}
+          hint={t('evaluationUi.notesHint')} error={errors.evaluationNotes} className="form-field--wide">
           <textarea className="textarea" rows={3} {...bind('evaluationNotes')} />
         </FormField>
       </div>

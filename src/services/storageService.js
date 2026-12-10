@@ -14,6 +14,7 @@ import { STORAGE_KEYS, createDefaultMeta } from '../data/schema.js'
 import { isSupportedLocale } from '../i18n/locales.js'
 import { validateWorkspace } from '../data/validators.js'
 import { isValidIsoTimestamp } from '../utils/date.js'
+import { t } from '../i18n/index.js'
 
 const KEY_TO_NAME = Object.fromEntries(Object.entries(STORAGE_KEYS).map(([name, key]) => [key, name]))
 
@@ -32,8 +33,8 @@ function describeWriteError(error) {
     error?.code === 22 ||
     error?.code === 1014
   return quota
-    ? 'Browser storage is full. Export a backup and remove some data, then try again.'
-    : 'Browser storage is not available (it may be blocked or in a restricted private mode).'
+    ? t('storage.full')
+    : t('storage.unavailable')
 }
 
 /**
@@ -89,7 +90,7 @@ export function createStorageService({ storage = getBrowserStorage(), eventTarge
       try {
         parsed = JSON.parse(result.raw)
       } catch {
-        return { status: 'corrupted', code: 'invalid_json', message: 'The stored data is not valid JSON.', errors: [] }
+        return { status: 'corrupted', code: 'invalid_json', message: t('storage.invalidJson'), errors: [] }
       }
 
       const migrated = migrateWorkspace(parsed)
@@ -100,7 +101,7 @@ export function createStorageService({ storage = getBrowserStorage(), eventTarge
         return {
           status: 'corrupted',
           code: validation.errors[0].code,
-          message: 'The stored data does not match the expected format.',
+          message: t('storage.wrongFormat'),
           errors: validation.errors,
         }
       }
@@ -114,7 +115,7 @@ export function createStorageService({ storage = getBrowserStorage(), eventTarge
       try {
         serialized = JSON.stringify(workspace)
       } catch {
-        return { ok: false, message: 'The data could not be serialized.' }
+        return { ok: false, message: t('storage.notSerializable') }
       }
       return setRaw(STORAGE_KEYS[kind], serialized)
     },

@@ -28,9 +28,10 @@ import {
 } from '../../selectors/reviews.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { addDays, getLocalToday } from '../../utils/date.js'
-import { formatDate, formatTimestamp, pluralize } from '../../utils/format.js'
+import { formatDate, formatTimestamp } from '../../utils/format.js'
 import PreparePublishingModal from './PreparePublishingModal.jsx'
 import ReviewFormModal from './ReviewFormModal.jsx'
+import { t } from '../../i18n/index.js'
 
 const FILTER_KEYS = ['type', 'company', 'date', 'publish']
 
@@ -69,7 +70,7 @@ export default function ReviewsTab() {
   const columns = [
     {
       key: 'company',
-      header: 'Company and position',
+      header: t('experience.columns.companyPosition'),
       primary: true,
       render: (r) => (
         <button type="button" className="link-button record-link" onClick={() => dialogs.openView(r)}>
@@ -78,21 +79,21 @@ export default function ReviewsTab() {
         </button>
       ),
     },
-    { key: 'type', header: 'Type', render: (r) => getLabel(REVIEW_TYPES, r.type) },
-    { key: 'date', header: 'Date', render: (r) => formatDate(r.date) },
+    { key: 'type', header: t('fields.common.type'), render: (r) => getLabel(REVIEW_TYPES, r.type) },
+    { key: 'date', header: t('fields.reviews.date'), render: (r) => formatDate(r.date) },
     {
       key: 'detail',
-      header: 'Stage / period',
+      header: t('reviews.stagePeriod'),
       render: (r) => (r.type === 'interview' ? describeInterviewStage(r) : r.workPeriod) || <span className="text-muted">—</span>,
     },
     {
       key: 'publish',
-      header: 'Publishing',
+      header: t('reviews.publishing'),
       render: (r) => <StatusBadge label={getLabel(PUBLISH_STATUSES, r.publishStatus)} tone={STATUS_TONES.publish[r.publishStatus]} />,
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: t('listPage.columns.actions'),
       actions: true,
       render: (r) => (
         <RowActions recordLabel={reviewTitle(r)} onView={() => dialogs.openView(r)} onEdit={() => dialogs.openEdit(r)} onDelete={() => dialogs.openDelete(r)} />
@@ -105,25 +106,27 @@ export default function ReviewsTab() {
 
   return (
     <TabSection
-      title="Reviews"
-      description="Interview and work reviews. Keep your original notes; prepare a shareable copy when you are ready."
-      addLabel="Add Review"
+      title={t('experience.tabs.reviews')}
+      description={t('reviews.description')}
+      addLabel={t('reviews.add')}
       onAdd={dialogs.openCreate}
     >
       <div className="toolbar">
-        <FilterSelect label="Review type" allLabel="All types" options={REVIEW_TYPES} value={query.type} onChange={(type) => setParam({ type })} />
-        <FilterSelect label="Company" allLabel="All companies" options={companies} value={query.company} onChange={(company) => setParam({ company })} />
-        <FilterSelect label="Date" allLabel="Any date" options={REVIEW_DATE_FILTERS} value={query.date} onChange={(date) => setParam({ date })} />
-        <FilterSelect label="Publishing status" allLabel="All publishing statuses" options={PUBLISH_STATUSES} value={query.publish} onChange={(publish) => setParam({ publish })} />
+        <FilterSelect label={t('fields.reviews.type')} allLabel={t('reviews.allTypes')} options={REVIEW_TYPES} value={query.type} onChange={(type) => setParam({ type })} />
+        <FilterSelect label={t('fields.common.company')} allLabel={t('reviews.allCompanies')} options={companies} value={query.company} onChange={(company) => setParam({ company })} />
+        <FilterSelect label={t('fields.reviews.date')} allLabel={t('reviews.anyDate')} options={REVIEW_DATE_FILTERS} value={query.date} onChange={(date) => setParam({ date })} />
+        <FilterSelect
+          label={t('reviews.publishingStatus')}
+          allLabel={t('reviews.allPublishingStatuses')} options={PUBLISH_STATUSES} value={query.publish} onChange={(publish) => setParam({ publish })} />
       </div>
 
       {filtered && (
         <div className="list-meta">
           <p className="list-count" role="status">
-            Showing {pluralize(rows.length, 'review')} of {all.length}
+            {t('listPage.showing', { shown: t('records.count.reviews', { count: rows.length }), total: all.length })}
           </p>
           <Button size="sm" variant="ghost" onClick={clearFilters}>
-            Clear filters
+            {t('listPage.clearFilters')}
           </Button>
         </div>
       )}
@@ -131,25 +134,25 @@ export default function ReviewsTab() {
       <RecordList
         columns={columns}
         rows={rows}
-        caption="Reviews"
+        caption={t('experience.tabs.reviews')}
         emptyState={
           all.length === 0 ? (
             <EmptyState
               icon={MessagesSquare}
-              title="No reviews yet"
-              description="Record an interview round or reflect on a work experience."
+              title={t('reviews.emptyTitle')}
+              description={t('reviews.emptyText')}
               action={
                 <Button variant="primary" onClick={dialogs.openCreate}>
-                  Add Review
+                  {t('reviews.add')}
                 </Button>
               }
             />
           ) : (
             <EmptyState
               icon={SearchX}
-              title="No matching reviews"
-              description="Try different filters."
-              action={<Button onClick={clearFilters}>Clear filters</Button>}
+              title={t('reviews.noMatchTitle')}
+              description={t('reviews.noMatchText')}
+              action={<Button onClick={clearFilters}>{t('listPage.clearFilters')}</Button>}
             />
           )
         }
@@ -157,7 +160,7 @@ export default function ReviewsTab() {
 
       <RecordViewModal
         record={viewing}
-        title={viewing ? `${getLabel(REVIEW_TYPES, viewing.type)} review — ${viewing.company}` : ''}
+        title={viewing ? t('reviews.viewTitle', { type: getLabel(REVIEW_TYPES, viewing.type), company: viewing.company }) : ''}
         description={viewing ? [viewing.position, formatDate(viewing.date)].filter(Boolean).join(' · ') : undefined}
         onClose={dialogs.closeView}
         onEdit={dialogs.openEdit}
@@ -171,7 +174,7 @@ export default function ReviewsTab() {
                 dialogs.closeView()
               }}
             >
-              Prepare for Publishing
+              {t('reviews.prepare')}
             </Button>
           )
         }
@@ -187,8 +190,11 @@ export default function ReviewsTab() {
         open={Boolean(dialogs.deleting)}
         collection="reviews"
         record={dialogs.deleting}
-        recordNoun="review"
-        recordLabel={dialogs.deleting ? `${getLabel(REVIEW_TYPES, dialogs.deleting.type)} review · ${reviewTitle(dialogs.deleting)}` : ''}
+        recordLabel={
+          dialogs.deleting
+            ? t('reviews.deleteLabel', { type: getLabel(REVIEW_TYPES, dialogs.deleting.type), title: reviewTitle(dialogs.deleting) })
+            : ''
+        }
         onCancel={dialogs.closeDelete}
         onDeleted={dialogs.closeDelete}
       />
@@ -201,33 +207,33 @@ function ReviewDetails({ review, opportunity }) {
   const items = isInterview
     ? [
         {
-          label: 'Related opportunity',
+          label: t('fields.common.relatedOpportunityId'),
           value: opportunity && <Link to={`/opportunities/${opportunity.id}`}>{opportunityLabel(opportunity)}</Link>,
         },
-        { label: 'Stage', value: review.stage },
-        { label: 'Round', value: review.round },
-        { label: 'Format', value: review.format && getLabel(INTERVIEW_FORMATS, review.format) },
-        { label: 'Process', value: review.process, wide: true },
-        { label: 'Questions', value: review.questions.length > 0 && <BulletList items={review.questions} />, wide: true },
+        { label: t('fields.reviews.stage'), value: review.stage },
+        { label: t('fields.reviews.round'), value: review.round },
+        { label: t('fields.reviews.format'), value: review.format && getLabel(INTERVIEW_FORMATS, review.format) },
+        { label: t('fields.reviews.process'), value: review.process, wide: true },
+        { label: t('fields.reviews.questions'), value: review.questions.length > 0 && <BulletList items={review.questions} />, wide: true },
       ]
     : [
-        { label: 'Work period', value: review.workPeriod },
-        { label: 'Work experience', value: review.roleDescription, wide: true },
+        { label: t('fields.reviews.workPeriod'), value: review.workPeriod },
+        { label: t('fields.reviews.roleDescription'), value: review.roleDescription, wide: true },
       ]
 
   return (
     <DetailList
       items={[
         ...items,
-        { label: 'Highlights', value: review.highlights, wide: true },
-        { label: 'Reflection', value: review.reflection, wide: true },
-        { label: 'Advice', value: review.advice, wide: true },
-        { label: 'Tags', value: review.tags.length > 0 && <TagList tags={review.tags} />, wide: true },
-        { label: 'Publish status', value: getLabel(PUBLISH_STATUSES, review.publishStatus) },
-        { label: 'Platform', value: review.publishPlatform },
-        { label: 'Published URL', value: review.publishUrl && <ExternalLink href={review.publishUrl} /> },
-        { label: 'Published date', value: formatDate(review.publishedDate) },
-        { label: 'Last updated', value: formatTimestamp(review.updatedAt) },
+        { label: t('fields.reviews.highlights'), value: review.highlights, wide: true },
+        { label: t('fields.common.reflection'), value: review.reflection, wide: true },
+        { label: t('fields.reviews.advice'), value: review.advice, wide: true },
+        { label: t('fields.common.tags'), value: review.tags.length > 0 && <TagList tags={review.tags} />, wide: true },
+        { label: t('fields.reviews.publishStatus'), value: getLabel(PUBLISH_STATUSES, review.publishStatus) },
+        { label: t('fields.reviews.publishPlatform'), value: review.publishPlatform },
+        { label: t('fields.reviews.publishUrl'), value: review.publishUrl && <ExternalLink href={review.publishUrl} /> },
+        { label: t('fields.reviews.publishedDate'), value: formatDate(review.publishedDate) },
+        { label: t('listPage.columns.lastUpdated'), value: formatTimestamp(review.updatedAt) },
       ]}
     />
   )

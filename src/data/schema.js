@@ -10,6 +10,8 @@
  *       knowledge–experience links, enterpriseEvents, inboxItems
  */
 
+import { t } from '../i18n/index.js'
+
 export const SCHEMA_VERSION = 2
 
 /** Key names keep their `_v1` suffix: it versions the key, not the data format (see schemaVersion). */
@@ -35,117 +37,48 @@ export const COLLECTIONS = [
 ]
 
 /* ------------------------------------------------------------------ */
-/* Enums: lowercase snake_case values, readable UI labels (02 §B2)     */
+/* Enums: lowercase snake_case values, translated UI labels (02 §B2)   */
 /* ------------------------------------------------------------------ */
 
-const options = (pairs) => pairs.map(([value, label]) => ({ value, label }))
+/**
+ * Enum option list. `label` is read from the i18n dictionary
+ * (enums.<name>.<value>) in the active language each time it is used.
+ */
+const options = (name, values) =>
+  values.map((value) => ({
+    value,
+    get label() {
+      return t(`enums.${name}.${value}`)
+    },
+  }))
 
-export const OPPORTUNITY_CATEGORIES = options([
-  ['internship', 'Internship'],
-  ['full_time', 'Full-time'],
-  ['part_time', 'Part-time'],
-  ['program', 'Program'],
-  ['other', 'Other'],
-])
+export const OPPORTUNITY_CATEGORIES = options('opportunityCategory', ['internship', 'full_time', 'part_time', 'program', 'other'])
 
-export const WORK_MODES = options([
-  ['on_site', 'On-site'],
-  ['hybrid', 'Hybrid'],
-  ['remote', 'Remote'],
-  ['unknown', 'Unknown'],
-])
+export const WORK_MODES = options('workMode', ['on_site', 'hybrid', 'remote', 'unknown'])
 
-export const OPPORTUNITY_STATUSES = options([
-  ['saved', 'Saved'],
-  ['researching', 'Researching'],
-  ['planned', 'Planned'],
-  ['preparing', 'Preparing'],
-  ['applied', 'Applied'],
-  ['interviewing', 'Interviewing'],
-  ['offered', 'Offered'],
-  ['rejected', 'Rejected'],
-  ['withdrawn', 'Withdrawn'],
-  ['closed', 'Closed'],
-])
+export const OPPORTUNITY_STATUSES = options('opportunityStatus', ['saved', 'researching', 'planned', 'preparing', 'applied', 'interviewing', 'offered', 'rejected', 'withdrawn', 'closed'])
 
-export const KNOWLEDGE_CATEGORIES = options([
-  ['article', 'Article'],
-  ['industry_research', 'Industry Research'],
-  ['role_knowledge', 'Role Knowledge'],
-  ['skill_note', 'Skill Note'],
-  ['career_insight', 'Career Insight'],
-])
+export const KNOWLEDGE_CATEGORIES = options('knowledgeCategory', ['article', 'industry_research', 'role_knowledge', 'skill_note', 'career_insight'])
 
-export const READ_STATUSES = options([
-  ['to_read', 'To Read'],
-  ['reading', 'Reading'],
-  ['completed', 'Completed'],
-])
+export const READ_STATUSES = options('readStatus', ['to_read', 'reading', 'completed'])
 
-export const REVIEW_TYPES = options([
-  ['interview', 'Interview'],
-  ['work', 'Work Review'],
-])
+export const REVIEW_TYPES = options('reviewType', ['interview', 'work'])
 
-export const INTERVIEW_FORMATS = options([
-  ['online', 'Online'],
-  ['on_site', 'On-site'],
-  ['phone', 'Phone'],
-  ['other', 'Other'],
-])
+export const INTERVIEW_FORMATS = options('interviewFormat', ['online', 'on_site', 'phone', 'other'])
 
-export const PUBLISH_STATUSES = options([
-  ['draft', 'Draft'],
-  ['ready', 'Ready'],
-  ['published', 'Published'],
-])
+export const PUBLISH_STATUSES = options('publishStatus', ['draft', 'ready', 'published'])
 
-export const PROFILE_TYPES = options([
-  ['portfolio', 'Portfolio'],
-  ['github', 'GitHub'],
-  ['linkedin', 'LinkedIn'],
-  ['website', 'Personal Website'],
-  ['certificate', 'Certificate'],
-  ['other', 'Other'],
-])
+export const PROFILE_TYPES = options('profileType', ['portfolio', 'github', 'linkedin', 'website', 'certificate', 'other'])
 
-export const EVENT_TYPES = options([
-  ['deadline', 'Application Deadline'],
-  ['interview', 'Interview'],
-  ['career_event', 'Career Event'],
-  ['workshop', 'Workshop'],
-  ['task', 'Personal Task'],
-  ['other', 'Other'],
-])
+export const EVENT_TYPES = options('eventType', ['deadline', 'interview', 'career_event', 'workshop', 'task', 'other'])
 
-export const EVENT_STATUSES = options([
-  ['upcoming', 'Upcoming'],
-  ['completed', 'Completed'],
-  ['cancelled', 'Cancelled'],
-])
+export const EVENT_STATUSES = options('eventStatus', ['upcoming', 'completed', 'cancelled'])
 
-export const ENTERPRISE_EVENT_TYPES = options([
-  ['company_briefing', 'Company Briefing'],
-  ['career_fair', 'Career Fair'],
-  ['company_visit', 'Company Visit'],
-  ['workshop', 'Workshop'],
-  ['other', 'Other'],
-])
+export const ENTERPRISE_EVENT_TYPES = options('enterpriseEventType', ['company_briefing', 'career_fair', 'company_visit', 'workshop', 'other'])
 
-export const ENTERPRISE_EVENT_STATUSES = options([
-  ['saved', 'Saved'],
-  ['registered', 'Registered'],
-  ['attended', 'Attended'],
-  ['cancelled', 'Cancelled'],
-])
+export const ENTERPRISE_EVENT_STATUSES = options('enterpriseEventStatus', ['saved', 'registered', 'attended', 'cancelled'])
 
-export const INBOX_TYPES = options([
-  ['idea', 'Idea'],
-  ['question', 'Question'],
-  ['goal', 'Goal'],
-  ['resource', 'Resource'],
-  ['other', 'Other'],
-])
+export const INBOX_TYPES = options('inboxType', ['idea', 'question', 'goal', 'resource', 'other'])
 
 /** UI label for an enum value; falls back to the raw value. */
 export function getLabel(optionList, value) {
@@ -158,16 +91,23 @@ export function getLabel(optionList, value) {
 
 export const TERMINAL_STATUSES = ['offered', 'rejected', 'withdrawn', 'closed']
 
-export const STATUS_GROUPS = {
-  saved: { label: 'Saved', statuses: ['saved', 'researching', 'planned'] },
-  in_progress: { label: 'In Progress', statuses: ['preparing', 'applied'] },
-  interviewing: { label: 'Interviewing', statuses: ['interviewing'] },
-  completed: { label: 'Completed', statuses: TERMINAL_STATUSES },
-  active: { label: 'Active applications', statuses: ['preparing', 'applied', 'interviewing'] },
-  open: {
-    label: 'Not closed',
-    statuses: OPPORTUNITY_STATUSES.map((s) => s.value).filter((s) => !TERMINAL_STATUSES.includes(s)),
+const statusGroup = (key, statuses) => ({
+  statuses,
+  get label() {
+    return t(`enums.statusGroup.${key}`)
   },
+})
+
+export const STATUS_GROUPS = {
+  saved: statusGroup('saved', ['saved', 'researching', 'planned']),
+  in_progress: statusGroup('in_progress', ['preparing', 'applied']),
+  interviewing: statusGroup('interviewing', ['interviewing']),
+  completed: statusGroup('completed', TERMINAL_STATUSES),
+  active: statusGroup('active', ['preparing', 'applied', 'interviewing']),
+  open: statusGroup(
+    'open',
+    OPPORTUNITY_STATUSES.map((s) => s.value).filter((s) => !TERMINAL_STATUSES.includes(s)),
+  ),
 }
 
 /** Quick tabs on the Opportunities page, in order (03 §3.2). */
@@ -206,22 +146,23 @@ export const RATING_MIN = 1
 export const RATING_MAX = 5
 
 /** The five dimensions, in display order. `key` names the weight, `field` the rating. */
+const dimension = (key, field) => ({
+  key,
+  field,
+  get label() {
+    return t(`evaluation.dimensions.${key}`)
+  },
+  get description() {
+    return t(`evaluation.descriptions.${key}`)
+  },
+})
+
 export const EVALUATION_DIMENSIONS = [
-  { key: 'interest', field: 'interestRating', label: 'Interest', description: 'Interest in the industry, role, and day-to-day work.' },
-  { key: 'skillMatch', field: 'skillMatchRating', label: 'Skill Match', description: 'How well your skills and experience match the requirements.' },
-  { key: 'careerValue', field: 'careerValueRating', label: 'Career Value', description: 'Value for your long-term skills, experience, and growth.' },
-  {
-    key: 'workingConditions',
-    field: 'workingConditionsRating',
-    label: 'Working Conditions',
-    description: 'Pay, location, hours, work mode, and similar conditions.',
-  },
-  {
-    key: 'applicationFeasibility',
-    field: 'applicationFeasibilityRating',
-    label: 'Application Feasibility',
-    description: 'Eligibility, preparation effort, and the time you can invest.',
-  },
+  dimension('interest', 'interestRating'),
+  dimension('skillMatch', 'skillMatchRating'),
+  dimension('careerValue', 'careerValueRating'),
+  dimension('workingConditions', 'workingConditionsRating'),
+  dimension('applicationFeasibility', 'applicationFeasibilityRating'),
 ]
 
 /** Whole-number percentages summing to 100. */

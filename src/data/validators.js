@@ -9,8 +9,7 @@
  */
 import { isValidDateString, isValidIsoTimestamp, isValidTimeString, compareDateStrings } from '../utils/date.js'
 import { isSafeHttpUrl } from '../utils/url.js'
-import { translate } from '../i18n/translate.js'
-import { DEFAULT_LOCALE } from '../i18n/locales.js'
+import { has, t } from '../i18n/index.js'
 import {
   COLLECTIONS,
   FIELD_DEFINITIONS,
@@ -54,8 +53,14 @@ const COLLECTION_LABEL_OVERRIDES = {
   inboxItems: { url: 'Link' },
 }
 
-/** fieldLabel, but using the form's wording for the given collection. */
+/**
+ * Field label in the active language, matching the form's wording:
+ * fields.<collection>.<field>, then fields.common.<field> from the i18n
+ * dictionary, else the English label derived here.
+ */
 export function collectionFieldLabel(collection, field) {
+  if (has(`fields.${collection}.${field}`)) return t(`fields.${collection}.${field}`)
+  if (has(`fields.common.${field}`)) return t(`fields.common.${field}`)
   return COLLECTION_LABEL_OVERRIDES[collection]?.[field] ?? fieldLabel(field)
 }
 
@@ -142,19 +147,21 @@ export function normalizeRecord(collection, input, { clearInapplicable = false }
 /* ------------------------------------------------------------------ */
 
 /**
- * One validation problem. `code` and `params` identify it for translation
- * (validation.<code> in the i18n dictionaries, with params.collection/field for
- * the field label); `message` is the English text, kept for logs, import
- * reports, and tests.
+ * One validation problem. `code` and `params` identify it (validation.<code>
+ * in the i18n dictionaries); `message` is that text in the active language,
+ * so forms, import reports, and the data error screen can show it directly.
  */
 function problem(field, code, params = {}) {
-  const label = params.collection && params.field ? collectionFieldLabel(params.collection, params.field) : undefined
-  return { field, code, params, message: englishMessage(code, { ...params, label }) }
+  return { field, code, params, message: validationMessage(code, params) }
 }
 
-function englishMessage(code, params) {
-  const target = params.target ? translate(DEFAULT_LOCALE, `validation.referenceTargets.${params.target}`, {}, { fallback: params.target }) : undefined
-  return translate(DEFAULT_LOCALE, `validation.${code}`, { ...params, target })
+/** Text for a validation code + params in the active language (used by localizeError too). */
+export function validationMessage(code, params = {}) {
+  const values = { ...params }
+  if (params.collection && params.field) values.label = collectionFieldLabel(params.collection, params.field)
+  else if (params.dimension) values.label = t(`evaluation.dimensions.${params.dimension}`)
+  if (params.target) values.target = t(`validation.referenceTargets.${params.target}`, {}, { fallback: params.target })
+  return t(`validation.${code}`, values)
 }
 
 function checkField(collection, field, definition, value) {
@@ -289,15 +296,6 @@ function danglingTargets(reference, record) {
   return typeof value === 'string' && value ? [value] : []
 }
 
-function singular(collection) {
-  return {
-    opportunities: 'opportunity',
-    resumeVersions: 'resume version',
-    internships: 'internship',
-    projects: 'project',
-  }[collection] ?? collection
-}
-
 /* ------------------------------------------------------------------ */
 /* Workspace settings (V0.2, D2, D11)                                  */
 /* ------------------------------------------------------------------ */
@@ -311,9 +309,9 @@ export function validateEvaluationWeights(weights) {
   if (!isPlainObject(weights)) return [problem('total', 'weightsInvalid')]
   const errors = []
   const keys = EVALUATION_DIMENSIONS.map((dimension) => dimension.key)
-  for (const { key, label } of EVALUATION_DIMENSIONS) {
+  for (const { key } of EVALUATION_DIMENSIONS) {
     const value = weights[key]
-    if (!Number.isInteger(value) || value < 0 || value > 100) errors.push(problem(key, 'weightRange', { dimension: key, label }))
+    if (!Number.isInteger(value) || value < 0 || value > 100) errors.push(problem(key, 'weightRange', { dimension: key }))
   }
   for (const key of Object.keys(weights)) {
     if (!keys.includes(key)) errors.push(problem(key, 'weightUnknown', { key }))
@@ -378,16 +376,16 @@ export function validateWorkspace(data) {
   const errors = []
 
   if (!isPlainObject(data)) {
-    return fail({ code: 'invalid_root', message: 'The data is not a Career Hub workspace object.' })
+    return fail({ code: 'invalid_root', message: t('dataFormat.notWorkspace') })
   }
   if (data.schemaVersion !== SCHEMA_VERSION) {
     return fail({
       code: 'unsupported_version',
-      message: `Unsupported schema version: ${JSON.stringify(data.schemaVersion)} (this app supports ${SCHEMA_VERSION}).`,
+      message: t('dataFormat.unsupportedVersion', { version: JSON.stringify(data.schemaVersion), supported: SCHEMA_VERSION }),
     })
   }
   if (data.lastUpdatedAt !== undefined && data.lastUpdatedAt !== null && !isValidIsoTimestamp(data.lastUpdatedAt)) {
-    errors.push({ code: 'invalid_field', path: 'lastUpdatedAt', message: 'lastUpdatedAt must be an ISO timestamp or null.' })
+    errors.push({ code: 'invalid_field', path: 'lastUpdatedAt', message: t('dataFormat.invalidLastUpdated') })
   }
 
   const settings = validateSettings(data.settings)
@@ -399,7 +397,7 @@ export function validateWorkspace(data) {
 
   for (const collection of COLLECTIONS) {
     if (!Array.isArray(data[collection])) {
-      errors.push({ code: 'missing_collection', path: collection, message: `"${collection}" is missing or is not a list.` })
+      errors.push({ code: 'missing_collection', path: collection, message: t('dataFormat.missingCollection', { collection }) })
       workspace[collection] = []
       continue
     }
@@ -408,7 +406,7 @@ export function validateWorkspace(data) {
     workspace[collection] = data[collection].map((raw, index) => {
       const path = `${collection}[${index}]`
       if (!isPlainObject(raw)) {
-        errors.push({ code: 'invalid_record', path, message: `${path} is not a record object.` })
+        errors.push({ code: 'invalid_record', path, message: t('dataFormat.notRecord', { path }) })
         return null
       }
       const record = normalizeRecord(collection, raw)
@@ -419,7 +417,7 @@ export function validateWorkspace(data) {
       }
       if (id) {
         if (seenIds.has(id)) {
-          errors.push({ code: 'duplicate_id', path, id, field: 'id', message: `${locate(path, id)} · id: duplicate ID in ${collection}.` })
+          errors.push({ code: 'duplicate_id', path, id, field: 'id', message: t('dataFormat.duplicateId', { location: locate(path, id), collection }) })
         }
         seenIds.add(id)
       }
@@ -440,7 +438,11 @@ export function validateWorkspace(data) {
           path,
           id: record.id,
           field,
-          message: `${locate(path, record.id)} · ${field}: no ${singular(to)} with this ID.`,
+          message: t('dataFormat.danglingReference', {
+            location: locate(path, record.id),
+            field,
+            target: t(`validation.referenceTargets.${to}`, {}, { fallback: to }),
+          }),
         })
       }
     })

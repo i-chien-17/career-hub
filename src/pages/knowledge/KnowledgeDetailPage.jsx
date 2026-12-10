@@ -25,6 +25,7 @@ import { formatTimestamp } from '../../utils/format.js'
 import KnowledgeFormModal from './KnowledgeFormModal.jsx'
 import LinkedTags from './LinkedTags.jsx'
 import ReadStatusSelect from './ReadStatusSelect.jsx'
+import { t } from '../../i18n/index.js'
 
 export default function KnowledgeDetailPage() {
   const { id } = useParams()
@@ -39,15 +40,15 @@ export default function KnowledgeDetailPage() {
   if (!item) {
     return (
       <>
-        <PageHeader title="Knowledge Details" />
+        <PageHeader title={t('knowledge.detail.title')} />
         <div className="card">
           <EmptyState
             icon={FileSearch}
-            title="Knowledge item not found"
-            description="It may have been deleted, or it belongs to the other workspace."
+            title={t('knowledge.detail.notFound')}
+            description={t('detail.notFoundText')}
             action={
               <Link className="btn btn--secondary btn--md" to="/knowledge">
-                Back to Knowledge Library
+                {t('knowledge.detail.back')}
               </Link>
             }
           />
@@ -62,7 +63,7 @@ export default function KnowledgeDetailPage() {
     <>
       <Link className="back-link" to="/knowledge">
         <ArrowLeft size={16} aria-hidden="true" />
-        Knowledge Library
+        {t('knowledge.title')}
       </Link>
 
       <PageHeader
@@ -71,10 +72,10 @@ export default function KnowledgeDetailPage() {
         actions={
           <>
             <Button icon={Pencil} onClick={() => setEditing(true)}>
-              Edit
+              {t('common.edit')}
             </Button>
             <Button variant="danger" icon={Trash2} onClick={() => setDeleting(true)}>
-              Delete
+              {t('common.delete')}
             </Button>
           </>
         }
@@ -88,7 +89,7 @@ export default function KnowledgeDetailPage() {
       {/* Source link first and prominent (03 §3.3). */}
       {item.url && (
         <p className="source-link">
-          <span className="source-link-label">Source link</span>
+          <span className="source-link-label">{t('detail.sourceLink')}</span>
           <ExternalLink href={item.url} />
         </p>
       )}
@@ -96,30 +97,30 @@ export default function KnowledgeDetailPage() {
       <div className="detail-layout detail-layout--stack">
         <section className="card detail-section" aria-labelledby="knowledge-notes">
           <h2 id="knowledge-notes" className="section-title">
-            Notes
+            {t('knowledge.detail.notes')}
           </h2>
           <DetailList
             items={[
-              { label: 'Summary', value: item.summary, wide: true },
+              { label: t('fields.knowledgeItems.summary'), value: item.summary, wide: true },
               {
-                label: 'Key takeaways',
+                label: t('fields.knowledgeItems.keyTakeaways'),
                 wide: true,
                 value: item.keyTakeaways.length > 0 && <BulletList items={item.keyTakeaways} />,
               },
-              { label: 'Personal notes', value: item.personalNotes, wide: true },
+              { label: t('fields.knowledgeItems.personalNotes'), value: item.personalNotes, wide: true },
             ]}
           />
         </section>
 
         <section className="card detail-section" aria-labelledby="knowledge-related">
           <h2 id="knowledge-related" className="section-title">
-            Related roles and skills
+            {t('knowledge.form.related')}
           </h2>
           <DetailList
             items={[
-              { label: 'Related roles', param: 'role', items: item.relatedRoles },
-              { label: 'Related skills', param: 'skill', items: item.relatedSkills },
-              { label: 'Tags', param: 'tag', items: item.tags },
+              { label: t('fields.knowledgeItems.relatedRoles'), param: 'role', items: item.relatedRoles },
+              { label: t('fields.knowledgeItems.relatedSkills'), param: 'skill', items: item.relatedSkills },
+              { label: t('fields.common.tags'), param: 'tag', items: item.tags },
             ].map(({ label, param, items }) => ({
               label,
               wide: true,
@@ -130,20 +131,20 @@ export default function KnowledgeDetailPage() {
 
         <LinkedRecords
           className="card detail-section"
-          title="Related experience"
-          addLabel="Add Related Experience"
-          selectLabel="Internship or project"
-          emptyText="No internships or projects linked yet. Link the experience this article informed."
+          title={t('knowledge.detail.relatedExperience')}
+          addLabel={t('knowledge.detail.addExperience')}
+          selectLabel={t('knowledge.detail.selectExperience')}
+          emptyText={t('knowledge.detail.noExperience')}
           noOptionsText={
             workspace.internships.length + workspace.projects.length === 0
-              ? 'There are no internships or projects yet. Add one in Experience Hub first.'
-              : 'All internships and projects are already linked.'
+              ? t('knowledge.detail.noExperienceYet')
+              : t('knowledge.detail.allLinked')
           }
           items={getLinkedExperiences(workspace, item).map(({ collection, record }) => ({
             key: experienceKey(collection, record.id),
             href: experienceHref(collection, record.id),
             label: experienceLabel(collection, record),
-            meta: [collection === 'internships' ? 'Internship' : 'Project', experiencePeriod(collection, record)]
+            meta: [t(`records.title.${collection}`), experiencePeriod(collection, record)]
               .filter(Boolean)
               .join(' · '),
           }))}
@@ -160,7 +161,7 @@ export default function KnowledgeDetailPage() {
       </div>
 
       <p className="record-timestamps text-muted">
-        Added {formatTimestamp(item.createdAt)} · Last updated {formatTimestamp(item.updatedAt)}
+        {t('detail.timestamps', { created: formatTimestamp(item.createdAt), updated: formatTimestamp(item.updatedAt) })}
       </p>
 
       {editing && <KnowledgeFormModal record={item} onClose={() => setEditing(false)} />}
@@ -169,7 +170,6 @@ export default function KnowledgeDetailPage() {
         open={deleting}
         collection="knowledgeItems"
         record={item}
-        recordNoun="knowledge item"
         recordLabel={item.title}
         onCancel={() => setDeleting(false)}
         onDeleted={() => navigate('/knowledge', { replace: true })}

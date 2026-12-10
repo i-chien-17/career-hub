@@ -2,12 +2,14 @@
  * Supported interface languages (V0.3 §3.1, D19, D26).
  *
  * This registry is the only place that knows which languages exist. Adding a
- * language means adding one entry here plus its dictionary file; pages,
+ * language means adding one entry here plus its dictionary file (and, if
+ * wanted, a Demo text pack in ./demo/); pages,
  * selectors, and the data layer only use translation keys and stored enum
  * values, so they do not change.
  */
-import en from './dictionaries/en.js'
-import zhTW from './dictionaries/zh-TW.js'
+import en from './dictionaries/en/index.js'
+import zhTW from './dictionaries/zh-TW/index.js'
+import zhTWDemo from './demo/zh-TW.js'
 
 export const DEFAULT_LOCALE = 'en'
 
@@ -20,6 +22,8 @@ export const LOCALES = {
     /** BCP 47 tag for Intl formatting and <html lang>. */
     intl: 'en-US',
     dictionary: en,
+    /** Demo text pack; English is the base text in src/data/demoData.js. */
+    demo: null,
     /** Browser language tags that select this locale. */
     matches: (tag) => tag === 'en' || tag.startsWith('en-'),
   },
@@ -28,6 +32,7 @@ export const LOCALES = {
     shortName: '中文',
     intl: 'zh-TW',
     dictionary: zhTW,
+    demo: zhTWDemo,
     // Traditional Chinese: Taiwan, Hong Kong, Macau, or an explicit Hant script (D19).
     // zh-CN / zh-SG / zh-Hans fall through to the default (English).
     matches: (tag) => ['zh-tw', 'zh-hk', 'zh-mo'].includes(tag) || tag.startsWith('zh-hant'),

@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import Button from '../ui/Button.jsx'
 import Modal from '../ui/Modal.jsx'
+import { t } from '../../i18n/index.js'
 
 const WORKSPACES = [
-  { key: 'personal', label: 'Personal', Icon: User },
-  { key: 'demo', label: 'Demo', Icon: FlaskConical },
+  { key: 'personal', Icon: User },
+  { key: 'demo', Icon: FlaskConical },
 ]
 
 /**
@@ -24,8 +25,8 @@ export default function WorkspaceSwitcher() {
 
   return (
     <>
-      <div className="workspace-switcher" role="group" aria-label="Workspace">
-        {WORKSPACES.map(({ key, label, Icon }) => (
+      <div className="workspace-switcher" role="group" aria-label={t('workspace.groupLabel')}>
+        {WORKSPACES.map(({ key, Icon }) => (
           <button
             key={key}
             type="button"
@@ -34,7 +35,7 @@ export default function WorkspaceSwitcher() {
             onClick={() => handleSelect(key)}
           >
             <Icon size={15} aria-hidden="true" />
-            <span className="workspace-option-label">{label}</span>
+            <span className="workspace-option-label">{t(`workspace.${key}`)}</span>
           </button>
         ))}
       </div>
@@ -42,11 +43,11 @@ export default function WorkspaceSwitcher() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Create Personal Workspace"
+        title={t('workspace.createTitle')}
         size="sm"
         footer={
           <>
-            <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
+            <Button onClick={() => setCreateOpen(false)}>{t('common.cancel')}</Button>
             <Button
               variant="primary"
               onClick={() => {
@@ -54,15 +55,12 @@ export default function WorkspaceSwitcher() {
                 createPersonal()
               }}
             >
-              Create Personal Workspace
+              {t('workspace.createTitle')}
             </Button>
           </>
         }
       >
-        <p>
-          You don&apos;t have a Personal workspace in this browser yet. Create an empty one to start adding your own
-          records. Demo data is not copied into it.
-        </p>
+        <p>{t('workspace.createBody')}</p>
       </Modal>
     </>
   )

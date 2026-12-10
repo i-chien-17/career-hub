@@ -4,6 +4,7 @@
 import { PROFILE_TYPES } from '../data/schema.js'
 import { compareDateStrings } from '../utils/date.js'
 import { formatDate } from '../utils/format.js'
+import { t } from '../i18n/index.js'
 
 /**
  * "Jun 1, 2026 – Aug 31, 2026"; open end → "Jun 1, 2026 – Present"
@@ -11,12 +12,12 @@ import { formatDate } from '../utils/format.js'
  * openEndLabel null → "From Jun 1, 2026" (projects: no end date is not "ongoing").
  * Only an end date → "Until Aug 31, 2026". Neither → "".
  */
-export function formatPeriod(startDate, endDate, { openEndLabel = 'Present' } = {}) {
+export function formatPeriod(startDate, endDate, { openEndLabel = t('time.present') } = {}) {
   const start = formatDate(startDate)
   const end = formatDate(endDate)
   if (start && end) return start === end ? start : `${start} – ${end}`
-  if (start) return openEndLabel ? `${start} – ${openEndLabel}` : `From ${start}`
-  if (end) return `Until ${end}`
+  if (start) return openEndLabel ? `${start} – ${openEndLabel}` : t('time.from', { date: start })
+  if (end) return t('time.until', { date: end })
   return ''
 }
 

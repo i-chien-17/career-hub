@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { toKnowledgeSearchParams, DEFAULT_KNOWLEDGE_QUERY } from '../../selectors/knowledge.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Tags / roles / skills as links that open the Knowledge Library filtered
@@ -10,7 +11,6 @@ export default function LinkedTags({ items = [], param, label, max }) {
   if (!items.length) return null
   const visible = max ? items.slice(0, max) : items
   const hidden = items.length - visible.length
-  const noun = { tag: 'tag', role: 'role', skill: 'skill' }[param]
 
   return (
     <ul className="tag-list" aria-label={label}>
@@ -19,7 +19,7 @@ export default function LinkedTags({ items = [], param, label, max }) {
           <Link
             className="tag tag--link"
             to={`/knowledge?${toKnowledgeSearchParams({ ...DEFAULT_KNOWLEDGE_QUERY, [param]: value })}`}
-            aria-label={`Show knowledge with ${noun} ${value}`}
+            aria-label={t(`knowledge.showWith.${param}`, { value })}
           >
             {value}
           </Link>

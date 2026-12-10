@@ -452,17 +452,22 @@
 }
 
 @media (max-width: 480px) {
-  /* Keep room for the page title: the picker shows only the language name. */
+  /*
+   * Keep room for the page title: the picker shows only its icon. The native
+   * select stays on top (transparent), so tapping the icon opens the language
+   * list; its accessible name and the focus ring are unchanged.
+   */
   .language-picker {
-    padding: 0 2px 0 6px;
-  }
-
-  .language-picker > svg {
-    display: none;
+    justify-content: center;
+    width: 36px;
+    padding: 0;
   }
 
   .language-picker-select {
-    font-size: var(--font-size-xs);
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
   }
 
   .workspace-option-label {
@@ -471,7 +476,59 @@
   }
 
   .workspace-option {
-    padding: 6px 8px;
+    padding: 6px;
+  }
+
+  /*
+   * Long English module names (e.g. "Enterprise Events") do not fit on one line
+   * beside the switcher: tighten the bar and let the title wrap to two lines
+   * instead of truncating it.
+   */
+  .topbar {
+    gap: var(--space-1);
+    padding-right: var(--space-2);
+  }
+
+  .topbar-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    white-space: normal;
+    /*
+     * A single long word (e.g. "Opportunities" on a 360px screen) wraps onto the
+     * second line (hyphenated where the browser can) rather than being clipped.
+     */
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 360px) {
+  /*
+   * On the narrowest phones (e.g. 320px) the title no longer fits beside the
+   * controls without breaking words mid-way. Split the bar into two rows:
+   * menu + language + workspace on top, the full-width title below.
+   */
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--topbar-height);
+    row-gap: var(--space-1);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+
+  .topbar-menu-button {
+    margin-right: auto;
+  }
+
+  .topbar-title {
+    order: 1;
+    flex-basis: 100%;
+    padding-left: var(--space-2);
+    overflow-wrap: normal;
   }
 }
 

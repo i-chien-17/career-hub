@@ -5,18 +5,16 @@
 import { DEFAULT_EVALUATION_WEIGHTS, OPPORTUNITY_CATEGORIES, OPPORTUNITY_STATUSES, STATUS_GROUPS } from '../data/schema.js'
 import { compareDateStrings } from '../utils/date.js'
 import { compareByScore } from './evaluation.js'
+import { option } from '../i18n/index.js'
 
 export const SORT_OPTIONS = [
-  { value: 'updated', label: 'Recently updated' },
-  { value: 'created', label: 'Recently added' },
-  { value: 'deadline', label: 'Deadline (soonest first)' },
-  { value: 'score', label: 'Priority score (highest first)' },
+  option('updated', 'lists.sort.updated'),
+  option('created', 'lists.sort.added'),
+  option('deadline', 'lists.sort.deadline'),
+  option('score', 'lists.sort.score'),
 ]
 
-export const DEADLINE_FILTERS = [
-  { value: 'upcoming', label: 'Upcoming deadlines' },
-  { value: 'expired', label: 'Expired deadlines' },
-]
+export const DEADLINE_FILTERS = [option('upcoming', 'lists.deadlineFilter.upcoming'), option('expired', 'lists.deadlineFilter.expired')]
 
 export const DEFAULT_QUERY = { q: '', category: '', status: '', group: '', deadline: '', sort: 'updated' }
 

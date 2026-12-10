@@ -27,3 +27,15 @@ export const t = (key, params, options) => translate(activeLocale, key, params, 
 
 /** Whether the active locale (or the default) has `key`. */
 export const has = (key) => hasTranslation(activeLocale, key) || hasTranslation(DEFAULT_LOCALE, key)
+
+/**
+ * Option object whose `label` is translated on access, for option lists kept
+ * in plain modules: option('updated', 'lists.sort.updated') → { value, label }.
+ */
+export const option = (value, key, extra = {}) => ({
+  value,
+  ...extra,
+  get label() {
+    return t(key)
+  },
+})

@@ -3,13 +3,14 @@ import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { INBOX_TYPES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
 import { useSaveRecord } from '../../hooks/useSaveRecord.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Add / edit a Career Inbox item (V0.2 §3.7). The Inbox page adds items with
  * its inline quick-add form; Dashboard Quick Add uses this modal (D17).
  */
 export default function InboxItemFormModal({ record, onClose }) {
-  const save = useSaveRecord('inboxItems', 'inbox item')
+  const save = useSaveRecord('inboxItems')
   const form = useRecordForm('inboxItems', record)
   const { bind, errors } = form
   const editing = Boolean(record)
@@ -18,19 +19,22 @@ export default function InboxItemFormModal({ record, onClose }) {
     <RecordFormModal
       open
       size="md"
-      title={editing ? 'Edit Inbox Item' : 'Add to Career Inbox'}
-      description="Fields marked * are required."
+      title={editing ? t('inbox.edit') : t('inbox.add')}
+      description={t('forms.requiredNote')}
       form={form}
       editing={editing}
       onSubmit={() => save(form, record) && onClose()}
       onClose={onClose}
     >
       <div className="form-grid">
-        <FormField label="Content" required hint={editing ? undefined : 'An idea, question, goal, or resource to explore.'} error={errors.content} className="form-field--wide">
+        <FormField
+          label={t('fields.inboxItems.content')}
+          required
+          hint={editing ? undefined : t('inbox.contentHint')} error={errors.content} className="form-field--wide">
           <textarea className="textarea" rows={4} {...bind('content')} />
         </FormField>
         <InboxTypeField bind={bind} error={errors.type} />
-        <FormField label="Link" hint="Optional. http or https only." error={errors.url}>
+        <FormField label={t('fields.inboxItems.url')} hint={t('inbox.linkHint')} error={errors.url}>
           <input className="input" type="url" inputMode="url" placeholder="https://" {...bind('url')} />
         </FormField>
       </div>
@@ -40,7 +44,7 @@ export default function InboxItemFormModal({ record, onClose }) {
 
 export function InboxTypeField({ bind, error }) {
   return (
-    <FormField label="Type" error={error}>
+    <FormField label={t('fields.common.type')} error={error}>
       <select className="select" {...bind('type')}>
         {INBOX_TYPES.map((option) => (
           <option key={option.value} value={option.value}>

@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js'
 /**
  * Reusable data list: a table on desktop, compact cards on narrow screens
  * (03_UI_Spec §1.3). Cards are produced by CSS using each cell's data-label.
@@ -57,7 +58,7 @@ function renderCell(column, row) {
   if (column.render) return column.render(row)
   const value = row[column.key]
   return value === null || value === undefined || value === '' ? (
-    <span className="text-muted" aria-label="None">
+    <span className="text-muted" aria-label={t('common.none')}>
       —
     </span>
   ) : (

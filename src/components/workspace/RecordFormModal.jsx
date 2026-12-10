@@ -3,6 +3,7 @@ import Button from '../ui/Button.jsx'
 import FormErrorSummary from '../ui/FormErrorSummary.jsx'
 import Modal from '../ui/Modal.jsx'
 import ExternalChangeNotice from './ExternalChangeNotice.jsx'
+import { t } from '../../i18n/index.js'
 
 /**
  * Modal wrapper for create/edit forms (03 §2.3):
@@ -30,9 +31,9 @@ export default function RecordFormModal({ open, title, description, form, editin
       closeOnBackdrop={false}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('common.cancel')}</Button>
           <Button type="submit" variant="primary" form={formId}>
-            {submitLabel ?? (editing ? 'Save Changes' : 'Save')}
+            {submitLabel ?? (editing ? t('common.saveChanges') : t('common.save'))}
           </Button>
         </>
       }

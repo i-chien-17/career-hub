@@ -34,7 +34,7 @@ import { getTopPriorities, weightsOf } from '../../selectors/evaluation.js'
 import { formatPeriod } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { getLocalToday } from '../../utils/date.js'
-import { describeDeadline, formatShortDate, formatTimestamp, pluralize } from '../../utils/format.js'
+import { describeDeadline, formatShortDate, formatTimestamp } from '../../utils/format.js'
 import EventFormModal from '../calendar/EventFormModal.jsx'
 import EnterpriseEventFormModal from '../events/EnterpriseEventFormModal.jsx'
 import InboxItemFormModal from '../inbox/InboxItemFormModal.jsx'
@@ -47,6 +47,7 @@ import DashboardList from './DashboardList.jsx'
 import QuickAdd from './QuickAdd.jsx'
 import TipBanner from '../../components/ui/TipBanner.jsx'
 import { TIP_IDS } from '../../config/tips.js'
+import { t } from '../../i18n/index.js'
 
 const FORMS = {
   opportunity: OpportunityFormModal,
@@ -83,9 +84,9 @@ function upcomingEventRow(item) {
 }
 
 function greeting(hour) {
-  if (hour < 12) return 'Good morning'
-  if (hour < 18) return 'Good afternoon'
-  return 'Good evening'
+  if (hour < 12) return t('dashboard.greeting.morning')
+  if (hour < 18) return t('dashboard.greeting.afternoon')
+  return t('dashboard.greeting.evening')
 }
 
 const opportunityBadge = (status) => (
@@ -124,48 +125,59 @@ export default function DashboardPage() {
         title={title}
         description={
           active === 'demo'
-            ? 'You are exploring sample data. Changes here never affect your Personal workspace.'
-            : 'Your applications, deadlines, and career records at a glance. Data stays in this browser.'
+            ? t('dashboard.demoDescription')
+            : t('dashboard.personalDescription')
         }
         actions={
           <Button variant="primary" icon={Plus} onClick={() => setQuickAddOpen(true)}>
-            Quick Add
+            {t('dashboard.quickAdd')}
           </Button>
         }
       />
 
-      <TipBanner id={TIP_IDS.welcome} title="New to Career Hub?" learnMoreTo="/help">
-        The guide explains what each section is for, how the Priority Score works, and how to back up your data — everything is
-        stored only in this browser.
+      <TipBanner id={TIP_IDS.welcome} title={t('dashboard.tipTitle')} learnMoreTo="/help">
+        {t('dashboard.tipBody')}
       </TipBanner>
 
       <div className="stat-grid">
-        <StatCard label="Saved Opportunities" value={metrics.savedOpportunities} icon={Briefcase} to="/opportunities" hint="All tracked opportunities" />
         <StatCard
-          label="Active Applications"
+          label={t('dashboard.stats.saved')}
+          value={metrics.savedOpportunities}
+          icon={Briefcase}
+          to="/opportunities"
+          hint={t('dashboard.stats.savedHint')}
+        />
+        <StatCard
+          label={t('dashboard.stats.active')}
           value={metrics.activeApplications}
           icon={Send}
           to="/opportunities?group=active"
-          hint="Preparing, applied, or interviewing"
+          hint={t('dashboard.stats.activeHint')}
         />
         <StatCard
-          label="Upcoming Deadlines"
+          label={t('dashboard.stats.upcoming')}
           value={metrics.upcomingDeadlines}
           icon={CalendarClock}
           to="/calendar"
-          hint={`Next ${UPCOMING_WINDOW_DAYS} days`}
+          hint={t('dashboard.stats.upcomingHint', { days: UPCOMING_WINDOW_DAYS })}
           tone="accent"
         />
-        <StatCard label="Knowledge Items" value={metrics.knowledgeItems} icon={BookOpen} to="/knowledge" hint="Saved articles and notes" />
+        <StatCard
+          label={t('dashboard.stats.knowledge')}
+          value={metrics.knowledgeItems}
+          icon={BookOpen}
+          to="/knowledge"
+          hint={t('dashboard.stats.knowledgeHint')}
+        />
       </div>
 
       {overdue.length > 0 && (
         <DashboardList
-          title="Overdue"
+          title={t('dashboard.overdue')}
           headerExtra={<span className="dashboard-count">{overdue.length}</span>}
           tone="danger"
           viewAllTo="/opportunities?deadline=expired&group=open"
-          viewAllLabel={`View all ${overdue.length}`}
+          viewAllLabel={t('dashboard.viewAllCount', { count: overdue.length })}
           rows={overdue.slice(0, DASHBOARD_LIST_SIZE).map((o) => ({
             key: o.id,
             to: `/opportunities/${o.id}`,
@@ -173,7 +185,10 @@ export default function DashboardPage() {
             secondary: (
               <span className="overdue-label">
                 <AlertTriangle size={13} aria-hidden="true" />
-                Overdue · deadline {formatShortDate(o.deadline)} ({describeDeadline(o.deadline, today).label.toLowerCase()})
+                {t('dashboard.overdueLine', {
+                  date: formatShortDate(o.deadline),
+                  hint: describeDeadline(o.deadline, today).label.toLowerCase(),
+                })}
               </span>
             ),
             aside: opportunityBadge(o.status),
@@ -183,9 +198,9 @@ export default function DashboardPage() {
 
       <div className="dashboard-columns">
         <DashboardList
-          title="Top Priorities"
+          title={t('dashboard.topPriorities')}
           viewAllTo="/opportunities?group=open&sort=score"
-          viewAllLabel={priorities.total > DASHBOARD_LIST_SIZE ? `View all ${priorities.total}` : 'View all'}
+          viewAllLabel={priorities.total > DASHBOARD_LIST_SIZE ? t('dashboard.viewAllCount', { count: priorities.total }) : t('dashboard.viewAll')}
           rows={priorities.items.map(({ opportunity: o, score }) => {
             const hint = o.deadline ? describeDeadline(o.deadline, today) : null
             return {
@@ -195,10 +210,10 @@ export default function DashboardPage() {
               // Score (priority) and deadline (urgency) are shown side by side, never combined.
               secondary: hint ? (
                 <>
-                  Deadline {formatShortDate(o.deadline)} · <span className={`deadline-hint--${hint.tone}`}>{hint.label}</span>
+                  {t('dashboard.deadlineLine', { date: formatShortDate(o.deadline) })} · <span className={`deadline-hint--${hint.tone}`}>{hint.label}</span>
                 </>
               ) : (
-                'No deadline'
+                t('dashboard.noDeadline')
               ),
               aside: <ScoreBadge score={score} size="sm" />,
             }
@@ -206,8 +221,8 @@ export default function DashboardPage() {
           footer={
             priorities.notEvaluated > 0 && (
               <p className="text-muted">
-                {pluralize(priorities.notEvaluated, 'open opportunity is', 'open opportunities are')} not evaluated yet.{' '}
-                <Link to="/opportunities?group=open">Review them</Link>
+                {t('dashboard.notEvaluatedCount', { count: priorities.notEvaluated })}{' '}
+                <Link to="/opportunities?group=open">{t('dashboard.reviewThem')}</Link>
               </p>
             )
           }
@@ -215,11 +230,11 @@ export default function DashboardPage() {
             <EmptyState
               compact
               icon={Gauge}
-              title="No evaluated opportunities"
-              description="Rate an open opportunity on five dimensions to see your top priorities here."
+              title={t('dashboard.noEvaluatedTitle')}
+              description={t('dashboard.noEvaluatedText')}
               action={
                 <Link className="btn btn--secondary btn--sm" to="/opportunities?group=open">
-                  Go to Opportunities
+                  {t('dashboard.goToOpportunities')}
                 </Link>
               }
             />
@@ -227,9 +242,9 @@ export default function DashboardPage() {
         />
 
         <DashboardList
-          title="Upcoming Deadlines"
+          title={t('dashboard.upcomingDeadlines')}
           viewAllTo="/calendar"
-          viewAllLabel="Open calendar"
+          viewAllLabel={t('dashboard.openCalendar')}
           rows={upcoming.slice(0, DASHBOARD_LIST_SIZE).map((item) => {
             const hint = describeDeadline(item.date, today)
             return {
@@ -250,9 +265,9 @@ export default function DashboardPage() {
                 item.source === 'opportunity' ? (
                   opportunityBadge(item.status)
                 ) : item.source === 'registration' ? (
-                  <StatusBadge label="Registration" tone="primary" />
+                  <StatusBadge label={t('dashboard.registration')} tone="primary" />
                 ) : (
-                  <StatusBadge label="Calendar event" tone="info" />
+                  <StatusBadge label={t('dashboard.calendarEvent')} tone="info" />
                 ),
             }
           })}
@@ -260,28 +275,28 @@ export default function DashboardPage() {
             <EmptyState
               compact
               icon={CalendarClock}
-              title={`No deadlines in the next ${UPCOMING_WINDOW_DAYS} days`}
-              description="Deadlines from opportunities, deadline events, and event registrations appear here."
-              action={addButton('event', 'Add Event')}
+              title={t('dashboard.noDeadlinesTitle', { days: UPCOMING_WINDOW_DAYS })}
+              description={t('dashboard.noDeadlinesText')}
+              action={addButton('event', t('dashboard.add.event'))}
             />
           }
         />
 
         <DashboardList
-          title="Upcoming Events"
+          title={t('dashboard.upcomingEvents')}
           viewAllTo="/calendar"
-          viewAllLabel="Open calendar"
+          viewAllLabel={t('dashboard.openCalendar')}
           rows={upcomingEvents.map(upcomingEventRow)}
           empty={
             <EmptyState
               compact
               icon={CalendarDays}
-              title={`No events in the next ${UPCOMING_WINDOW_DAYS} days`}
-              description="Interviews, calendar events, and enterprise events you plan to attend appear here."
+              title={t('dashboard.noEventsTitle', { days: UPCOMING_WINDOW_DAYS })}
+              description={t('dashboard.noEventsText')}
               action={
                 <div className="empty-state-actions">
-                  {addButton('event', 'Add Event')}
-                  {addButton('enterpriseEvent', 'Add Enterprise Event')}
+                  {addButton('event', t('dashboard.add.event'))}
+                  {addButton('enterpriseEvent', t('dashboard.add.enterpriseEvent'))}
                 </div>
               }
             />
@@ -289,56 +304,56 @@ export default function DashboardPage() {
         />
 
         <DashboardList
-          title="Application Snapshot"
+          title={t('dashboard.snapshot')}
           viewAllTo="/opportunities?group=active"
           rows={snapshot.map((o) => ({
             key: o.id,
             to: `/opportunities/${o.id}`,
             primary: o.company,
-            secondary: `${o.position} · updated ${formatTimestamp(o.updatedAt)}`,
+            secondary: t('dashboard.updatedOn', { position: o.position, date: formatTimestamp(o.updatedAt) }),
             aside: opportunityBadge(o.status),
           }))}
           empty={
             <EmptyState
               compact
               icon={Send}
-              title="No active applications"
-              description="Opportunities you are preparing, applied to, or interviewing for appear here."
-              action={addButton('opportunity', 'Add Opportunity')}
+              title={t('dashboard.noActiveTitle')}
+              description={t('dashboard.noActiveText')}
+              action={addButton('opportunity', t('dashboard.add.opportunity'))}
             />
           }
         />
 
         <DashboardList
-          title="Recent Knowledge"
+          title={t('dashboard.recentKnowledge')}
           viewAllTo="/knowledge"
           rows={recentKnowledge.map((k) => ({
             key: k.id,
             to: `/knowledge/${k.id}`,
             primary: k.title,
-            secondary: `${getLabel(KNOWLEDGE_CATEGORIES, k.category)} · added ${formatTimestamp(k.createdAt)}`,
+            secondary: t('dashboard.addedOn', { label: getLabel(KNOWLEDGE_CATEGORIES, k.category), date: formatTimestamp(k.createdAt) }),
           }))}
           empty={
             <EmptyState
               compact
               icon={BookOpen}
-              title="No knowledge saved yet"
-              description="Save articles, research, and notes for your career."
-              action={addButton('knowledge', 'Add Knowledge')}
+              title={t('dashboard.noKnowledgeTitle')}
+              description={t('dashboard.noKnowledgeText')}
+              action={addButton('knowledge', t('dashboard.add.knowledge'))}
             />
           }
         />
 
         <DashboardList
-          title="Recent Experiences"
+          title={t('dashboard.recentExperiences')}
           viewAllTo="/experience"
           rows={recentExperiences.map(({ kind, record, title }) => ({
             key: `${kind}:${record.id}`,
             to: kind === 'internship' ? `/experience?internship=${record.id}` : `/experience?tab=projects&project=${record.id}`,
             primary: title,
             secondary: [
-              kind === 'internship' ? 'Internship' : 'Project',
-              formatPeriod(record.startDate, record.endDate, { openEndLabel: kind === 'internship' ? 'Present' : null }),
+              t(kind === 'internship' ? 'records.title.internships' : 'records.title.projects'),
+              formatPeriod(record.startDate, record.endDate, { openEndLabel: kind === 'internship' ? t('time.present') : null }),
             ]
               .filter(Boolean)
               .join(' · '),
@@ -347,12 +362,12 @@ export default function DashboardPage() {
             <EmptyState
               compact
               icon={Briefcase}
-              title="No experiences yet"
-              description="Record internships and projects to reuse in applications."
+              title={t('dashboard.noExperiencesTitle')}
+              description={t('dashboard.noExperiencesText')}
               action={
                 <div className="empty-state-actions">
-                  {addButton('internship', 'Add Internship')}
-                  {addButton('project', 'Add Project')}
+                  {addButton('internship', t('dashboard.add.internship'))}
+                  {addButton('project', t('dashboard.add.project'))}
                 </div>
               }
             />
@@ -360,30 +375,30 @@ export default function DashboardPage() {
         />
 
         <DashboardList
-          title="Career Inbox"
+          title={t('dashboard.inbox')}
           headerExtra={
             inbox.openCount > 0 && (
               <span className="dashboard-count dashboard-count--neutral">
                 {inbox.openCount}
-                <span className="visually-hidden"> open</span>
+                <span className="visually-hidden"> {t('dashboard.openCountHidden')}</span>
               </span>
             )
           }
           viewAllTo="/inbox"
-          viewAllLabel="Open inbox"
+          viewAllLabel={t('dashboard.openInbox')}
           rows={inbox.latest.map((item) => ({
             key: item.id,
             to: '/inbox',
             primary: preview(item.content),
-            secondary: `${getLabel(INBOX_TYPES, item.type)} · added ${formatTimestamp(item.createdAt)}`,
+            secondary: t('dashboard.addedOn', { label: getLabel(INBOX_TYPES, item.type), date: formatTimestamp(item.createdAt) }),
           }))}
           empty={
             <EmptyState
               compact
               icon={Inbox}
-              title="Inbox is clear"
-              description="Capture career ideas, questions, goals, and resources to sort out later."
-              action={addButton('inbox', 'Add to Inbox')}
+              title={t('dashboard.inboxClearTitle')}
+              description={t('dashboard.inboxClearText')}
+              action={addButton('inbox', t('dashboard.add.inbox'))}
             />
           }
         />

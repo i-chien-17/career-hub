@@ -11,9 +11,11 @@ import { formatTimeOfDay, formatTimestamp } from '../../utils/format.js'
 import EvaluationWeights from './EvaluationWeights.jsx'
 import ImportBackup from './ImportBackup.jsx'
 import LanguageSettings from './LanguageSettings.jsx'
+import Rich from '../../i18n/Rich.jsx'
+import { t } from '../../i18n/index.js'
 
 const formatWhen = (iso) => {
-  if (!iso) return 'Never'
+  if (!iso) return t('settings.never')
   return `${formatTimestamp(iso)}, ${formatTimeOfDay(iso)}`
 }
 
@@ -38,7 +40,7 @@ export default function SettingsPage() {
       return
     }
     downloadTextFile(result.filename, result.text, 'application/json')
-    showToast({ message: `Downloaded ${result.filename}.` })
+    showToast({ message: t('settings.data.downloaded', { file: result.filename }) })
   }
 
   const handleSwitch = (kind) => {
@@ -48,7 +50,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Data management, workspaces, evaluation weights, and storage information." />
+      <PageHeader title={t('nav.items.settings')} description={t('settings.description')} />
 
       <div className="settings-sections">
         <LanguageSettings />
@@ -56,29 +58,27 @@ export default function SettingsPage() {
         <section className="card settings-section" aria-labelledby="settings-help">
           <h2 id="settings-help" className="section-title">
             <BookOpenText size={18} aria-hidden="true" />
-            Help and Guide
+            {t('settings.help.title')}
           </h2>
           <div className="settings-action">
             <div>
-              <h3 className="settings-action-title">Usage guide</h3>
-              <p className="settings-action-text">
-                What each section is for, how the Priority Score works, calendar export, and how your data is stored.
-              </p>
+              <h3 className="settings-action-title">{t('settings.help.guideTitle')}</h3>
+              <p className="settings-action-text">{t('settings.help.guideText')}</p>
             </div>
             <div className="settings-action-controls">
               <Link className="btn btn--secondary btn--md" to="/help">
                 <BookOpenText size={16} aria-hidden="true" />
-                Open Help &amp; Guide
+                {t('settings.help.openGuide')}
               </Link>
             </div>
           </div>
           <div className="settings-action">
             <div>
-              <h3 className="settings-action-title">First-use tips</h3>
+              <h3 className="settings-action-title">{t('settings.help.tipsTitle')}</h3>
               <p className="settings-action-text">
                 {meta.dismissedTips.length > 0
-                  ? `You have closed ${meta.dismissedTips.length} ${meta.dismissedTips.length === 1 ? 'tip' : 'tips'}. Show them again on their pages.`
-                  : 'Short tips appear on some pages until you close them.'}
+                  ? t('settings.help.tipsClosed', { count: meta.dismissedTips.length })
+                  : t('settings.help.tipsNone')}
               </p>
             </div>
             <div className="settings-action-controls">
@@ -87,10 +87,10 @@ export default function SettingsPage() {
                 disabled={meta.dismissedTips.length === 0}
                 onClick={() => {
                   resetTips()
-                  showToast({ message: 'Tips will be shown again.' })
+                  showToast({ message: t('settings.help.tipsShown') })
                 }}
               >
-                Show Tips Again
+                {t('settings.help.showTips')}
               </Button>
             </div>
           </div>
@@ -99,53 +99,52 @@ export default function SettingsPage() {
         <section className="card settings-section" aria-labelledby="settings-data">
           <h2 id="settings-data" className="section-title">
             <HardDrive size={18} aria-hidden="true" />
-            Data Management
+            {t('settings.data.title')}
           </h2>
           <p className="settings-note">
-            Export and import always use your <strong>Personal</strong> workspace, even while you are viewing Demo.
+            <Rich text={t('settings.data.note')} values={{ personal: <strong>{t('workspace.personal')}</strong> }} />
           </p>
 
           <div className="settings-action">
             <div>
-              <h3 className="settings-action-title">Export Personal data</h3>
+              <h3 className="settings-action-title">{t('settings.data.exportTitle')}</h3>
               <p className="settings-action-text">
-                Downloads a JSON backup of every Personal record. Last export: <strong>{formatWhen(meta.lastExportAt)}</strong>
+                <Rich text={t('settings.data.exportText')} values={{ when: <strong>{formatWhen(meta.lastExportAt)}</strong> }} />
               </p>
-              {!personalExists && <p className="form-hint">Create a Personal workspace first to export it.</p>}
+              {!personalExists && <p className="form-hint">{t('settings.data.exportNeedsPersonal')}</p>}
             </div>
             <div className="settings-action-controls">
               <Button icon={Download} onClick={handleExport} disabled={!personalExists}>
-                Export Personal Data
+                {t('settings.data.exportButton')}
               </Button>
             </div>
           </div>
 
           <ImportBackup />
           <p className="settings-meta">
-            Last import: <strong>{formatWhen(meta.lastImportAt)}</strong>
+            <Rich text={t('settings.data.lastImport')} values={{ when: <strong>{formatWhen(meta.lastImportAt)}</strong> }} />
           </p>
         </section>
 
         <section className="card settings-section" aria-labelledby="settings-workspace">
           <h2 id="settings-workspace" className="section-title">
             <RotateCcw size={18} aria-hidden="true" />
-            Workspace and Demo
+            {t('settings.workspace.title')}
           </h2>
 
           <div className="settings-action">
             <div>
-              <h3 className="settings-action-title">Current workspace</h3>
+              <h3 className="settings-action-title">{t('settings.workspace.currentTitle')}</h3>
               <p className="settings-action-text">
-                You are using the <strong>{active === 'demo' ? 'Demo' : 'Personal'}</strong> workspace. Personal and Demo data are stored
-                separately and never mix.
+                <Rich
+                  text={t('settings.workspace.currentText')}
+                  values={{ workspace: <strong>{t(active === 'demo' ? 'workspace.demo' : 'workspace.personal')}</strong> }}
+                />
               </p>
             </div>
             <div className="settings-action-controls">
-              <div className="segmented" role="group" aria-label="Workspace">
-                {[
-                  ['personal', 'Personal'],
-                  ['demo', 'Demo'],
-                ].map(([kind, label]) => (
+              <div className="segmented" role="group" aria-label={t('workspace.groupLabel')}>
+                {['personal', 'demo'].map((kind) => (
                   <button
                     key={kind}
                     type="button"
@@ -153,24 +152,22 @@ export default function SettingsPage() {
                     aria-pressed={active === kind}
                     onClick={() => handleSwitch(kind)}
                   >
-                    {label}
+                    {t(`workspace.${kind}`)}
                   </button>
                 ))}
               </div>
             </div>
           </div>
-          {!personalExists && <p className="form-hint">Choosing Personal creates an empty Personal workspace.</p>}
+          {!personalExists && <p className="form-hint">{t('settings.workspace.personalWillBeCreated')}</p>}
 
           <div className="settings-action">
             <div>
-              <h3 className="settings-action-title">Reset Demo data</h3>
-              <p className="settings-action-text">
-                Restores the original sample data. Your Personal workspace is not affected.
-              </p>
+              <h3 className="settings-action-title">{t('settings.workspace.resetTitle')}</h3>
+              <p className="settings-action-text">{t('settings.workspace.resetText')}</p>
             </div>
             <div className="settings-action-controls">
               <Button icon={RotateCcw} onClick={() => setConfirmingReset(true)}>
-                Reset Demo Data
+                {t('settings.workspace.resetButton')}
               </Button>
             </div>
           </div>
@@ -181,21 +178,21 @@ export default function SettingsPage() {
         <section className="card settings-section" aria-labelledby="settings-privacy">
           <h2 id="settings-privacy" className="section-title">
             <ShieldCheck size={18} aria-hidden="true" />
-            Privacy and Storage
+            {t('settings.privacy.title')}
           </h2>
           <ul className="settings-list">
-            <li>Career Hub stores your data only in this browser’s LocalStorage. There is no account, server, or cloud sync, and nothing is sent anywhere.</li>
-            <li>Clearing browsing data, using private/incognito mode, or switching to another browser or device can remove your data or make it unavailable.</li>
-            <li>Export a JSON backup regularly and keep it somewhere safe. You can import it later in this or another browser.</li>
+            <li>{t('settings.privacy.items.local')}</li>
+            <li>{t('settings.privacy.items.risk')}</li>
+            <li>{t('settings.privacy.items.backup')}</li>
           </ul>
         </section>
       </div>
 
       <ConfirmDialog
         open={confirmingReset}
-        title="Reset Demo data?"
-        message="All changes in the Demo workspace will be replaced with the original sample data. Your Personal workspace is not affected."
-        confirmLabel="Reset Demo Data"
+        title={t('settings.workspace.resetConfirmTitle')}
+        message={t('settings.workspace.resetConfirmMessage')}
+        confirmLabel={t('settings.workspace.resetButton')}
         onCancel={() => setConfirmingReset(false)}
         onConfirm={() => {
           resetDemo()

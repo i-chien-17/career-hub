@@ -1,6 +1,7 @@
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { Component } from 'react'
 import Button from '../ui/Button.jsx'
+import { t } from '../../i18n/index.js'
 
 /**
  * Catches errors while loading or rendering a page so the sidebar and top bar
@@ -30,13 +31,13 @@ export default class PageErrorBoundary extends Component {
       <section className="data-error card" aria-labelledby="page-error-title">
         <AlertTriangle className="data-error-icon" size={28} aria-hidden="true" />
         <h1 id="page-error-title" className="data-error-title">
-          This page could not be loaded
+          {t('pageError.title')}
         </h1>
-        <p>Career Hub may have been updated since you opened it, or the connection was interrupted.</p>
-        <p className="text-muted">Reload to continue. Your data is safe — it is stored in this browser.</p>
+        <p>{t('pageError.body')}</p>
+        <p className="text-muted">{t('pageError.hint')}</p>
         <div className="data-error-actions">
           <Button variant="primary" icon={RefreshCw} onClick={() => window.location.reload()}>
-            Reload
+            {t('pageError.reload')}
           </Button>
         </div>
       </section>

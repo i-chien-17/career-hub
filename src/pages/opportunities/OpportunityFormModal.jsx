@@ -12,6 +12,7 @@ import { weightsOf } from '../../selectors/evaluation.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import ResumeVersionFormModal from '../experience/ResumeVersionFormModal.jsx'
 import EvaluationFields from './EvaluationFields.jsx'
+import { t } from '../../i18n/index.js'
 
 /**
  * Add / edit opportunity (03 §3.2). Render only while open:
@@ -21,7 +22,7 @@ import EvaluationFields from './EvaluationFields.jsx'
  */
 export default function OpportunityFormModal({ record, onClose, startAt }) {
   const { workspace } = useWorkspace()
-  const save = useSaveRecord('opportunities', 'opportunity')
+  const save = useSaveRecord('opportunities')
   const form = useRecordForm('opportunities', record)
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
@@ -50,25 +51,25 @@ export default function OpportunityFormModal({ record, onClose, startAt }) {
     <>
       <RecordFormModal
         open
-        title={editing ? 'Edit Opportunity' : 'Add Opportunity'}
-        description="Fields marked * are required."
+        title={editing ? t('opportunities.edit') : t('opportunities.add')}
+        description={t('forms.requiredNote')}
         form={form}
         editing={editing}
         onSubmit={handleSubmit}
         onClose={onClose}
       >
         <fieldset className="form-section">
-          <legend className="form-section-title">Basic information</legend>
+          <legend className="form-section-title">{t('forms.sections.basic')}</legend>
           <div className="form-grid">
-            <FormField label="Company" required error={errors.company}>
+            <FormField label={t('fields.common.company')} required error={errors.company}>
               <input className="input" autoComplete="off" {...bind('company')} />
             </FormField>
-            <FormField label="Position" required error={errors.position}>
+            <FormField label={t('fields.common.position')} required error={errors.position}>
               <input className="input" autoComplete="off" {...bind('position')} />
             </FormField>
-            <FormField label="Category" required error={errors.category}>
+            <FormField label={t('fields.common.category')} required error={errors.category}>
               <select className="select" {...bind('category')}>
-                <option value="">Select a category</option>
+                <option value="">{t('forms.selectCategory')}</option>
                 {OPPORTUNITY_CATEGORIES.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
@@ -76,7 +77,7 @@ export default function OpportunityFormModal({ record, onClose, startAt }) {
                 ))}
               </select>
             </FormField>
-            <FormField label="Status" error={errors.status}>
+            <FormField label={t('fields.common.status')} error={errors.status}>
               <select className="select" {...bind('status')}>
                 {OPPORTUNITY_STATUSES.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -85,28 +86,30 @@ export default function OpportunityFormModal({ record, onClose, startAt }) {
                 ))}
               </select>
             </FormField>
-            <FormField label="Job URL" hint="Paste the link to the job post." error={errors.jobUrl} className="form-field--wide">
+            <FormField
+              label={t('fields.opportunities.jobUrl')}
+              hint={t('opportunities.form.jobUrlHint')} error={errors.jobUrl} className="form-field--wide">
               <input className="input" type="url" inputMode="url" placeholder="https://" {...bind('jobUrl')} />
             </FormField>
-            <FormField label="Deadline" error={errors.deadline}>
+            <FormField label={t('fields.opportunities.deadline')} error={errors.deadline}>
               <input className="input" type="date" {...bind('deadline')} />
             </FormField>
           </div>
         </fieldset>
 
         <fieldset className="form-section">
-          <legend className="form-section-title">Job details</legend>
+          <legend className="form-section-title">{t('opportunities.form.jobDetails')}</legend>
           <div className="form-grid">
-            <FormField label="Source" hint="e.g. company site, job board, referral" error={errors.source}>
+            <FormField label={t('fields.common.source')} hint={t('opportunities.form.sourceHint')} error={errors.source}>
               <input className="input" {...bind('source')} />
             </FormField>
-            <FormField label="Source URL" error={errors.sourceUrl}>
+            <FormField label={t('fields.common.sourceUrl')} error={errors.sourceUrl}>
               <input className="input" type="url" inputMode="url" placeholder="https://" {...bind('sourceUrl')} />
             </FormField>
-            <FormField label="Location" error={errors.location}>
+            <FormField label={t('fields.common.location')} error={errors.location}>
               <input className="input" {...bind('location')} />
             </FormField>
-            <FormField label="Work mode" error={errors.workMode}>
+            <FormField label={t('fields.opportunities.workMode')} error={errors.workMode}>
               <select className="select" {...bind('workMode')}>
                 {WORK_MODES.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -115,32 +118,32 @@ export default function OpportunityFormModal({ record, onClose, startAt }) {
                 ))}
               </select>
             </FormField>
-            <FormField label="Posted date" error={errors.postedDate}>
+            <FormField label={t('fields.opportunities.postedDate')} error={errors.postedDate}>
               <input className="input" type="date" {...bind('postedDate')} />
             </FormField>
-            <FormField label="Description" error={errors.description} className="form-field--wide">
+            <FormField label={t('fields.common.description')} error={errors.description} className="form-field--wide">
               <textarea className="textarea" rows={4} {...bind('description')} />
             </FormField>
-            <FormField label="Requirements" error={errors.requirements} className="form-field--wide">
+            <FormField label={t('fields.opportunities.requirements')} error={errors.requirements} className="form-field--wide">
               <textarea className="textarea" rows={4} {...bind('requirements')} />
             </FormField>
           </div>
         </fieldset>
 
         <fieldset className="form-section">
-          <legend className="form-section-title">Application</legend>
+          <legend className="form-section-title">{t('opportunities.form.application')}</legend>
           <div className="form-grid">
-            <FormField label="Applied date" error={errors.appliedDate}>
+            <FormField label={t('fields.opportunities.appliedDate')} error={errors.appliedDate}>
               <input className="input" type="date" {...bind('appliedDate')} />
             </FormField>
             <FormField
-              label="Resume version"
+              label={t('fields.common.resumeVersionId')}
               error={errors.resumeVersionId}
-              hint={resumes.length ? undefined : 'No resume versions yet. Add one below.'}
+              hint={resumes.length ? undefined : t('opportunities.form.noResumes')}
             >
               <select className="select" ref={resumeSelectRef} {...bind('resumeVersionId')}>
-                <option value="">None</option>
-                {resumeMissing && <option value={values.resumeVersionId}>(Deleted version)</option>}
+                <option value="">{t('common.none')}</option>
+                {resumeMissing && <option value={values.resumeVersionId}>{t('opportunities.form.deletedResume')}</option>}
                 {resumes.map((resume) => (
                   <option key={resume.id} value={resume.id}>
                     {resume.name}
@@ -151,27 +154,29 @@ export default function OpportunityFormModal({ record, onClose, startAt }) {
             <div className="form-field form-field--wide resume-actions">
               {/* D13: create a version without leaving this form; it is selected automatically. */}
               <Button size="sm" icon={Plus} onClick={() => setAddingResume(true)}>
-                New Resume Version
+                {t('opportunities.form.newResume')}
               </Button>
               <p className="form-inline-link">
                 {/* Editing and deleting stay in Resume Library. Leaving the page closes this form; the link says so. */}
                 <Link to="/experience?tab=resumes" onClick={onClose}>
-                  Manage resume versions
+                  {t('opportunities.form.manageResumes')}
                 </Link>{' '}
-                <span className="text-muted">(closes this form without saving)</span>
+                <span className="text-muted">{t('forms.closesWithoutSaving')}</span>
               </p>
             </div>
-            <FormField label="Cover letter notes" error={errors.coverLetterNotes} className="form-field--wide">
+            <FormField label={t('fields.opportunities.coverLetterNotes')} error={errors.coverLetterNotes} className="form-field--wide">
               <textarea className="textarea" rows={3} {...bind('coverLetterNotes')} />
             </FormField>
-            <FormField label="Result" hint="e.g. offer details or rejection feedback" error={errors.result} className="form-field--wide">
+            <FormField
+              label={t('fields.opportunities.result')}
+              hint={t('opportunities.form.resultHint')} error={errors.result} className="form-field--wide">
               <textarea className="textarea" rows={2} {...bind('result')} />
             </FormField>
           </div>
         </fieldset>
 
         <fieldset className="form-section" id="opportunity-evaluation">
-          <legend className="form-section-title">Evaluation</legend>
+          <legend className="form-section-title">{t('opportunities.form.evaluation')}</legend>
           <EvaluationFields
             values={values}
             errors={errors}
@@ -183,12 +188,12 @@ export default function OpportunityFormModal({ record, onClose, startAt }) {
         </fieldset>
 
         <fieldset className="form-section">
-          <legend className="form-section-title">Notes and tags</legend>
+          <legend className="form-section-title">{t('forms.sections.notesAndTags')}</legend>
           <div className="form-grid">
-            <FormField label="Notes" error={errors.notes} className="form-field--wide">
+            <FormField label={t('fields.common.notes')} error={errors.notes} className="form-field--wide">
               <textarea className="textarea" rows={3} {...bind('notes')} />
             </FormField>
-            <FormField label="Tags" hint="Press Enter or comma to add a tag." error={errors.tags} className="form-field--wide">
+            <FormField label={t('fields.common.tags')} hint={t('forms.tagsHint')} error={errors.tags} className="form-field--wide">
               <TagInput value={values.tags} onChange={(tags) => setField('tags', tags)} />
             </FormField>
           </div>

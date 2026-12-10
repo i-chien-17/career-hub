@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { STORAGE_KEYS } from '../data/schema.js'
 import { validateEvaluationWeights, validateRecord, normalizeRecord } from '../data/validators.js'
 import { createStorageService } from '../services/storageService.js'
-import { createPersonalWorkspace, ensureDemo, exportPersonal } from '../services/workspaceStore.js'
+import { createPersonalWorkspace, ensureDemo, exportPersonal, openWorkspace, resetDemo } from '../services/workspaceStore.js'
 import { createMemoryStorage } from '../test/memoryStorage.js'
 import {
   describeDeadline,
@@ -13,8 +13,8 @@ import {
   joinWithAnd,
   weekdayNames,
 } from '../utils/format.js'
-import en from './dictionaries/en.js'
-import zhTW from './dictionaries/zh-TW.js'
+import en from './dictionaries/en/index.js'
+import zhTW from './dictionaries/zh-TW/index.js'
 import { localizeError } from './errors.js'
 import { DEFAULT_LOCALE, LOCALES, SUPPORTED_LOCALES, detectLocale, setActiveLocale, t, translate } from './index.js'
 import { readLocale, saveLocale } from './localeStore.js'
@@ -66,6 +66,17 @@ describe('dictionaries', () => {
     }
   })
 
+  it('zh-TW puts no space between Chinese and English, numbers, or {placeholders} (docs/09)', () => {
+    const cjk = '[\\u3400-\\u9fff\\u3000-\\u303f\\uff00-\\uffef]'
+    const spaced = new RegExp(`${cjk} +[A-Za-z0-9{(]|[A-Za-z0-9})%/] +${cjk}`)
+    const texts = (value) => (typeof value === 'string' ? [value] : Object.values(value))
+    for (const [key, value] of Object.entries(flat['zh-TW'])) {
+      for (const text of texts(value)) expect(spaced.test(text), `${key}: ${text}`).toBe(false)
+    }
+    const demoTexts = JSON.stringify(LOCALES['zh-TW'].demo).match(/"(?:[^"\\]|\\.)*"/g)
+    for (const text of demoTexts) expect(spaced.test(text), text).toBe(false)
+  })
+
   it('uses the confirmed glossary for module names (docs/09)', () => {
     expect(zhTW.nav.items).toEqual({
       dashboard: '總覽',
@@ -115,8 +126,8 @@ describe('translate', () => {
   it('chooses plural forms per language', () => {
     expect(translate('en', 'deadline.inDays', { count: 1 })).toBe('In 1 day')
     expect(translate('en', 'deadline.inDays', { count: 5 })).toBe('In 5 days')
-    expect(translate('zh-TW', 'deadline.inDays', { count: 1 })).toBe('1 天後')
-    expect(translate('zh-TW', 'deadline.inDays', { count: 5 })).toBe('5 天後')
+    expect(translate('zh-TW', 'deadline.inDays', { count: 1 })).toBe('1天後')
+    expect(translate('zh-TW', 'deadline.inDays', { count: 5 })).toBe('5天後')
   })
 
   it('falls back to options.fallback, then to the key', () => {
@@ -146,7 +157,7 @@ describe('formatting by language', () => {
     expect(formatDate('2026-12-10')).toBe('Dec 10, 2026')
     setActiveLocale('zh-TW')
     expect(formatDate('2026-12-10')).toBe('2026年12月10日')
-    expect(describeDeadline('2026-12-08', '2026-12-10').label).toBe('已逾期 2 天')
+    expect(describeDeadline('2026-12-08', '2026-12-10').label).toBe('已逾期2天')
   })
 
   it('formats numbers, lists, weekdays, and deadline hints', () => {
@@ -177,9 +188,9 @@ describe('validation messages', () => {
     const url = errors.find((error) => error.field === 'jobUrl')
     expect(localizeError(url)).toBe('Job URL must be a full http:// or https:// URL.')
     setActiveLocale('zh-TW')
-    expect(localizeError(url)).toBe('Job URL必須是以 http:// 或 https:// 開頭的完整網址。')
+    expect(localizeError(url)).toBe('職缺網址必須是以http://或https://開頭的完整網址。')
     const [total] = validateEvaluationWeights({ interest: 50, skillMatch: 10, careerValue: 10, workingConditions: 10, applicationFeasibility: 10 })
-    expect(localizeError(total)).toBe('權重合計必須為 100%（目前為 90%）。')
+    expect(localizeError(total)).toBe('權重合計必須為100%（目前為90%）。')
   })
 
   it('falls back to the English message for errors without a code', () => {
@@ -225,6 +236,21 @@ describe('language preference storage', () => {
     expect(after[STORAGE_KEYS.personal]).toBe(before[STORAGE_KEYS.personal])
     expect(after[STORAGE_KEYS.demo]).toBe(before[STORAGE_KEYS.demo])
     expect(JSON.parse(after[STORAGE_KEYS.meta]).locale).toBe('zh-TW')
+  })
+
+  it('seeds and resets Demo in the current language; switching language keeps existing Demo text (D22)', () => {
+    const { service } = setup()
+    const now = new Date('2026-12-10T08:00:00Z')
+    setActiveLocale('zh-TW')
+    const seeded = openWorkspace(service, 'demo', { now })
+    expect(seeded.workspace.opportunities[0].position).toBe('資料分析實習生')
+
+    setActiveLocale('en')
+    expect(openWorkspace(service, 'demo', { now }).workspace.opportunities[0].position).toBe('資料分析實習生')
+
+    const reset = resetDemo(service, { now })
+    expect(reset.workspace.opportunities[0].position).toBe('Data Analyst Intern')
+    expect(resetDemo(service, { now, locale: 'zh-TW' }).workspace.inboxItems[0].content).toMatch(/共享單車/)
   })
 
   it('keeps the language when other meta fields change, and never exports it', () => {

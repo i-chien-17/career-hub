@@ -5,6 +5,7 @@ import FormField from '../../components/ui/FormField.jsx'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
 import { useSaveRecord } from '../../hooks/useSaveRecord.js'
 import { InboxTypeField } from './InboxItemFormModal.jsx'
+import { t } from '../../i18n/index.js'
 
 /**
  * Quick capture (V0.2 §3.7): only the content is required.
@@ -13,7 +14,7 @@ import { InboxTypeField } from './InboxItemFormModal.jsx'
  * returns focus to the text box for the next item.
  */
 export default function InboxQuickAdd({ onAdded, autoFocus = false }) {
-  const save = useSaveRecord('inboxItems', 'inbox item')
+  const save = useSaveRecord('inboxItems')
   const form = useRecordForm('inboxItems', null)
   const { bind, errors } = form
 
@@ -23,15 +24,15 @@ export default function InboxQuickAdd({ onAdded, autoFocus = false }) {
   }
 
   return (
-    <form ref={form.formRef} className="card inbox-quick-add" noValidate onSubmit={submit} aria-label="Add to Career Inbox">
+    <form ref={form.formRef} className="card inbox-quick-add" noValidate onSubmit={submit} aria-label={t('inbox.add')}>
       {/* Field errors show beside the fields; the summary only reports a failed save. */}
       <FormErrorSummary message={form.message} />
-      <FormField label="Content" required hint="An idea, question, goal, or resource to explore. Ctrl + Enter to add." error={errors.content}>
+      <FormField label={t('fields.inboxItems.content')} required hint={t('inbox.quickContentHint')} error={errors.content}>
         <textarea
           className="textarea"
           rows={2}
           autoFocus={autoFocus}
-          placeholder="What's on your mind? e.g. Ask a senior how they prepared for case interviews"
+          placeholder={t('inbox.quickPlaceholder')}
           {...bind('content')}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) submit(event)
@@ -40,11 +41,11 @@ export default function InboxQuickAdd({ onAdded, autoFocus = false }) {
       </FormField>
       <div className="inbox-quick-add-row">
         <InboxTypeField bind={bind} error={errors.type} />
-        <FormField label="Link" hint="Optional." error={errors.url}>
+        <FormField label={t('fields.inboxItems.url')} hint={t('forms.optionalHint')} error={errors.url}>
           <input className="input" type="url" inputMode="url" placeholder="https://" {...bind('url')} />
         </FormField>
         <Button type="submit" variant="primary" icon={Plus} className="inbox-quick-add-submit">
-          Add to Inbox
+          {t('inbox.addButton')}
         </Button>
       </div>
     </form>

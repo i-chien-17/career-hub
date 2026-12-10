@@ -10,6 +10,7 @@ import { createId as defaultCreateId } from '../utils/id.js'
 import { nextEvaluatedAt } from './evaluation.js'
 import { EVALUATION_DIMENSIONS, FIELD_DEFINITIONS, REFERENCES, referencesId } from './schema.js'
 import { validateEvaluationWeights, normalizeRecord, validateRecord } from './validators.js'
+import { t } from '../i18n/index.js'
 
 const fieldsOf = (collection) => Object.keys(FIELD_DEFINITIONS[collection])
 const systemFieldsOf = (collection) =>
@@ -80,7 +81,7 @@ export function createRecord(workspace, collection, input, { now = new Date(), c
 export function updateRecord(workspace, collection, id, changes, { now = new Date() } = {}) {
   const existing = workspace[collection].find((record) => record.id === id)
   if (!existing) {
-    return { ok: false, notFound: true, errors: [{ field: 'id', message: 'This record no longer exists.' }] }
+    return { ok: false, notFound: true, errors: [{ field: 'id', message: t('workspaceToast.recordGone') }] }
   }
 
   const fields = withSystemFields(

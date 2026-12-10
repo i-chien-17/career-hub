@@ -5,8 +5,9 @@ import { createStorageService } from '../services/storageService.js'
 import * as store from '../services/workspaceStore.js'
 import { WorkspaceContext } from './WorkspaceContext.js'
 import { useToast } from './useToast.js'
+import { t } from '../i18n/index.js'
 
-const NOT_READY = { ok: false, errors: [], message: 'No workspace is open.' }
+const notReady = () => ({ ok: false, errors: [], message: t('workspaceToast.notReady') })
 
 /**
  * Owns the active workspace in memory and persists every change through the
@@ -67,11 +68,11 @@ export default function WorkspaceProvider({ children, service: injectedService }
   const createPersonal = useCallback(() => {
     const result = store.createPersonalWorkspace(service)
     if (!result.ok) {
-      showToast({ type: 'error', message: `Could not create the Personal workspace. ${result.message}` })
+      showToast({ type: 'error', message: t('workspaceToast.createFailed', { detail: result.message }) })
       return result
     }
     open('personal')
-    if (result.created) showToast({ message: 'Personal workspace created.' })
+    if (result.created) showToast({ message: t('workspaceToast.created') })
     return result
   }, [service, open, showToast])
 
@@ -91,11 +92,11 @@ export default function WorkspaceProvider({ children, service: injectedService }
   const resetDemo = useCallback(() => {
     const result = store.resetDemo(service)
     if (!result.ok) {
-      showToast({ type: 'error', message: `Could not reset Demo data. ${result.message}` })
+      showToast({ type: 'error', message: t('workspaceToast.resetDemoFailed', { detail: result.message }) })
       return result
     }
     if (stateRef.current.active === 'demo') apply(store.openWorkspace(service, 'demo'))
-    showToast({ message: 'Demo data has been reset.' })
+    showToast({ message: t('workspaceToast.demoReset') })
     return result
   }, [service, apply, showToast])
 
@@ -105,11 +106,11 @@ export default function WorkspaceProvider({ children, service: injectedService }
     if (!kind) return { ok: false }
     const result = store.resetWorkspace(service, kind)
     if (!result.ok) {
-      showToast({ type: 'error', message: `Could not reset the workspace. ${result.message}` })
+      showToast({ type: 'error', message: t('workspaceToast.resetFailed', { detail: result.message }) })
       return result
     }
     apply(store.openWorkspace(service, kind))
-    showToast({ message: `${kind === 'demo' ? 'Demo' : 'Personal'} workspace has been reset.` })
+    showToast({ message: t(kind === 'demo' ? 'workspaceToast.demoWorkspaceReset' : 'workspaceToast.personalReset') })
     return result
   }, [service, apply, showToast])
 
@@ -136,12 +137,12 @@ export default function WorkspaceProvider({ children, service: injectedService }
     (workspace) => {
       const result = store.importPersonal(service, workspace)
       if (!result.ok) {
-        showToast({ type: 'error', message: `Import failed. Your data was not changed. ${result.message}` })
+        showToast({ type: 'error', message: t('workspaceToast.importFailed', { detail: result.message }) })
         return result
       }
       apply(store.openWorkspace(service, 'personal'))
       refreshMeta()
-      showToast({ message: 'Backup imported into the Personal workspace.' })
+      showToast({ message: t('workspaceToast.imported') })
       return result
     },
     [service, apply, refreshMeta, showToast],
@@ -155,7 +156,7 @@ export default function WorkspaceProvider({ children, service: injectedService }
       const stamped = ops.stampWorkspace(nextWorkspace)
       const written = service.writeWorkspace(current.active, stamped)
       if (!written.ok) {
-        showToast({ type: 'error', message: `Could not save. ${written.message}` })
+        showToast({ type: 'error', message: t('workspaceToast.saveFailed', { detail: written.message }) })
         return { ok: false, message: written.message }
       }
       apply({ ...current, workspace: stamped })
@@ -167,7 +168,7 @@ export default function WorkspaceProvider({ children, service: injectedService }
   const createRecord = useCallback(
     (collection, input) => {
       const current = stateRef.current
-      if (current.status !== 'ready') return NOT_READY
+      if (current.status !== 'ready') return notReady()
       const result = ops.createRecord(current.workspace, collection, input)
       if (!result.ok) return result
       const saved = commit(result.workspace)
@@ -179,7 +180,7 @@ export default function WorkspaceProvider({ children, service: injectedService }
   const updateRecord = useCallback(
     (collection, id, changes) => {
       const current = stateRef.current
-      if (current.status !== 'ready') return NOT_READY
+      if (current.status !== 'ready') return notReady()
       const result = ops.updateRecord(current.workspace, collection, id, changes)
       if (!result.ok) return result
       if (!result.changed) return { ok: true, record: result.record, changed: false }
@@ -194,9 +195,9 @@ export default function WorkspaceProvider({ children, service: injectedService }
   const deleteRecord = useCallback(
     (collection, id) => {
       const current = stateRef.current
-      if (current.status !== 'ready') return NOT_READY
+      if (current.status !== 'ready') return notReady()
       const result = ops.deleteRecord(current.workspace, collection, id)
-      if (!result.ok) return { ok: false, notFound: true, message: 'This record no longer exists.' }
+      if (!result.ok) return { ok: false, notFound: true, message: t('workspaceToast.recordGone') }
       const saved = commit(result.workspace)
       return saved.ok ? { ok: true, cleared: result.cleared } : { ok: false, message: saved.message }
     },
@@ -207,7 +208,7 @@ export default function WorkspaceProvider({ children, service: injectedService }
   const updateEvaluationWeights = useCallback(
     (weights) => {
       const current = stateRef.current
-      if (current.status !== 'ready') return NOT_READY
+      if (current.status !== 'ready') return notReady()
       const result = ops.updateEvaluationWeights(current.workspace, weights)
       if (!result.ok || !result.changed) return result
       const saved = commit(result.workspace)
@@ -262,8 +263,8 @@ export default function WorkspaceProvider({ children, service: injectedService }
           type: next.status === 'ready' ? 'info' : 'error',
           message:
             next.status === 'ready'
-              ? 'Data was updated in another tab.'
-              : 'Data was changed in another tab and can no longer be read here.',
+              ? t('workspaceToast.updatedElsewhere')
+              : t('workspaceToast.unreadableElsewhere'),
         })
       }),
     [service, apply, showToast],

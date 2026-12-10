@@ -1,41 +1,44 @@
 import { Check, ClipboardList, Flag, X } from 'lucide-react'
 import { ENTERPRISE_EVENT_STATUSES, ENTERPRISE_EVENT_TYPES, EVENT_STATUSES, EVENT_TYPES, getLabel } from '../../data/schema.js'
 import { formatItemTime, itemStatus } from '../../selectors/calendar.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * How each item kind looks and reads (V0.2 adds enterprise events and
  * registration deadlines). Every chip's accessible name states type, title,
  * time, and status in words; colour is never the only signal.
  */
+const suffix = (status) => t('calendar.chip.statusSuffix', { status })
+
 function describeKind(item) {
   const status = itemStatus(item)
   switch (item.kind) {
     case 'deadline':
       return {
-        typeLabel: 'Opportunity deadline',
+        typeLabel: t('calendar.chip.deadlineType'),
         className: 'cal-chip--derived',
-        prefix: 'Deadline · ',
+        prefix: t('calendar.chip.deadlinePrefix'),
         icon: Flag,
         muted: item.deadline.isTerminal,
-        statusText: item.deadline.isTerminal ? ' (closed)' : '',
+        statusText: item.deadline.isTerminal ? t('calendar.chip.closed') : '',
       }
     case 'registration':
       return {
-        typeLabel: 'Registration deadline',
+        typeLabel: t('calendar.chip.registrationType'),
         className: 'cal-chip--derived cal-chip--registration',
-        prefix: 'Registration · ',
+        prefix: t('calendar.chip.registrationPrefix'),
         icon: ClipboardList,
         muted: item.registration.isDone,
-        statusText: item.registration.isDone ? ` (${getLabel(ENTERPRISE_EVENT_STATUSES, status)})` : '',
+        statusText: item.registration.isDone ? suffix(getLabel(ENTERPRISE_EVENT_STATUSES, status)) : '',
       }
     case 'enterprise':
       return {
-        typeLabel: `Enterprise event, ${getLabel(ENTERPRISE_EVENT_TYPES, item.enterpriseEvent.type)}`,
+        typeLabel: t('calendar.chip.enterpriseType', { type: getLabel(ENTERPRISE_EVENT_TYPES, item.enterpriseEvent.type) }),
         className: 'cal-chip--enterprise',
         prefix: '',
         icon: null,
         muted: status === 'attended' || status === 'cancelled',
-        statusText: status !== 'saved' ? ` (${getLabel(ENTERPRISE_EVENT_STATUSES, status)})` : '',
+        statusText: status !== 'saved' ? suffix(getLabel(ENTERPRISE_EVENT_STATUSES, status)) : '',
       }
     default:
       return {
@@ -44,7 +47,7 @@ function describeKind(item) {
         prefix: '',
         icon: null,
         muted: status !== 'upcoming',
-        statusText: status !== 'upcoming' ? ` (${getLabel(EVENT_STATUSES, status)})` : '',
+        statusText: status !== 'upcoming' ? suffix(getLabel(EVENT_STATUSES, status)) : '',
       }
   }
 }
@@ -61,7 +64,7 @@ export default function CalendarItemChip({ placement, onOpen, compact = false })
   const done = !derived && (status === 'completed' || status === 'attended')
   const cancelled = !derived && status === 'cancelled'
   const time = formatItemTime(item)
-  const continued = isStart ? '' : ', continued'
+  const continued = isStart ? '' : t('calendar.chip.continued')
 
   const className = ['cal-chip', kindClass, muted ? 'cal-chip--muted' : '', cancelled ? 'cal-chip--cancelled' : '', compact ? 'cal-chip--compact' : '']
     .filter(Boolean)
@@ -72,8 +75,8 @@ export default function CalendarItemChip({ placement, onOpen, compact = false })
       type="button"
       className={className}
       onClick={() => onOpen(item)}
-      aria-label={`${typeLabel}: ${item.title}, ${time}${statusText}${continued}`}
-      title={`${typeLabel}: ${item.title}`}
+      aria-label={t('calendar.chip.aria', { type: typeLabel, title: item.title, time, status: statusText, continued })}
+      title={t('calendar.chip.title', { type: typeLabel, title: item.title })}
     >
       {KindIcon && <KindIcon size={12} aria-hidden="true" />}
       {done && <Check size={12} aria-hidden="true" />}

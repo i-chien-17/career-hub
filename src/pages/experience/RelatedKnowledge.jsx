@@ -3,6 +3,7 @@ import { KNOWLEDGE_CATEGORIES, getLabel } from '../../data/schema.js'
 import { useKnowledgeLink } from '../../hooks/useKnowledgeLink.js'
 import { getLinkedKnowledge, linkableKnowledgeOptions } from '../../selectors/knowledgeLinks.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * "Related knowledge" block inside an internship or project view (V0.2 §3.2).
@@ -11,20 +12,20 @@ import { useWorkspace } from '../../state/useWorkspace.js'
 export default function RelatedKnowledge({ collection, record }) {
   const { workspace } = useWorkspace()
   const setLink = useKnowledgeLink()
-  const noun = collection === 'internships' ? 'internship' : 'project'
+  const noun = t(`records.noun.${collection}`)
 
   return (
     <LinkedRecords
       className="linked-records--modal"
       headingLevel={3}
-      title="Related knowledge"
-      addLabel="Add Knowledge"
-      selectLabel="Knowledge item"
-      emptyText={`No knowledge items linked to this ${noun} yet.`}
+      title={t('experience.relatedKnowledge.title')}
+      addLabel={t('experience.relatedKnowledge.add')}
+      selectLabel={t('experience.relatedKnowledge.select')}
+      emptyText={t('experience.relatedKnowledge.empty', { noun })}
       noOptionsText={
         workspace.knowledgeItems.length === 0
-          ? 'There are no knowledge items yet. Add one in the Knowledge Library first.'
-          : `All knowledge items are already linked to this ${noun}.`
+          ? t('experience.relatedKnowledge.noneYet')
+          : t('experience.relatedKnowledge.allLinked', { noun })
       }
       items={getLinkedKnowledge(workspace, collection, record.id).map((item) => ({
         key: item.id,

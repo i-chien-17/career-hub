@@ -16,6 +16,7 @@ import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
 import InternshipFormModal from './InternshipFormModal.jsx'
 import RelatedKnowledge from './RelatedKnowledge.jsx'
+import { t } from '../../i18n/index.js'
 
 const label = (i) => `${i.company} · ${i.position}`
 
@@ -28,7 +29,7 @@ export default function InternshipsTab() {
   const columns = [
     {
       key: 'company',
-      header: 'Company and position',
+      header: t('experience.columns.companyPosition'),
       primary: true,
       render: (i) => (
         <button type="button" className="link-button record-link" onClick={() => dialogs.openView(i)}>
@@ -37,20 +38,20 @@ export default function InternshipsTab() {
         </button>
       ),
     },
-    { key: 'period', header: 'Period', render: (i) => formatPeriod(i.startDate, i.endDate) || <span className="text-muted">—</span> },
+    { key: 'period', header: t('experience.columns.period'), render: (i) => formatPeriod(i.startDate, i.endDate) || <span className="text-muted">—</span> },
     {
       key: 'skills',
-      header: 'Key tools / skills',
+      header: t('internships.keywords'),
       render: (i) => {
         // Tools and skills combined, duplicates removed (case-insensitive).
         const keywords = mergeUnique(i.tools, i.skills)
-        return keywords.length ? <TagList tags={keywords} max={4} label={`Tools and skills for ${label(i)}`} /> : <span className="text-muted">—</span>
+        return keywords.length ? <TagList tags={keywords} max={4} label={t('internships.keywordsFor', { name: label(i) })} /> : <span className="text-muted">—</span>
       },
     },
-    { key: 'updatedAt', header: 'Last updated', render: (i) => formatTimestamp(i.updatedAt) },
+    { key: 'updatedAt', header: t('listPage.columns.lastUpdated'), render: (i) => formatTimestamp(i.updatedAt) },
     {
       key: 'actions',
-      header: 'Actions',
+      header: t('listPage.columns.actions'),
       actions: true,
       render: (i) => (
         <RowActions recordLabel={label(i)} onView={() => dialogs.openView(i)} onEdit={() => dialogs.openEdit(i)} onDelete={() => dialogs.openDelete(i)} />
@@ -62,23 +63,23 @@ export default function InternshipsTab() {
 
   return (
     <TabSection
-      title="Internships"
-      description="Record what you did, learned, and achieved in each internship."
-      addLabel="Add Internship"
+      title={t('experience.tabs.internships')}
+      description={t('internships.description')}
+      addLabel={t('internships.add')}
       onAdd={dialogs.openCreate}
     >
       <RecordList
         columns={columns}
         rows={rows}
-        caption="Internships"
+        caption={t('experience.tabs.internships')}
         emptyState={
           <EmptyState
             icon={Building2}
-            title="No internships yet"
-            description="Add an internship to keep its responsibilities, skills, and outcomes in one place."
+            title={t('internships.emptyTitle')}
+            description={t('internships.emptyText')}
             action={
               <Button variant="primary" onClick={dialogs.openCreate}>
-                Add Internship
+                {t('internships.add')}
               </Button>
             }
           />
@@ -97,16 +98,16 @@ export default function InternshipsTab() {
           <>
             <DetailList
               items={[
-                { label: 'Description', value: viewing.description, wide: true },
-                { label: 'Responsibilities', value: viewing.responsibilities.length > 0 && <BulletList items={viewing.responsibilities} />, wide: true },
-                { label: 'Tools', value: viewing.tools.length > 0 && <TagList tags={viewing.tools} label="Tools" /> },
-                { label: 'Skills', value: viewing.skills.length > 0 && <TagList tags={viewing.skills} label="Skills" /> },
-                { label: 'Problems', value: viewing.problems, wide: true },
-                { label: 'Solutions', value: viewing.solutions, wide: true },
-                { label: 'Outcomes', value: viewing.outcomes, wide: true },
-                { label: 'Reflection', value: viewing.reflection, wide: true },
-                { label: 'Tags', value: viewing.tags.length > 0 && <TagList tags={viewing.tags} />, wide: true },
-                { label: 'Last updated', value: formatTimestamp(viewing.updatedAt) },
+                { label: t('fields.common.description'), value: viewing.description, wide: true },
+                { label: t('fields.internships.responsibilities'), value: viewing.responsibilities.length > 0 && <BulletList items={viewing.responsibilities} />, wide: true },
+                { label: t('fields.internships.tools'), value: viewing.tools.length > 0 && <TagList tags={viewing.tools} label={t('fields.internships.tools')} /> },
+                { label: t('fields.internships.skills'), value: viewing.skills.length > 0 && <TagList tags={viewing.skills} label={t('fields.internships.skills')} /> },
+                { label: t('fields.internships.problems'), value: viewing.problems, wide: true },
+                { label: t('fields.internships.solutions'), value: viewing.solutions, wide: true },
+                { label: t('fields.internships.outcomes'), value: viewing.outcomes, wide: true },
+                { label: t('fields.common.reflection'), value: viewing.reflection, wide: true },
+                { label: t('fields.common.tags'), value: viewing.tags.length > 0 && <TagList tags={viewing.tags} />, wide: true },
+                { label: t('listPage.columns.lastUpdated'), value: formatTimestamp(viewing.updatedAt) },
               ]}
             />
             <RelatedKnowledge collection="internships" record={viewing} />
@@ -120,7 +121,6 @@ export default function InternshipsTab() {
         open={Boolean(dialogs.deleting)}
         collection="internships"
         record={dialogs.deleting}
-        recordNoun="internship"
         recordLabel={dialogs.deleting ? label(dialogs.deleting) : ''}
         onCancel={dialogs.closeDelete}
         onDeleted={dialogs.closeDelete}

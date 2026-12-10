@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import Modal from '../ui/Modal.jsx'
+import { t } from '../../i18n/index.js'
 
 /**
  * Read-only record view in a large scrollable modal (03 §2.3: long-form
@@ -18,12 +19,12 @@ export default function RecordViewModal({ record, title, description, onClose, o
       footer={
         <>
           <Button variant="ghost-danger" icon={Trash2} onClick={() => onDelete(record)} className="modal-footer-start">
-            Delete
+            {t('common.delete')}
           </Button>
           {extraActions}
-          <Button onClick={onClose}>Close</Button>
+          <Button onClick={onClose}>{t('common.close')}</Button>
           <Button variant="primary" icon={Pencil} onClick={() => onEdit(record)}>
-            Edit
+            {t('common.edit')}
           </Button>
         </>
       }

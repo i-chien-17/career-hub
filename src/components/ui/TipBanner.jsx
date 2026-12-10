@@ -2,6 +2,7 @@ import { Lightbulb, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { isTipDismissed } from '../../config/tips.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Dismissible first-use tip (04 §3.6). Inline, never modal, so it does not
@@ -19,7 +20,7 @@ export default function TipBanner({ id, title, children, learnMoreTo }) {
   }
 
   return (
-    <aside className="tip-banner" aria-label="Tip">
+    <aside className="tip-banner" aria-label={t('common.tip')}>
       <Lightbulb size={18} className="tip-banner-icon" aria-hidden="true" />
       <div className="tip-banner-body">
         <p className="tip-banner-title">{title}</p>
@@ -29,13 +30,13 @@ export default function TipBanner({ id, title, children, learnMoreTo }) {
             <>
               {' '}
               <Link to={learnMoreTo} className="tip-banner-link">
-                Learn more
+                {t('common.learnMore')}
               </Link>
             </>
           )}
         </p>
       </div>
-      <button type="button" className="icon-button tip-banner-close" onClick={handleDismiss} aria-label={`Dismiss tip: ${title}`}>
+      <button type="button" className="icon-button tip-banner-close" onClick={handleDismiss} aria-label={t('common.dismissTip', { title })}>
         <X size={16} aria-hidden="true" />
       </button>
     </aside>

@@ -35,6 +35,7 @@ import ExportCalendarModal from './ExportCalendarModal.jsx'
 import MonthGrid from './MonthGrid.jsx'
 import TipBanner from '../../components/ui/TipBanner.jsx'
 import { TIP_IDS } from '../../config/tips.js'
+import { t } from '../../i18n/index.js'
 
 /**
  * Career Calendar (03 §3.5). URL: ?month=YYYY-MM (default: this month),
@@ -94,8 +95,8 @@ export default function CalendarPage() {
 
   const setStatus = (event, status) => {
     const result = updateRecord('calendarEvents', event.id, { status })
-    if (result.ok) showToast({ message: `Event marked as ${getLabel(EVENT_STATUSES, status)}.` })
-    else if (result.notFound) showToast({ type: 'error', message: 'This event no longer exists.' })
+    if (result.ok) showToast({ message: t('calendar.markedAs', { status: getLabel(EVENT_STATUSES, status) }) })
+    else if (result.notFound) showToast({ type: 'error', message: t('calendar.gone') })
   }
 
   const viewing = dialogs.viewing
@@ -105,56 +106,55 @@ export default function CalendarPage() {
   return (
     <>
       <PageHeader
-        title="Career Calendar"
-        description="Deadlines, interviews, enterprise events, and tasks in one place."
+        title={t('calendar.title')}
+        description={t('calendar.description')}
         actions={
           <>
             <Button icon={Download} onClick={() => setExporting(true)}>
-              Export .ics
+              {t('calendar.exportIcs')}
             </Button>
             <Button variant="primary" icon={Plus} onClick={() => openCreate()}>
-              Add Event
+              {t('calendar.addEvent')}
             </Button>
           </>
         }
       />
 
-      <TipBanner id={TIP_IDS.calendar} title="What appears on this calendar" learnMoreTo="/help#calendar-and-events">
-        Events you add here are calendar events. Enterprise events and opportunity deadlines are added automatically from their own
-        sections, so there is no need to enter them twice.
+      <TipBanner id={TIP_IDS.calendar} title={t('calendar.tipTitle')} learnMoreTo="/help#calendar-and-events">
+        {t('calendar.tipBody')}
       </TipBanner>
 
       <div className="calendar-layout">
         <section className="card calendar-month" aria-labelledby="calendar-month-label">
           <div className="calendar-toolbar">
             <div className="calendar-nav">
-              <Button size="sm" variant="ghost" icon={ChevronLeft} onClick={() => goToMonth(shiftMonth(month, -1))} aria-label="Previous month" />
+              <Button size="sm" variant="ghost" icon={ChevronLeft} onClick={() => goToMonth(shiftMonth(month, -1))} aria-label={t('calendar.previousMonth')} />
               <Button size="sm" onClick={() => goToMonth(monthOf(today))} disabled={isCurrentMonth}>
-                Today
+                {t('calendar.today')}
               </Button>
-              <Button size="sm" variant="ghost" icon={ChevronRight} onClick={() => goToMonth(shiftMonth(month, 1))} aria-label="Next month" />
+              <Button size="sm" variant="ghost" icon={ChevronRight} onClick={() => goToMonth(shiftMonth(month, 1))} aria-label={t('calendar.nextMonth')} />
             </div>
             <h2 id="calendar-month-label" className="calendar-month-label" aria-live="polite">
               {monthLabel}
             </h2>
-            <ul className="calendar-legend" aria-label="Items shown from other pages">
+            <ul className="calendar-legend" aria-label={t('calendar.legendLabel')}>
               <li>
                 <span className="cal-chip cal-chip--derived cal-chip--legend" aria-hidden="true">
-                  Deadline
+                  {t('calendar.legend.deadline')}
                 </span>
-                <span className="text-muted">from Opportunities</span>
+                <span className="text-muted">{t('calendar.legend.deadlineFrom')}</span>
               </li>
               <li>
                 <span className="cal-chip cal-chip--enterprise cal-chip--legend" aria-hidden="true">
-                  Event
+                  {t('calendar.legend.event')}
                 </span>
-                <span className="text-muted">from Enterprise Events</span>
+                <span className="text-muted">{t('calendar.legend.eventFrom')}</span>
               </li>
               <li>
                 <span className="cal-chip cal-chip--derived cal-chip--registration cal-chip--legend" aria-hidden="true">
-                  Registration
+                  {t('calendar.legend.registration')}
                 </span>
-                <span className="text-muted">deadline of an enterprise event</span>
+                <span className="text-muted">{t('calendar.legend.registrationFrom')}</span>
               </li>
             </ul>
           </div>
@@ -186,7 +186,7 @@ export default function CalendarPage() {
         size="sm"
         footer={
           <Button variant="primary" icon={Plus} onClick={() => openCreate({ startDate: dayOpen })}>
-            Add Event on This Day
+            {t('calendar.addOnThisDay')}
           </Button>
         }
       >
@@ -200,7 +200,7 @@ export default function CalendarPage() {
             ))}
           </ul>
         ) : (
-          <p className="text-muted">Nothing on this day.</p>
+          <p className="text-muted">{t('calendar.nothingOnDay')}</p>
         )}
       </Modal>
 
@@ -216,15 +216,15 @@ export default function CalendarPage() {
           (viewing.status === 'upcoming' ? (
             <>
               <Button icon={XCircle} onClick={() => setStatus(viewing, 'cancelled')}>
-                Cancel Event
+                {t('calendar.cancelEvent')}
               </Button>
               <Button icon={CheckCircle2} onClick={() => setStatus(viewing, 'completed')}>
-                Mark Completed
+                {t('calendar.markCompleted')}
               </Button>
             </>
           ) : (
             <Button icon={RotateCcw} onClick={() => setStatus(viewing, 'upcoming')}>
-              Mark Upcoming
+              {t('calendar.markUpcoming')}
             </Button>
           ))
         }
@@ -232,20 +232,20 @@ export default function CalendarPage() {
         {viewing && (
           <DetailList
             items={[
-              { label: 'Type', value: getLabel(EVENT_TYPES, viewing.type) },
+              { label: t('fields.common.type'), value: getLabel(EVENT_TYPES, viewing.type) },
               {
-                label: 'Status',
+                label: t('fields.common.status'),
                 value: <StatusBadge label={getLabel(EVENT_STATUSES, viewing.status)} tone={STATUS_TONES.event[viewing.status]} />,
               },
-              { label: 'Location', value: viewing.location },
-              { label: 'Source URL', value: viewing.sourceUrl && <ExternalLink href={viewing.sourceUrl} /> },
+              { label: t('fields.common.location'), value: viewing.location },
+              { label: t('fields.common.sourceUrl'), value: viewing.sourceUrl && <ExternalLink href={viewing.sourceUrl} /> },
               {
-                label: 'Related opportunity',
+                label: t('fields.common.relatedOpportunityId'),
                 value: viewingOpportunity && <Link to={`/opportunities/${viewingOpportunity.id}`}>{opportunityLabel(viewingOpportunity)}</Link>,
                 wide: true,
               },
-              { label: 'Description', value: viewing.description, wide: true },
-              { label: 'Last updated', value: formatTimestamp(viewing.updatedAt) },
+              { label: t('fields.common.description'), value: viewing.description, wide: true },
+              { label: t('listPage.columns.lastUpdated'), value: formatTimestamp(viewing.updatedAt) },
             ]}
           />
         )}
@@ -265,7 +265,6 @@ export default function CalendarPage() {
         open={Boolean(dialogs.deleting)}
         collection="calendarEvents"
         record={dialogs.deleting}
-        recordNoun="event"
         recordLabel={dialogs.deleting?.title}
         onCancel={dialogs.closeDelete}
         onDeleted={dialogs.closeDelete}
@@ -277,6 +276,8 @@ export default function CalendarPage() {
 /** "Dec 10, 2026 · 14:00–15:00" or "Dec 30, 2026 – Jan 2, 2027 · All day". */
 function describeWhen(event) {
   const multiDay = event.endDate && event.endDate !== event.startDate
-  const dates = multiDay ? `${formatDate(event.startDate)} – ${formatDate(event.endDate)}` : formatDate(event.startDate)
-  return `${dates} · ${formatItemTime(event)}`
+  const dates = multiDay
+    ? t('calendar.dateRange', { start: formatDate(event.startDate), end: formatDate(event.endDate) })
+    : formatDate(event.startDate)
+  return t('calendar.when', { dates, time: formatItemTime(event) })
 }

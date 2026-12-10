@@ -3,6 +3,7 @@ import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '../ui/Button.jsx'
 import FormField from '../ui/FormField.jsx'
+import { t } from '../../i18n/index.js'
 
 /**
  * List of linked records with inline Add / Remove (V0.2 §3.2).
@@ -45,7 +46,7 @@ export default function LinkedRecords({
   const submit = (event) => {
     event.preventDefault()
     if (!choice) {
-      setError('Select an item to link.')
+      setError(t('common.selectToLink'))
       return
     }
     if (onAdd(choice)) close()
@@ -81,7 +82,7 @@ export default function LinkedRecords({
                   setError('')
                 }}
               >
-                <option value="">Select…</option>
+                <option value="">{t('common.select')}</option>
                 {groups.map(({ group, options }) =>
                   group ? (
                     <optgroup key={group} label={group}>
@@ -102,9 +103,9 @@ export default function LinkedRecords({
               </select>
             </FormField>
             <div className="link-picker-actions">
-              <Button onClick={close}>Cancel</Button>
+              <Button onClick={close}>{t('common.cancel')}</Button>
               <Button type="submit" variant="primary" icon={Link2}>
-                Link
+                {t('common.link')}
               </Button>
             </div>
           </form>
@@ -112,7 +113,7 @@ export default function LinkedRecords({
           <div className="link-picker link-picker--empty" role="status">
             <p className="text-muted">{noOptionsText}</p>
             <Button size="sm" onClick={close} autoFocus>
-              Close
+              {t('common.close')}
             </Button>
           </div>
         ))}
@@ -131,8 +132,8 @@ export default function LinkedRecords({
                 size="sm"
                 variant="ghost"
                 icon={X}
-                aria-label={`Remove link to ${item.label}`}
-                title="Remove link"
+                aria-label={t('common.removeLinkTo', { name: item.label })}
+                title={t('common.removeLink')}
                 onClick={() => remove(item.key)}
               />
             </li>

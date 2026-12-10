@@ -5,6 +5,7 @@
 import { migrateWorkspace } from './migrations.js'
 import { COLLECTIONS, SCHEMA_VERSION } from './schema.js'
 import { validateWorkspace } from './validators.js'
+import { t } from '../i18n/index.js'
 
 export const MAX_REPORTED_ERRORS = 10
 
@@ -37,14 +38,14 @@ export function parseBackup(text) {
     totalErrors: errors.length,
   })
 
-  if (typeof text !== 'string' || text.trim() === '') return fail('The file is empty.')
+  if (typeof text !== 'string' || text.trim() === '') return fail(t('dataFormat.fileEmpty'))
 
   let parsed
   try {
     // Strip a UTF-8 byte order mark some editors add.
     parsed = JSON.parse(text.replace(/^\uFEFF/, ''))
   } catch (error) {
-    return fail(`The file is not valid JSON (${error.message}).`)
+    return fail(t('dataFormat.fileNotJson', { detail: error.message }))
   }
 
   const migrated = migrateWorkspace(parsed)
@@ -53,11 +54,7 @@ export function parseBackup(text) {
   const result = validateWorkspace(migrated.data)
   if (!result.ok) {
     const messages = result.errors.map((error) => error.message)
-    const count = messages.length
-    return fail(
-      count === 1 ? 'The backup has 1 problem. Nothing was imported.' : `The backup has ${count} problems. Nothing was imported.`,
-      messages,
-    )
+    return fail(t('dataFormat.backupProblems', { count: messages.length }), messages)
   }
 
   const { workspace } = result
