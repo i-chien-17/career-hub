@@ -270,6 +270,7 @@ Specifications live in [`docs/`](docs/) (V0.2 onward in Traditional Chinese):
 11. [V0.4 Product Spec](docs/11_V0.4_Product_Spec.md) — decision log in §16, deferred backlog in §13
 12. [V0.4 P0 Inventory and decision record](docs/12_V0.4_P0_Inventory.md) — implementation and QA records in §8
 13. [V0.4 Data Architecture](docs/13_V0.4_Data_Architecture.md)
+14. [V0.4 closing report](docs/14_V0.4_Closing_Report.md) — release record, test results, known limitations
 
 ## Known limitations (V0.4)
 

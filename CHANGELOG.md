@@ -4,9 +4,9 @@ All notable changes to Career Hub. Each version keeps the previous versions' dat
 
 Specifications and decision records for each version are in [`docs/`](docs/).
 
-## [0.4.0] — Unreleased
+## [0.4.0] — 2026-12-12
 
-Data schema 4. Specification: [`docs/11_V0.4_Product_Spec.md`](docs/11_V0.4_Product_Spec.md); data architecture: [`docs/13_V0.4_Data_Architecture.md`](docs/13_V0.4_Data_Architecture.md).
+Data schema 4. Specification: [`docs/11_V0.4_Product_Spec.md`](docs/11_V0.4_Product_Spec.md); data architecture: [`docs/13_V0.4_Data_Architecture.md`](docs/13_V0.4_Data_Architecture.md); closing report: [`docs/14_V0.4_Closing_Report.md`](docs/14_V0.4_Closing_Report.md).
 
 ### Added
 
