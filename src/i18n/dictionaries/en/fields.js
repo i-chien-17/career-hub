@@ -171,7 +171,7 @@ export default {
       meetingType: 'Meeting type',
       selectedQuestions: 'Questions',
       reflection: 'Reflection',
-      followUpActions: 'Follow-up actions',
+      followUpActions: 'Follow-up notes',
       status: 'Status',
       generalNotes: 'General notes',
       keyTakeaways: 'Key takeaways',

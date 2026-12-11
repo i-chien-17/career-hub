@@ -30,6 +30,8 @@ export const MAIN_NAV_ITEMS = [
   // V0.4 P3: placed next to the Knowledge Library until the sidebar is regrouped in P8 (§6).
   navItem('resources', '/resources', 'growth'),
   navItem('experience', '/experience', 'growth'),
+  // V0.4 P4: next to Coffee Chat until the sidebar is regrouped in P8 (§6: Connect).
+  navItem('contacts', '/contacts', 'growth'),
   navItem('coffeeChats', '/coffee-chats', 'growth'),
   navItem('inbox', '/inbox', 'planning'),
   navItem('roadmap', '/roadmap', 'planning'),
@@ -60,6 +62,7 @@ const DETAIL_TITLE_KEYS = {
   opportunities: 'pageTitles.opportunityDetails',
   knowledge: 'pageTitles.knowledgeDetails',
   resources: 'pageTitles.resourceDetails',
+  contacts: 'pageTitles.contactDetails',
   events: 'pageTitles.eventDetails',
   roadmap: 'pageTitles.goalDetails',
   'coffee-chats': 'pageTitles.coffeeChatDetails',

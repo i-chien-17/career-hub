@@ -33,14 +33,18 @@ export function findSameName(workspace, collection, name, excludeId = null) {
   return workspace[collection].filter((record) => record.id !== excludeId && nameKey(record.name) === key)
 }
 
-/** Entities sorted by name, as picker options. */
+/** Display name of a pickable record: its name, or its title (knowledge items). */
+export const recordName = (record) => record.name ?? record.title ?? ''
+
+/** Records sorted by display name, as picker options. */
 export function entityOptions(workspace, collection, { exclude = [] } = {}) {
   return sortByName(workspace[collection])
     .filter((record) => !exclude.includes(record.id))
-    .map((record) => ({ value: record.id, label: record.name }))
+    .map((record) => ({ value: record.id, label: recordName(record) }))
 }
 
-const sortByName = (records) => [...records].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+const sortByName = (records) =>
+  [...records].sort((a, b) => recordName(a).localeCompare(recordName(b), undefined, { sensitivity: 'base' }))
 
 /** Records for ids, in id order; ids without a record are skipped. */
 export function recordsByIds(workspace, collection, ids = []) {

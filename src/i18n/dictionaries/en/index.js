@@ -23,6 +23,7 @@ import roadmap from './roadmap.js'
 import aiImport from './aiImport.js'
 import taxonomy from './taxonomy.js'
 import resources from './resources.js'
+import contacts from './contacts.js'
 
 export default {
   ...core,
@@ -46,4 +47,5 @@ export default {
   ...aiImport,
   ...taxonomy,
   ...resources,
+  ...contacts,
 }

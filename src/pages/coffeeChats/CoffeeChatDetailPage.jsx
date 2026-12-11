@@ -1,44 +1,69 @@
-import { ArrowDown, ArrowLeft, ArrowUp, FileSearch, ListPlus, MessageSquareText, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, FileSearch, Link2, ListPlus, MessageSquareText, Pencil, Plus, Trash2, UserPlus, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
 import Button from '../../components/ui/Button.jsx'
+import BulletList from '../../components/ui/BulletList.jsx'
 import DetailList from '../../components/ui/DetailList.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import FormField from '../../components/ui/FormField.jsx'
 import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.jsx'
 import { selectedQuestionText } from '../../config/coffeeChatQuestions.js'
-import { MEETING_TYPES, getLabel } from '../../data/schema.js'
+import { MEETING_TYPES, ROADMAP_ACTION_STATUSES, getLabel } from '../../data/schema.js'
 import {
   addEntries,
   answeredCount,
   applyEntryEdits,
   chatOnlyEntry,
   chatQuestions,
+  chatRoadmapActions,
   chatTitle,
   moveEntry,
   removeEntry,
 } from '../../selectors/coffeeChats.js'
+import {
+  contactCompany,
+  contactDefaultsFromChat,
+  contactHref,
+  linkChatToContact,
+  pendingContactLink,
+  suggestContactForChat,
+} from '../../selectors/contacts.js'
+import { actionPlace } from '../../selectors/roadmap.js'
+import { recordName, recordsByIds, taxonomyHref } from '../../selectors/taxonomy.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatDate, formatTimestamp } from '../../utils/format.js'
 import AnswersModal from './AnswersModal.jsx'
 import ChatStatusSelect from './ChatStatusSelect.jsx'
+import ContactFormModal from '../contacts/ContactFormModal.jsx'
+import RoadmapFormModal from '../roadmap/RoadmapFormModal.jsx'
 import CoffeeChatFormModal from './CoffeeChatFormModal.jsx'
+import FollowUpsSection from './FollowUpsSection.jsx'
+import LinkContactModal from './LinkContactModal.jsx'
 import QuestionPickerModal from './QuestionPickerModal.jsx'
+import Rich from '../../i18n/Rich.jsx'
 import { t } from '../../i18n/index.js'
 
 /**
  * Coffee chat details (V0.3 §3.4 B/C): questions (from the bank or written
  * for this chat), answers, reflection, and follow-up actions.
  * Built-in questions are shown in the interface language (D17).
+ *
+ * V0.4 (§4.5, F03): the linked contact, or Create / Link Contact (FR-CM-10);
+ * general notes and key takeaways; follow-ups with Add to Roadmap (FR-CH-04,
+ * FR-CH-12); the actions created from this chat; company, role, and
+ * knowledge links (FR-CH-06).
  */
 export default function CoffeeChatDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { workspace, updateRecord } = useWorkspace()
   const { showToast } = useToast()
-  const [dialog, setDialog] = useState(null) // 'edit' | 'delete' | 'picker' | 'answers'
+  const [dialog, setDialog] = useState(null) // 'edit' | 'delete' | 'picker' | 'answers' | 'createContact' | 'linkContact'
+  const [toRoadmap, setToRoadmap] = useState(null) // follow-up being added to the Roadmap
+  // Contact created from this chat whose link (the second write) failed; retried with the same id.
+  const [pendingContactId, setPendingContactId] = useState(null)
 
   const chat = workspace.coffeeChats.find((c) => c.id === id)
 
@@ -77,6 +102,24 @@ export default function CoffeeChatDetailPage() {
     if (result.notFound) showToast({ type: 'error', message: t('coffeeChats.gone') })
     else if (result.errors?.length) showToast({ type: 'error', message: result.errors[0].message })
     return false
+  }
+
+  /**
+   * Links the chat to a contact (just created from it, suggested, or a retry);
+   * the snapshot fields are kept. If the link fails, a contact created from
+   * this chat stays, and the page offers to link it again (same id: no
+   * second contact is created).
+   */
+  const linkContact = (contact) => {
+    const outcome = linkChatToContact(updateRecord, chat.id, contact.id)
+    if (outcome.status === 'linked') {
+      setPendingContactId(null)
+      showToast({ message: t('coffeeChats.contact.linked', { name: contact.name }) })
+    } else if (outcome.status === 'gone') {
+      showToast({ type: 'error', message: t('coffeeChats.gone') })
+    } else {
+      setPendingContactId(contact.id)
+    }
   }
 
   const move = (entry, direction) => {
@@ -124,6 +167,15 @@ export default function CoffeeChatDetailPage() {
       </div>
 
       <div className="detail-layout chat-layout">
+        <ContactSection
+          chat={chat}
+          workspace={workspace}
+          pending={pendingContactLink(workspace, chat, pendingContactId)}
+          onCreate={() => setDialog('createContact')}
+          onLink={() => setDialog('linkContact')}
+          onLinkContact={linkContact}
+        />
+
         <section className="card detail-section" aria-labelledby="chat-questions">
           <div className="section-heading-row">
             <h2 id="chat-questions" className="section-title" tabIndex={-1}>
@@ -201,17 +253,24 @@ export default function CoffeeChatDetailPage() {
           <h2 id="chat-notes" className="section-title">
             {t('coffeeChats.notes.title')}
           </h2>
-          {chat.reflection || chat.followUpActions ? (
+          {chat.generalNotes || chat.keyTakeaways.length > 0 || chat.reflection ? (
             <DetailList
               items={[
+                { label: t('fields.coffeeChats.generalNotes'), value: chat.generalNotes, wide: true },
+                { label: t('fields.coffeeChats.keyTakeaways'), value: chat.keyTakeaways.length > 0 && <BulletList items={chat.keyTakeaways} />, wide: true },
                 { label: t('fields.coffeeChats.reflection'), value: chat.reflection, wide: true },
-                { label: t('fields.coffeeChats.followUpActions'), value: chat.followUpActions, wide: true },
               ]}
             />
           ) : (
             <p className="text-muted">{t('coffeeChats.notes.empty')}</p>
           )}
         </section>
+
+        <FollowUpsSection chat={chat} onToRoadmap={setToRoadmap} />
+
+        <RoadmapActionsSection chat={chat} workspace={workspace} />
+
+        <LinksSection chat={chat} workspace={workspace} />
       </div>
 
       <p className="record-timestamps text-muted">
@@ -219,6 +278,24 @@ export default function CoffeeChatDetailPage() {
       </p>
 
       {dialog === 'edit' && <CoffeeChatFormModal record={chat} onClose={close} />}
+      {dialog === 'createContact' && (
+        <ContactFormModal
+          record={null}
+          defaults={contactDefaultsFromChat(chat)}
+          note={t('contacts.fromChat.note')}
+          onSaved={(contact) => linkContact(contact)}
+          onClose={close}
+        />
+      )}
+      {dialog === 'linkContact' && <LinkContactModal chat={chat} onClose={close} />}
+      {toRoadmap && (
+        <RoadmapFormModal
+          collection="roadmapActions"
+          record={null}
+          fromChat={{ coffeeChatId: chat.id, title: toRoadmap.text }}
+          onClose={() => setToRoadmap(null)}
+        />
+      )}
       {dialog === 'picker' && (
         <QuestionPickerModal
           chat={chat}
@@ -283,5 +360,157 @@ function OwnQuestionForm({ onAdd }) {
         {t('coffeeChats.questions.ownAdd')}
       </Button>
     </form>
+  )
+}
+
+/** Linked contact, or the actions to create or link one (FR-CM-10). */
+function ContactSection({ chat, workspace, pending, onCreate, onLink, onLinkContact }) {
+  const contact = chat.contactId ? workspace.contacts.find((c) => c.id === chat.contactId) : null
+  const suggestion = contact || pending ? null : suggestContactForChat(workspace, chat)
+
+  return (
+    <section className="card detail-section" aria-labelledby="chat-contact">
+      <h2 id="chat-contact" className="section-title">
+        {t('coffeeChats.contact.title')}
+      </h2>
+      {contact ? (
+        <p className="chat-contact">
+          <Link className="related-title" to={contactHref(contact.id)}>
+            {contact.name}
+          </Link>
+          {(contact.jobTitle || contactCompany(workspace, contact)) && (
+            <span className="text-muted">{[contact.jobTitle, contactCompany(workspace, contact)].filter(Boolean).join(' · ')}</span>
+          )}
+        </p>
+      ) : (
+        <>
+          <p className="text-muted">{t('coffeeChats.contact.none')}</p>
+          {pending && (
+            <div className="link-failed" role="alert">
+              <p>
+                <Rich
+                  text={t('coffeeChats.contact.linkFailed')}
+                  values={{ name: <Link to={contactHref(pending.id)}>{pending.name}</Link> }}
+                />
+              </p>
+              <Button size="sm" variant="primary" icon={Link2} onClick={() => onLinkContact(pending)}>
+                {t('coffeeChats.contact.linkAgain')}
+              </Button>
+            </div>
+          )}
+          {suggestion && (
+            <p className="entity-suggestion" role="status">
+              <span>{t('coffeeChats.contact.suggest', { name: suggestion.name })}</span>
+              <Button size="sm" onClick={() => onLinkContact(suggestion)}>
+                {t('coffeeChats.contact.linkIt')}
+              </Button>
+            </p>
+          )}
+          <div className="section-actions">
+            {/* Hidden while a created contact waits to be linked, so it is not created twice. */}
+            {!pending && (
+              <Button icon={UserPlus} onClick={onCreate}>
+                {t('coffeeChats.contact.create')}
+              </Button>
+            )}
+            <Button icon={Link2} onClick={onLink}>
+              {t('coffeeChats.contact.link')}
+            </Button>
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+/** Roadmap actions created from this chat (FR-CH-12). */
+function RoadmapActionsSection({ chat, workspace }) {
+  const actions = chatRoadmapActions(workspace, chat.id)
+  return (
+    <section className="card detail-section" aria-labelledby="chat-roadmap">
+      <h2 id="chat-roadmap" className="section-title">
+        {t('coffeeChats.roadmap.title')}
+      </h2>
+      {actions.length === 0 ? (
+        <p className="text-muted">{t('coffeeChats.roadmap.empty')}</p>
+      ) : (
+        <ul className="related-list">
+          {actions.map((action) => {
+            const { goal, milestone } = actionPlace(workspace, action)
+            return (
+              <li key={action.id}>
+                {goal ? (
+                  <Link className="related-title" to={`/roadmap/${goal.id}`}>
+                    {action.title}
+                  </Link>
+                ) : (
+                  <span className="related-title">{action.title}</span>
+                )}
+                <span className="text-muted">
+                  {[goal && milestone && t('coffeeChats.roadmap.place', { goal: goal.title, milestone: milestone.title }), getLabel(ROADMAP_ACTION_STATUSES, action.status)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/** Company, role, and knowledge links (FR-CH-06). */
+function LinksSection({ chat, workspace }) {
+  const company = chat.companyId ? workspace.companies.find((c) => c.id === chat.companyId) : null
+  const role = chat.roleId ? workspace.roles.find((r) => r.id === chat.roleId) : null
+  const knowledge = recordsByIds(workspace, 'knowledgeItems', chat.knowledgeIds)
+  const empty = !company && !role && knowledge.length === 0
+
+  return (
+    <section className="card detail-section" aria-labelledby="chat-links">
+      <h2 id="chat-links" className="section-title">
+        {t('coffeeChats.links.title')}
+      </h2>
+      {empty ? (
+        <p className="text-muted">{t('coffeeChats.links.empty')}</p>
+      ) : (
+        <DetailList
+          items={[
+            {
+              label: t('fields.coffeeChats.companyId'),
+              value: company && (
+                <Link className="tag tag--link" to={taxonomyHref('companies', company.id)}>
+                  {company.name}
+                </Link>
+              ),
+            },
+            {
+              label: t('fields.coffeeChats.roleId'),
+              value: role && (
+                <Link className="tag tag--link" to={taxonomyHref('roles', role.id)}>
+                  {role.name}
+                </Link>
+              ),
+            },
+            {
+              label: t('fields.coffeeChats.knowledgeIds'),
+              wide: true,
+              value: knowledge.length > 0 && (
+                <ul className="tag-list">
+                  {knowledge.map((item) => (
+                    <li key={item.id}>
+                      <Link className="tag tag--link" to={`/knowledge/${item.id}`}>
+                        {recordName(item)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ),
+            },
+          ]}
+        />
+      )}
+    </section>
   )
 }

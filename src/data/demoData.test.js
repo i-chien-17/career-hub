@@ -24,7 +24,7 @@ describe('buildDemoWorkspace', () => {
    * V0.4 collections get Demo records in their feature phase (12_V0.4_P0_Inventory §9);
    * remove each one from this list when its Demo data is added.
    */
-  const DEMO_PENDING = ['contacts', 'interviewPreparations', 'weeklyReviews']
+  const DEMO_PENDING = ['interviewPreparations', 'weeklyReviews']
 
   it('has records in every collection (V0.4 collections: empty until their feature phase)', () => {
     for (const collection of COLLECTIONS) {
@@ -65,6 +65,29 @@ describe('buildDemoWorkspace', () => {
       }
       expect(ws.resources.every((r) => r.url.startsWith('https://example.com/')), locale).toBe(true)
       expect(new Set(ws.resources.map((r) => normalizeUrl(r.url))).size, locale).toBe(ws.resources.length)
+    }
+  })
+
+  it('V0.4 contacts and coffee chats: a linked chat, an unlinked one, follow-ups, and an action from a chat', () => {
+    for (const locale of ['en', 'zh-TW']) {
+      const ws = buildDemoWorkspace({ now: NOW, today: TODAY, locale })
+      const linked = ws.coffeeChats.filter((c) => c.contactId)
+      expect(linked.length, locale).toBe(1)
+      const [chat] = linked
+      const contact = ws.contacts.find((c) => c.id === chat.contactId)
+      // The snapshot on the chat matches the contact it is linked to.
+      expect(chat.contactName, locale).toBe(contact.name)
+      expect(chat.jobTitle, locale).toBe(contact.jobTitle)
+      expect(chat.companyId && chat.roleId && chat.knowledgeIds.length && chat.generalNotes && chat.keyTakeaways.length, locale).toBeTruthy()
+      expect(chat.followUps.map((f) => [f.sortOrder, f.done]), locale).toEqual([
+        [0, true],
+        [1, false],
+        [2, false],
+      ])
+      expect(new Set(chat.followUps.map((f) => f.id)).size, locale).toBe(3)
+      // An unlinked chat whose person is not a contact yet (FR-CM-10).
+      expect(ws.coffeeChats.some((c) => !c.contactId && c.contactName && !ws.contacts.some((k) => k.name === c.contactName)), locale).toBe(true)
+      expect(ws.roadmapActions.filter((a) => a.coffeeChatId === chat.id).length, locale).toBe(1)
     }
   })
 
@@ -183,6 +206,12 @@ describe('bilingual Demo (V0.3 P2)', () => {
             expect(shape(record[field]), `${collection}[${index}].${field}`).toEqual(shape(value))
             continue
           }
+          if (field === 'followUps') {
+            // V0.4 follow-ups: same ids, order, and done state; text differs.
+            const shape = (items) => items.map(({ id, sortOrder, done }) => ({ id, sortOrder, done }))
+            expect(shape(record[field]), `${collection}[${index}].${field}`).toEqual(shape(value))
+            continue
+          }
           const isText = typeof value === 'string' || (Array.isArray(value) && value.every((v) => typeof v === 'string'))
           const isStructural = /(^id$|Id$|Ids$|Date$|At$|^date$|^status$|^type$|^category$|Rating$|^workMode$|^format$|^round$|^allDay$|Time$|Url$|^url$|^readStatus$|^publishStatus$)/.test(field)
           if (!isText || isStructural) {
@@ -203,8 +232,8 @@ describe('bilingual Demo (V0.3 P2)', () => {
       const record = zh[collection][keys[collection].indexOf(key)]
       for (const [field, value] of Object.entries(fields)) {
         expect(Object.hasOwn(record, field), `${key}.${field}`).toBe(true)
-        if (field === 'selectedQuestions') {
-          // Per-question overrides ({ itemKey: { text, answer } }): each one is applied to some question.
+        if (field === 'selectedQuestions' || field === 'followUps') {
+          // Per-item overrides ({ itemKey: { text, answer } }): each one is applied to some question.
           for (const [itemKey, override] of Object.entries(value)) {
             const applied = record[field].some((item) => Object.entries(override).every(([k, v]) => item[k] === v))
             expect(applied, `${key}.${field}.${itemKey}`).toBe(true)

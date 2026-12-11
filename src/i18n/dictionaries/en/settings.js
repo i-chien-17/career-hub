@@ -48,7 +48,7 @@ export default {
       exportTitle: 'Export Personal data',
       exportText: 'Downloads a JSON backup of every Personal record. Last export: {when}',
       exportNeedsPersonal: 'Create a Personal workspace first to export it.',
-      exportPrivacy: 'Backups can include details about other people, such as Coffee Chat names and answers. Check the file before you share it.',
+      exportPrivacy: 'Backups can include details about other people, such as contacts and Coffee Chat names and answers. Check the file before you share it.',
       exportButton: 'Export Personal Data',
       downloaded: 'Downloaded {file}.',
       lastImport: 'Last import: {when}',

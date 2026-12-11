@@ -16,6 +16,7 @@ const SECTIONS = [
   { id: 'resource-directory', key: 'resourceDirectory' },
   { id: 'ai-import', key: 'aiImport' },
   { id: 'career-roadmap', key: 'roadmap' },
+  { id: 'contacts', key: 'contacts' },
   { id: 'coffee-chat', key: 'coffeeChat' },
   { id: 'calendar-and-events', key: 'calendarAndEvents' },
   { id: 'calendar-export', key: 'calendarExport' },
@@ -30,6 +31,7 @@ const MODULES = [
   { to: '/knowledge', key: 'knowledge' },
   { to: '/resources', key: 'resources' },
   { to: '/experience', key: 'experience' },
+  { to: '/contacts', key: 'contacts' },
   { to: '/coffee-chats', key: 'coffeeChats' },
   { to: '/inbox', key: 'inbox' },
   { to: '/roadmap', key: 'roadmap' },
@@ -200,6 +202,20 @@ export default function HelpPage() {
             </ul>
           </HelpSection>
 
+          <HelpSection id="contacts">
+            <p>
+              <Rich text={t('help.contacts.intro')} values={{ page: link('/contacts', 'contacts.title') }} />
+            </p>
+            <ul>
+              <li>{t('help.contacts.chats')}</li>
+              <li>{t('help.contacts.existing')}</li>
+              <li>{t('help.contacts.inbox')}</li>
+              <li>{t('help.contacts.duplicates')}</li>
+              <li>{t('help.contacts.delete')}</li>
+              <li>{t('help.contacts.privacy')}</li>
+            </ul>
+          </HelpSection>
+
           <HelpSection id="coffee-chat">
             <p>
               <Rich text={t('help.coffeeChat.intro')} values={{ page: link('/coffee-chats', 'coffeeChats.title') }} />
@@ -209,6 +225,8 @@ export default function HelpPage() {
               <li>{t('help.coffeeChat.bank')}</li>
               <li>{t('help.coffeeChat.language')}</li>
               <li>{t('help.coffeeChat.record')}</li>
+              <li>{t('help.coffeeChat.followUps')}</li>
+              <li>{t('help.coffeeChat.links')}</li>
               <li>{t('help.coffeeChat.calendar')}</li>
             </ul>
           </HelpSection>

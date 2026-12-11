@@ -1,13 +1,14 @@
 import { Plus, X } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import { entityOptions, findSameName, recordsByIds } from '../../selectors/taxonomy.js'
+import { entityOptions, findSameName, recordName, recordsByIds } from '../../selectors/taxonomy.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { t } from '../../i18n/index.js'
 import Button from '../ui/Button.jsx'
 
 /**
- * Choose Industries, Companies or Roles inside a record form (V0.4 FR-KT-09, D2).
+ * Choose Industries, Companies, Roles, Contacts or Knowledge items inside a
+ * record form (V0.4 FR-KT-09, D2, FR-CM-05/06, FR-CH-06).
  *
  * multiple: value is an id array (refList), shown as removable chips with a
  *   select that adds one more; otherwise value is one id or '' (ref).
@@ -16,10 +17,14 @@ import Button from '../ui/Button.jsx'
  *   offers to select the existing one instead; creating a second one with the
  *   same name is still allowed.
  *
+ * creatable={false} hides "New …" (knowledge items need more than a name).
+ * onCreated(record) runs after an inline create, before onChange (the new
+ *   record is not in the caller's workspace snapshot until the next render).
+ *
  * Ids whose record no longer exists (deleted in another tab) are not shown and
  * are dropped from the value on the next change.
  */
-export default function EntityPicker({ collection, multiple = false, value, onChange, label, hint, error }) {
+export default function EntityPicker({ collection, multiple = false, creatable = true, value, onChange, onCreated, label, hint, error }) {
   const { workspace, createRecord } = useWorkspace()
   const { showToast } = useToast()
   const baseId = useId()
@@ -60,6 +65,7 @@ export default function EntityPicker({ collection, multiple = false, value, onCh
       return
     }
     showToast({ message: t('saveRecord.added', { title: t(`records.title.${collection}`) }) })
+    onCreated?.(result.record)
     select(result.record.id)
     closeCreate()
   }
@@ -81,11 +87,11 @@ export default function EntityPicker({ collection, multiple = false, value, onCh
         <ul className="tag-list entity-picker-chips" aria-label={t('taxonomy.picker.selected', { label })}>
           {recordsByIds(workspace, collection, selectedIds).map((record) => (
             <li key={record.id} className="tag tag--editable">
-              {record.name}
+              {recordName(record)}
               <button
                 type="button"
                 className="tag-remove"
-                aria-label={t('taxonomy.picker.remove', { name: record.name })}
+                aria-label={t('taxonomy.picker.remove', { name: recordName(record) })}
                 onClick={() => remove(record.id)}
               >
                 <X size={12} aria-hidden="true" />
@@ -116,7 +122,7 @@ export default function EntityPicker({ collection, multiple = false, value, onCh
             </option>
           ))}
         </select>
-        {!creating && (
+        {creatable && !creating && (
           <Button ref={newButtonRef} size="sm" icon={Plus} onClick={() => setCreating(true)}>
             {t('taxonomy.picker.new', { noun })}
           </Button>

@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, FileSearch, Milestone, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Coffee, FileSearch, Milestone, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
@@ -17,6 +17,7 @@ import {
   linkedInboxItems,
   milestoneActions,
 } from '../../selectors/roadmap.js'
+import { chatTitle } from '../../selectors/coffeeChats.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatDate, formatTimestamp } from '../../utils/format.js'
@@ -260,6 +261,7 @@ function MilestoneItem({ milestone, isFirst, isLast, workspace, onForm, onDelete
                     {action.dueDate && <span>{t('roadmap.dueOn', { date: formatDate(action.dueDate) })}</span>}
                   </div>
                   {action.description && <p className="roadmap-description">{action.description}</p>}
+                  {action.coffeeChatId && <SourceChat workspace={workspace} chatId={action.coffeeChatId} />}
                 </div>
                 <RowActions
                   recordLabel={action.title}
@@ -281,5 +283,17 @@ function MilestoneItem({ milestone, isFirst, isLast, workspace, onForm, onDelete
         </Button>
       </div>
     </li>
+  )
+}
+
+/** The coffee chat an action was created from (V0.4 FR-CH-12). */
+function SourceChat({ workspace, chatId }) {
+  const chat = workspace.coffeeChats.find((c) => c.id === chatId)
+  if (!chat) return null
+  return (
+    <p className="action-source">
+      <Coffee size={14} aria-hidden="true" />
+      <Link to={`/coffee-chats/${chat.id}`}>{t('roadmap.fromChat', { title: chatTitle(chat) })}</Link>
+    </p>
   )
 }

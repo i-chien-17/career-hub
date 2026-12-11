@@ -25,6 +25,7 @@ export default {
     interview: '面試',
     networking: '人脈',
     daily: '每日',
+    alumni: '校友',
   },
 
   records: {
@@ -226,6 +227,10 @@ export default {
     roleDataAnalyst: { name: '資料分析師', description: '把商業問題轉成資料分析與報告。', notes: '核心技能：SQL、試算表、溝通。' },
     roleBusinessAnalyst: { name: '商業分析師', description: '以研究、分析與簡報支援專案。' },
 
+    // 聯絡人（V0.4，人物皆為虛構）
+    ctMeiLin: { name: '林美', jobTitle: '資深顧問', notes: '透過校友網絡認識。願意幫忙做模擬個案面試。' },
+    ctAlexChen: { name: '陳立安', jobTitle: '數據分析主管', notes: '在校園就業博覽會短暫交談；建議投遞後再聯繫。' },
+
     // 資源目錄（V0.4）
     resJobBoard: { name: '校園求職平台', description: '大學職涯中心彙整的實習與新鮮人職缺。' },
     resSqlCourse: {
@@ -307,6 +312,7 @@ export default {
     acShortlist: { title: '從就業博覽會整理目標公司清單' },
     acPrepQuestions: { title: '準備Harborview會談的題目' },
     acThankYou: { title: '每次會談後寄感謝信' },
+    acMarketSizing: { title: '練習兩題市場規模估算個案' },
 
     // Coffee Chat（人物皆為虛構）
     ccHarborview: {
@@ -318,6 +324,13 @@ export default {
         q3: { text: '資淺顧問如何選擇專注的產業？', answer: '通常做過兩、三個專案後決定；每半年會討論一次人力配置偏好。' },
       },
       reflection: '工作節奏很緊湊，但學習曲線符合我對第一份工作的期待。',
+      generalNotes: '專案團隊規模小（三到五人）。資淺顧問從第一週起就負責一個工作項目。',
+      keyTakeaways: ['個案面試重視架構，多於標準答案', '做過幾個專案後才決定專注的產業'],
+      followUps: {
+        f1: { text: '寄感謝信' },
+        f2: { text: '練習兩題市場規模估算個案' },
+        f3: { text: '兩週後請對方幫忙做模擬個案面試' },
+      },
       followUpActions: '寄感謝信。這週練習兩題市場規模估算。',
     },
     ccChengfeng: {

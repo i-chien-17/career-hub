@@ -27,7 +27,8 @@ const searchTerms = (q) => q.trim().toLocaleLowerCase().split(/\s+/).filter(Bool
 
 /**
  * Every search term must appear in the contact, company, job title, a question
- * (as displayed), an answer, the reflection, or the follow-up actions.
+ * (as displayed), an answer, the reflection, the follow-up notes, or (V0.4)
+ * the general notes, key takeaways, or follow-ups.
  */
 export function filterChats(chats, query) {
   const terms = searchTerms(query.q)
@@ -40,6 +41,9 @@ export function filterChats(chats, query) {
       chat.jobTitle,
       chat.reflection,
       chat.followUpActions,
+      chat.generalNotes,
+      ...(chat.keyTakeaways ?? []),
+      ...(chat.followUps ?? []).map((item) => item.text),
       ...chat.selectedQuestions.flatMap((entry) => [selectedQuestionText(entry), entry.answer]),
     ]
       .filter(Boolean)
@@ -195,4 +199,47 @@ export function applyEntryEdits(chat, edits) {
       return next
     }),
   )
+}
+
+/* ------------------------------------------------------------------ */
+/* Follow-ups (V0.4 FR-CH-04): { id, text, done, sortOrder }           */
+/* ------------------------------------------------------------------ */
+
+export const chatFollowUps = (chat) => [...(chat.followUps ?? [])].sort((a, b) => a.sortOrder - b.sortOrder)
+
+/** Appends a follow-up; returns null for empty text. */
+export function addFollowUp(chat, text, newId = createId) {
+  if (!String(text ?? '').trim()) return null
+  return renumber([...chatFollowUps(chat), { id: newId(), text: text.trim(), done: false, sortOrder: 0 }])
+}
+
+export const toggleFollowUp = (chat, itemId) =>
+  renumber(chatFollowUps(chat).map((item) => (item.id === itemId ? { ...item, done: !item.done } : item)))
+
+export const removeFollowUp = (chat, itemId) => renumber(chatFollowUps(chat).filter((item) => item.id !== itemId))
+
+/** Moves one follow-up up or down; returns null when it cannot move. */
+export function moveFollowUp(chat, itemId, direction) {
+  const list = chatFollowUps(chat)
+  const index = list.findIndex((item) => item.id === itemId)
+  const target = direction === 'up' ? index - 1 : index + 1
+  if (index < 0 || target < 0 || target >= list.length) return null
+  ;[list[index], list[target]] = [list[target], list[index]]
+  return renumber(list)
+}
+
+/** Roadmap actions created from this chat (FR-CH-12), in creation order. */
+export const chatRoadmapActions = (workspace, chatId) =>
+  workspace.roadmapActions.filter((action) => action.coffeeChatId === chatId).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+
+/**
+ * Actions already created from this chat with the same title as the
+ * follow-up (ignoring case and surrounding spaces). Adding it again creates
+ * another action; the form warns instead of blocking (no link is stored on
+ * the follow-up itself).
+ */
+export function existingActionsForFollowUp(workspace, chatId, text) {
+  const key = String(text ?? '').trim().toLocaleLowerCase()
+  if (!key) return []
+  return chatRoadmapActions(workspace, chatId).filter((action) => action.title.trim().toLocaleLowerCase() === key)
 }

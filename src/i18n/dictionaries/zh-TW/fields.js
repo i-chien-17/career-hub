@@ -167,7 +167,7 @@ export default {
       meetingType: '會談方式',
       selectedQuestions: '題目',
       reflection: '心得',
-      followUpActions: '後續行動',
+      followUpActions: '後續行動備註',
       status: '狀態',
       generalNotes: '交流筆記',
       keyTakeaways: '重點收穫',

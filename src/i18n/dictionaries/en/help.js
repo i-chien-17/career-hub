@@ -14,6 +14,7 @@ export default {
       resourceDirectory: 'Resource Directory',
       aiImport: 'AI-assisted Import',
       roadmap: 'Career Roadmap',
+      contacts: 'Contacts',
       coffeeChat: 'Coffee Chat',
       calendarAndEvents: 'Calendar events and enterprise events',
       calendarExport: 'Exporting to your calendar (.ics)',
@@ -32,7 +33,8 @@ export default {
       experience: 'Internships, projects, reviews (lessons learned), resume versions, and your career profile.',
       inbox: 'A quick place for ideas, questions, and resources to sort out later.',
       roadmap: 'Career goals broken into milestones and actions, with progress.',
-      coffeeChats: 'A bilingual question bank and records of your coffee chats: questions, answers, and reflections.',
+      contacts: 'The people you meet, with the coffee chats linked to each of them.',
+      coffeeChats: 'A bilingual question bank and records of your coffee chats: questions, notes, takeaways, reflections, and follow-ups.',
       calendar: 'A month view of everything with a date, including coffee chats. It can be exported as an .ics file.',
       settings: 'Language, backups, workspaces, evaluation weights, and these tips.',
     },
@@ -98,13 +100,25 @@ export default {
       inbox: 'A goal can link to Career Inbox items that inspired it. Deleting an inbox item only removes the link.',
       calendar: 'Action due dates are not added to the Career Calendar.',
     },
+    contacts: {
+      intro: '{page} keeps the people you meet. A contact is a person; a coffee chat is one meeting with them.',
+      chats: 'Choose a contact when adding a coffee chat, or create one there. Empty name, company, and job title fields are filled in from the contact; you can still edit them. The contact page lists all its chats.',
+      existing: 'Older chats are not turned into contacts automatically. On a chat page, create a contact from it or link an existing one. If the contact is saved but the link fails, the chat page offers to link it again; no second contact is created.',
+      inbox: 'On a Career Inbox item, Create Contact opens the form with the text in Notes and the link in LinkedIn or Website. You type the name; nothing is extracted automatically.',
+      duplicates: 'If a contact with a similar name exists (ignoring case, spaces, and word order), Career Hub points you to it. It only warns; contacts are never merged.',
+      delete: 'Deleting a contact keeps its coffee chats, with the name, company, and job title as recorded.',
+      privacy: 'Contacts are information about other people. Record only what you need; they stay in this browser and are never synced. Check a backup before sharing it.',
+    },
     coffeeChat: {
       intro: '{page} helps you prepare for and look back on informational interviews.',
       bank: 'The Question Bank has built-in questions by topic. Search, filter by topic, mark favorites, or add your own questions.',
       language:
         'Built-in questions follow the interface language, also inside past chats. Your own questions keep the text you wrote and are not translated.',
       record:
-        'For each chat, pick questions or add chat-only questions, reorder them, then record answers, a reflection, and follow-up actions. Mark it Completed when done.',
+        'For each chat, pick questions or add chat-only questions, reorder them, then record answers. General notes, key takeaways, and your reflection do not depend on the questions. Mark it Completed when done.',
+      followUps:
+        'Add follow-ups on the chat page, tick them off, and reorder them. Add to Roadmap creates a new Roadmap action under a milestone you choose; the action shows which chat it came from. The follow-up itself is not marked, so adding the same one again creates another action (the form warns you). Older free-text follow-up notes are kept as they are.',
+      links: 'A chat can link to a contact, a company, a role, and knowledge items. The name, company, and job title on the chat stay as recorded at the meeting.',
       calendar:
         'Chats with a date appear on the Career Calendar and in the .ics export. Cancelled chats are left out unless you include them. They are not copied into calendar events.',
       privacy:

@@ -45,7 +45,7 @@ export default {
       exportTitle: '匯出個人資料',
       exportText: '下載包含所有個人紀錄的JSON備份。上次匯出：{when}',
       exportNeedsPersonal: '請先建立個人工作區才能匯出。',
-      exportPrivacy: '備份可能包含他人的資料，例如Coffee Chat的姓名與回答。分享檔案前請先檢查內容。',
+      exportPrivacy: '備份可能包含他人的資料，例如聯絡人，以及Coffee Chat的姓名與回答。分享檔案前請先檢查內容。',
       exportButton: '匯出個人資料',
       downloaded: '已下載{file}。',
       lastImport: '上次匯入：{when}',

@@ -60,6 +60,7 @@ export function buildDemoWorkspace({
     workspace[collection] = (template[collection] ?? []).map(({ key, created, updated = created, ...fields }) => {
       const localized = localize(key, fields)
       if (localized.selectedQuestions) localized.selectedQuestions = snapshotQuestions(key, localized.selectedQuestions, id, locale)
+      if (localized.followUps) localized.followUps = keyedChecklist(key, localized.followUps, id)
       return normalizeRecord(collection, { id: id(key), createdAt: ts(created), updatedAt: ts(updated), ...localized })
     })
   }
@@ -82,6 +83,11 @@ function snapshotQuestions(recordKey, items, id, locale) {
     answer,
     sortOrder: index,
   }))
+}
+
+/** Keyed checklist items ({ key, text, done }) as stored: stable ids, sortOrder by position (V0.4). */
+function keyedChecklist(recordKey, items, id) {
+  return items.map(({ key, text, done = false }, index) => ({ id: id(`${recordKey}:${key}`), text, done, sortOrder: index }))
 }
 
 /** Template record keys per collection, in record order (used to check Demo text packs). */
@@ -624,6 +630,32 @@ function buildTemplate({ id, day, ts }) {
       { key: 'roleBusinessAnalyst', created: 25, name: 'Business Analyst', description: 'Supports projects with research, analysis, and slides.', tags: ['consulting'] },
     ],
 
+    // ---- V0.4: Contacts (fictional people) ----
+    contacts: [
+      {
+        key: 'ctMeiLin',
+        created: 14,
+        updated: 5,
+        name: 'Mei Lin',
+        companyId: id('coHarborview'),
+        jobTitle: 'Senior Consultant',
+        linkedinUrl: 'https://example.com/profile/mei-lin',
+        notes: 'Met through the alumni network. Offered to run a mock case interview.',
+        tags: ['consulting', 'alumni'],
+      },
+      {
+        key: 'ctAlexChen',
+        created: 9,
+        name: 'Alex Chen',
+        companyName: 'Lumen Data Co.',
+        companyId: id('coLumen'),
+        jobTitle: 'Analytics Lead',
+        personalWebsite: 'https://example.com/blog/alex-chen',
+        notes: 'Spoke briefly at the campus career fair; suggested getting in touch after applying.',
+        tags: ['data'],
+      },
+    ],
+
     // ---- V0.4: Resource Directory ----
     resources: [
       {
@@ -845,6 +877,18 @@ function buildTemplate({ id, day, ts }) {
       { key: 'acShortlist', created: 20, milestoneId: id('msApply'), title: 'Shortlist companies from the career fair', dueDate: day(21), status: 'not_started', sortOrder: 0 },
       { key: 'acPrepQuestions', created: 15, updated: 7, milestoneId: id('msChats'), title: 'Prepare questions for the Harborview chat', dueDate: day(-7), status: 'completed', sortOrder: 0 },
       { key: 'acThankYou', created: 6, milestoneId: id('msChats'), title: 'Send a thank-you note after each chat', dueDate: day(2), status: 'not_started', sortOrder: 1 },
+      // V0.4 FR-CH-12: created from a coffee chat follow-up
+      {
+        key: 'acMarketSizing',
+        created: 5,
+        updated: 3,
+        milestoneId: id('msChats'),
+        title: 'Practice two market-sizing cases',
+        dueDate: day(4),
+        status: 'in_progress',
+        sortOrder: 2,
+        coffeeChatId: id('ccHarborview'),
+      },
     ],
 
     // ---------------- V0.3: Coffee Chat (fictional people) ----------------
@@ -867,6 +911,18 @@ function buildTemplate({ id, day, ts }) {
         ],
         reflection: 'The pace sounds intense, but the learning curve matches what I want in my first job.',
         followUpActions: 'Send a thank-you note. Practice two market-sizing cases this week.',
+        // V0.4 (§4.5)
+        contactId: id('ctMeiLin'),
+        companyId: id('coHarborview'),
+        roleId: id('roleBusinessAnalyst'),
+        knowledgeIds: [id('knConsulting')],
+        generalNotes: 'Project teams are small (three to five people). Junior consultants own one workstream from the first week.',
+        keyTakeaways: ['Case interviews test structure more than the right answer', 'Industry focus is chosen after a few projects'],
+        followUps: [
+          { key: 'f1', text: 'Send a thank-you note', done: true },
+          { key: 'f2', text: 'Practice two market-sizing cases' },
+          { key: 'f3', text: 'Ask for a mock case interview in two weeks' },
+        ],
       },
       {
         key: 'ccChengfeng',

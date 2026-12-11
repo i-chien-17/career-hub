@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, Inbox, Pencil, SearchX, Sparkles, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, Inbox, Pencil, SearchX, Sparkles, Trash2, UserPlus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
@@ -20,10 +20,12 @@ import {
   sortInboxItems,
   toInboxSearchParams,
 } from '../../selectors/inbox.js'
+import { contactDefaultsFromInbox } from '../../selectors/contacts.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
 import AiImportFlow from '../aiImport/AiImportFlow.jsx'
+import ContactFormModal from '../contacts/ContactFormModal.jsx'
 import InboxItemFormModal from './InboxItemFormModal.jsx'
 import InboxQuickAdd from './InboxQuickAdd.jsx'
 import { t } from '../../i18n/index.js'
@@ -41,6 +43,7 @@ export default function InboxPage() {
   const [added, setAdded] = useState(0) // remount key for the quick-add form
   const [editing, setEditing] = useState(null)
   const [importing, setImporting] = useState(null) // inbox item being imported with AI (P7)
+  const [contactFrom, setContactFrom] = useState(null) // inbox item a contact is being created from (V0.4 FR-CM-07)
   const [deleting, setDeleting] = useState(null)
   const listRef = useRef(null)
   const quickAddRef = useRef(null)
@@ -130,6 +133,9 @@ export default function InboxPage() {
                   <Button size="sm" variant="ghost" icon={Sparkles} onClick={() => setImporting(item)} aria-label={t('inbox.importAria', { text: preview(item.content) })}>
                     {t('aiImport.open')}
                   </Button>
+                  <Button size="sm" variant="ghost" icon={UserPlus} onClick={() => setContactFrom(item)} aria-label={t('contacts.fromInbox.aria', { text: preview(item.content) })}>
+                    {t('contacts.fromInbox.action')}
+                  </Button>
                   <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditing(item)} aria-label={t('inbox.editAria', { text: preview(item.content) })}>
                     {t('common.edit')}
                   </Button>
@@ -170,6 +176,16 @@ export default function InboxPage() {
       </div>
 
       {editing && <InboxItemFormModal record={editing} onClose={() => setEditing(null)} />}
+      {/* The inbox item is not changed: no archive, no link (FR-CM-07: manual prefill, no AI). */}
+      {contactFrom && (
+        <ContactFormModal
+          key={contactFrom.id}
+          record={null}
+          defaults={contactDefaultsFromInbox(contactFrom)}
+          note={t('contacts.fromInbox.note')}
+          onClose={() => setContactFrom(null)}
+        />
+      )}
       {importing && (
         <AiImportFlow
           key={importing.id}

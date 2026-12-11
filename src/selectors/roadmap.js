@@ -113,3 +113,24 @@ export function linkableInboxItems(workspace, goal) {
     archived: available.filter((item) => item.archivedAt),
   }
 }
+
+/**
+ * Milestones grouped by goal, for choosing where a new action goes
+ * (V0.4 FR-CH-12). Goals in list order; goals without milestones are left out.
+ * @returns {{ group: string, options: { value: string, label: string }[] }[]}
+ */
+export function milestoneChoices(workspace) {
+  return sortGoals(workspace.roadmapGoals)
+    .map((goal) => ({
+      group: goal.title,
+      options: goalMilestones(workspace, goal.id).map((milestone) => ({ value: milestone.id, label: milestone.title })),
+    }))
+    .filter((group) => group.options.length > 0)
+}
+
+/** Where an action lives: its milestone and goal (or null when missing). */
+export function actionPlace(workspace, action) {
+  const milestone = workspace.roadmapMilestones.find((m) => m.id === action.milestoneId) ?? null
+  const goal = milestone ? (workspace.roadmapGoals.find((g) => g.id === milestone.goalId) ?? null) : null
+  return { milestone, goal }
+}

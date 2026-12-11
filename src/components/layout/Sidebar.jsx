@@ -11,6 +11,7 @@ import {
   Library,
   Milestone,
   Settings,
+  UsersRound,
   X,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
@@ -23,6 +24,7 @@ const NAV_ICONS = {
   knowledge: BookOpen,
   resources: Library,
   experience: Layers,
+  contacts: UsersRound,
   coffeeChats: Coffee,
   calendar: CalendarDays,
   events: Building2,
