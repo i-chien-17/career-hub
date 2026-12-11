@@ -87,11 +87,11 @@ export default function EntityPicker({ collection, multiple = false, creatable =
         <ul className="tag-list entity-picker-chips" aria-label={t('taxonomy.picker.selected', { label })}>
           {recordsByIds(workspace, collection, selectedIds).map((record) => (
             <li key={record.id} className="tag tag--editable">
-              {recordName(record)}
+              {recordName(record, collection)}
               <button
                 type="button"
                 className="tag-remove"
-                aria-label={t('taxonomy.picker.remove', { name: recordName(record) })}
+                aria-label={t('taxonomy.picker.remove', { name: recordName(record, collection) })}
                 onClick={() => remove(record.id)}
               >
                 <X size={12} aria-hidden="true" />

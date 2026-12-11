@@ -24,7 +24,7 @@ describe('buildDemoWorkspace', () => {
    * V0.4 collections get Demo records in their feature phase (12_V0.4_P0_Inventory §9);
    * remove each one from this list when its Demo data is added.
    */
-  const DEMO_PENDING = ['interviewPreparations', 'weeklyReviews']
+  const DEMO_PENDING = ['weeklyReviews']
 
   it('has records in every collection (V0.4 collections: empty until their feature phase)', () => {
     for (const collection of COLLECTIONS) {
@@ -206,9 +206,9 @@ describe('bilingual Demo (V0.3 P2)', () => {
             expect(shape(record[field]), `${collection}[${index}].${field}`).toEqual(shape(value))
             continue
           }
-          if (field === 'followUps') {
-            // V0.4 follow-ups: same ids, order, and done state; text differs.
-            const shape = (items) => items.map(({ id, sortOrder, done }) => ({ id, sortOrder, done }))
+          if (field === 'followUps' || (collection === 'interviewPreparations' && (field === 'checklist' || field === 'questions'))) {
+            // V0.4 follow-ups, checklists, and prep questions: same ids, order, done state, and drafted state; text differs.
+            const shape = (items) => items.map(({ id, sortOrder, done, answerDraft }) => ({ id, sortOrder, done, drafted: answerDraft == null ? undefined : true }))
             expect(shape(record[field]), `${collection}[${index}].${field}`).toEqual(shape(value))
             continue
           }
@@ -232,7 +232,7 @@ describe('bilingual Demo (V0.3 P2)', () => {
       const record = zh[collection][keys[collection].indexOf(key)]
       for (const [field, value] of Object.entries(fields)) {
         expect(Object.hasOwn(record, field), `${key}.${field}`).toBe(true)
-        if (field === 'selectedQuestions' || field === 'followUps') {
+        if (field === 'selectedQuestions' || field === 'followUps' || (collection === 'interviewPreparations' && (field === 'questions' || field === 'checklist'))) {
           // Per-item overrides ({ itemKey: { text, answer } }): each one is applied to some question.
           for (const [itemKey, override] of Object.entries(value)) {
             const applied = record[field].some((item) => Object.entries(override).every(([k, v]) => item[k] === v))

@@ -81,6 +81,7 @@ describe('dictionaries', () => {
     expect(zhTW.nav.items).toEqual({
       dashboard: '總覽',
       opportunities: '職涯機會',
+      interviewPrep: '面試準備',
       events: '企業活動',
       knowledge: '知識庫',
       resources: '資源目錄',

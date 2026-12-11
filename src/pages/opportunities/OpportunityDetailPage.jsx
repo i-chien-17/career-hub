@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, FileSearch, MessagesSquare, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, CalendarDays, ClipboardCheck, FileSearch, MessagesSquare, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { taxonomyHref } from '../../selectors/taxonomy.js'
@@ -14,6 +14,7 @@ import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.js
 import {
   EVENT_STATUSES,
   EVENT_TYPES,
+  INTERVIEW_PREP_STATUSES,
   OPPORTUNITY_CATEGORIES,
   OPPORTUNITY_STATUSES,
   REVIEW_TYPES,
@@ -25,10 +26,12 @@ import {
 import { computePriorityScore, weightsOf } from '../../selectors/evaluation.js'
 import { opportunityLabel } from '../../selectors/opportunities.js'
 import { describeInterviewStage } from '../../selectors/reviews.js'
+import { prepDefaultsFromOpportunity, prepHref, prepProgress, prepsForOpportunity } from '../../selectors/interviewPrep.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { compareDateStrings, getLocalToday } from '../../utils/date.js'
 import { describeDeadline, formatDate, formatTimestamp } from '../../utils/format.js'
 import ReviewFormModal from '../experience/ReviewFormModal.jsx'
+import InterviewPrepFormModal from '../interviewPrep/InterviewPrepFormModal.jsx'
 import EvaluationSection from './EvaluationSection.jsx'
 import OpportunityFormModal from './OpportunityFormModal.jsx'
 import { t } from '../../i18n/index.js'
@@ -40,6 +43,7 @@ export default function OpportunityDetailPage() {
   const [editing, setEditing] = useState(null) // null: closed; 'details' | 'evaluation': where the form starts
   const [deleting, setDeleting] = useState(false)
   const [addingReview, setAddingReview] = useState(false)
+  const [addingPrep, setAddingPrep] = useState(false)
 
   const opportunity = workspace.opportunities.find((o) => o.id === id)
 
@@ -72,6 +76,7 @@ export default function OpportunityDetailPage() {
     .filter((e) => e.relatedOpportunityId === id)
     .sort((a, b) => compareDateStrings(a.startDate, b.startDate))
   const deadlineHint = isTerminalStatus(opportunity.status) ? null : describeDeadline(opportunity.deadline, today)
+  const preps = prepsForOpportunity(workspace, id)
   const weights = weightsOf(workspace)
   const score = computePriorityScore(opportunity, weights)
 
@@ -185,6 +190,38 @@ export default function OpportunityDetailPage() {
           />
         </section>
 
+        <section className="card detail-section" aria-labelledby="related-preps">
+          <div className="section-heading-row">
+            <h2 id="related-preps" className="section-title">
+              {t('opportunities.detail.interviewPrep')}
+            </h2>
+            <Button size="sm" icon={Plus} onClick={() => setAddingPrep(true)}>
+              {t('opportunities.detail.startInterviewPrep')}
+            </Button>
+          </div>
+          {preps.length ? (
+            <ul className="related-list">
+              {preps.map((prep) => (
+                <li key={prep.id}>
+                  <Link className="related-title" to={prepHref(prep.id)}>
+                    {prep.title}
+                  </Link>
+                  <span className="text-muted">
+                    {getLabel(INTERVIEW_PREP_STATUSES, prep.status)} · {t('interviewPrep.progressSummary', prepProgress(prep))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState
+              compact
+              icon={ClipboardCheck}
+              title={t('opportunities.detail.noPrepTitle')}
+              description={t('opportunities.detail.noPrepText')}
+            />
+          )}
+        </section>
+
         <section className="card detail-section" aria-labelledby="related-reviews">
           <div className="section-heading-row">
             <h2 id="related-reviews" className="section-title">
@@ -251,6 +288,16 @@ export default function OpportunityDetailPage() {
           record={opportunity}
           startAt={editing === 'evaluation' ? 'evaluation' : undefined}
           onClose={() => setEditing(null)}
+        />
+      )}
+
+      {addingPrep && (
+        <InterviewPrepFormModal
+          record={null}
+          defaults={prepDefaultsFromOpportunity(opportunity)}
+          note={t('interviewPrep.fromOpportunity')}
+          onSaved={(saved) => navigate(prepHref(saved.id))}
+          onClose={() => setAddingPrep(false)}
         />
       )}
 

@@ -22,6 +22,7 @@ export default {
     items: {
       dashboard: '總覽',
       opportunities: '職涯機會',
+      interviewPrep: '面試準備',
       events: '企業活動',
       knowledge: '知識庫',
       resources: '資源目錄',
@@ -41,6 +42,7 @@ export default {
     knowledgeDetails: '知識詳情',
     resourceDetails: '資源詳情',
     contactDetails: '聯絡人詳情',
+    interviewPrepDetails: '面試準備詳情',
     eventDetails: '活動詳情',
     goalDetails: '目標詳情',
     coffeeChatDetails: 'Coffee Chat詳情',

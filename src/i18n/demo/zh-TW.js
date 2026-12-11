@@ -231,6 +231,47 @@ export default {
     ctMeiLin: { name: '林美', jobTitle: '資深顧問', notes: '透過校友網絡認識。願意幫忙做模擬個案面試。' },
     ctAlexChen: { name: '陳立安', jobTitle: '數據分析主管', notes: '在校園就業博覽會短暫交談；建議投遞後再聯繫。' },
 
+    // 面試準備（V0.4）
+    prepHarborview: {
+      position: '商業分析實習生',
+      title: 'Harborview第二輪面試',
+      companyResearch: '零售與消費品業務在台北持續成長。團隊三到五人，資淺成員從第一週起負責一個工作項目。',
+      roleResearch: '商業分析師負責建立個案架構、計算數字並草擬簡報。第二輪是與經理進行的個案面試。',
+      skillGaps: '時間壓力下的心算。每週練習兩題市場規模估算，並練習口頭總結。',
+      questions: {
+        q1: {
+          question: '為什麼選擇顧問業？為什麼是Harborview？',
+          answerDraft: '個案競賽讓我發現自己喜歡把複雜的問題結構化。Harborview的零售業務和我的共享單車專案很契合。',
+        },
+        q2: {
+          question: '請分享一個你用資料改變決策的專案。',
+          answerDraft: '共享單車需求分析：發現兩個站點在尖峰時段車輛不足，社團因此調整了週末的取車地點。',
+        },
+        q3: { question: '請估算台北市有多少家便利商店。' },
+      },
+      checklist: {
+        c1: { text: '重讀第一輪面試心得' },
+        c2: { text: '練習兩題市場規模估算個案' },
+        c3: { text: '準備兩個要問面試官的問題' },
+        c4: { text: '測試視訊設備' },
+      },
+    },
+    prepLumen: {
+      position: '資料分析實習生',
+      title: 'Lumen Data第一次面試',
+      roleResearch: '為分析團隊製作每週報表與臨時分析；會現場測驗SQL。',
+      questions: {
+        q1: {
+          question: '如何用SQL找出每月營收前三名的產品？',
+          answerDraft: '依月份與產品分組，再用視窗函數排名，保留名次≤3的資料。',
+        },
+      },
+      checklist: {
+        c1: { text: '完成視窗函數單元' },
+        c2: { text: '列印資料職缺用的履歷版本' },
+      },
+    },
+
     // 資源目錄（V0.4）
     resJobBoard: { name: '校園求職平台', description: '大學職涯中心彙整的實習與新鮮人職缺。' },
     resSqlCourse: {

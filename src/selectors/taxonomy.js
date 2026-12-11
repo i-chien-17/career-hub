@@ -5,6 +5,8 @@
  */
 import { REFERENCES } from '../data/schema.js'
 import { option, t } from '../i18n/index.js'
+import { formatDate } from '../utils/format.js'
+import { chatTitle } from './coffeeChats.js'
 
 export const TAXONOMY_COLLECTIONS = ['industries', 'companies', 'roles']
 
@@ -33,18 +35,28 @@ export function findSameName(workspace, collection, name, excludeId = null) {
   return workspace[collection].filter((record) => record.id !== excludeId && nameKey(record.name) === key)
 }
 
-/** Display name of a pickable record: its name, or its title (knowledge items). */
-export const recordName = (record) => record.name ?? record.title ?? ''
+/** Display names for records without a name or title field. */
+const NAMES = {
+  internships: (r) => [r.company, r.position].filter(Boolean).join(' · '),
+  opportunities: (r) => [r.company, r.position].filter(Boolean).join(' · '),
+  coffeeChats: (r) => [chatTitle(r), formatDate(r.meetingDate)].filter(Boolean).join(' · '),
+}
+
+/**
+ * Display name of a pickable record: a per-collection label (internships,
+ * opportunities, coffee chats), else its name, else its title.
+ */
+export const recordName = (record, collection) => NAMES[collection]?.(record) ?? record.name ?? record.title ?? ''
 
 /** Records sorted by display name, as picker options. */
 export function entityOptions(workspace, collection, { exclude = [] } = {}) {
-  return sortByName(workspace[collection])
+  return sortByName(workspace[collection], collection)
     .filter((record) => !exclude.includes(record.id))
-    .map((record) => ({ value: record.id, label: recordName(record) }))
+    .map((record) => ({ value: record.id, label: recordName(record, collection) }))
 }
 
-const sortByName = (records) =>
-  [...records].sort((a, b) => recordName(a).localeCompare(recordName(b), undefined, { sensitivity: 'base' }))
+const sortByName = (records, collection) =>
+  [...records].sort((a, b) => recordName(a, collection).localeCompare(recordName(b, collection), undefined, { sensitivity: 'base' }))
 
 /** Records for ids, in id order; ids without a record are skipped. */
 export function recordsByIds(workspace, collection, ids = []) {

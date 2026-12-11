@@ -223,6 +223,8 @@ export default {
     },
     interviewPreparations: {
       opportunityId: 'Related opportunity',
+      company: 'Company',
+      position: 'Position',
       title: 'Title',
       companyResearch: 'Company research',
       roleResearch: 'Role research',

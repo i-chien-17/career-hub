@@ -197,6 +197,7 @@ export const STATUS_TONES = {
   enterpriseEvent: { saved: 'neutral', registered: 'primary', attended: 'success', cancelled: 'muted' },
   roadmap: { not_started: 'neutral', in_progress: 'primary', completed: 'success', on_hold: 'muted' },
   coffeeChat: { planned: 'primary', completed: 'success', cancelled: 'muted' },
+  interviewPrep: { preparing: 'warning', ready: 'primary', completed: 'success' },
 }
 
 /* ------------------------------------------------------------------ */

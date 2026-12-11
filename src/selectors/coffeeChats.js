@@ -6,6 +6,7 @@ import { BUILTIN_QUESTIONS, builtinQuestionText, selectedQuestionText } from '..
 import { COFFEE_CHAT_STATUSES, QUESTION_TOPICS } from '../data/schema.js'
 import { t } from '../i18n/index.js'
 import { createId } from '../utils/id.js'
+import { appendItem, moveItem, removeItem, sortedItems, updateItem } from './orderedItems.js'
 
 /* ------------------------------------------------------------------ */
 /* Chats list                                                          */
@@ -205,28 +206,21 @@ export function applyEntryEdits(chat, edits) {
 /* Follow-ups (V0.4 FR-CH-04): { id, text, done, sortOrder }           */
 /* ------------------------------------------------------------------ */
 
-export const chatFollowUps = (chat) => [...(chat.followUps ?? [])].sort((a, b) => a.sortOrder - b.sortOrder)
+export const chatFollowUps = (chat) => sortedItems(chat.followUps)
 
 /** Appends a follow-up; returns null for empty text. */
 export function addFollowUp(chat, text, newId = createId) {
   if (!String(text ?? '').trim()) return null
-  return renumber([...chatFollowUps(chat), { id: newId(), text: text.trim(), done: false, sortOrder: 0 }])
+  return appendItem(chat.followUps, { text: text.trim(), done: false }, newId)
 }
 
 export const toggleFollowUp = (chat, itemId) =>
-  renumber(chatFollowUps(chat).map((item) => (item.id === itemId ? { ...item, done: !item.done } : item)))
+  updateItem(chat.followUps, itemId, { done: !chatFollowUps(chat).find((item) => item.id === itemId)?.done })
 
-export const removeFollowUp = (chat, itemId) => renumber(chatFollowUps(chat).filter((item) => item.id !== itemId))
+export const removeFollowUp = (chat, itemId) => removeItem(chat.followUps, itemId)
 
 /** Moves one follow-up up or down; returns null when it cannot move. */
-export function moveFollowUp(chat, itemId, direction) {
-  const list = chatFollowUps(chat)
-  const index = list.findIndex((item) => item.id === itemId)
-  const target = direction === 'up' ? index - 1 : index + 1
-  if (index < 0 || target < 0 || target >= list.length) return null
-  ;[list[index], list[target]] = [list[target], list[index]]
-  return renumber(list)
-}
+export const moveFollowUp = (chat, itemId, direction) => moveItem(chat.followUps, itemId, direction)
 
 /** Roadmap actions created from this chat (FR-CH-12), in creation order. */
 export const chatRoadmapActions = (workspace, chatId) =>

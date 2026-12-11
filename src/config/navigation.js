@@ -25,6 +25,8 @@ const navGroup = (key) => ({
 export const MAIN_NAV_ITEMS = [
   navItem('dashboard', '/'),
   navItem('opportunities', '/opportunities', 'jobSearch'),
+  // V0.4 P5: next to Opportunities until the sidebar is regrouped in P8 (§6: Develop).
+  navItem('interviewPrep', '/interview-prep', 'jobSearch'),
   navItem('events', '/events', 'jobSearch'),
   navItem('knowledge', '/knowledge', 'growth'),
   // V0.4 P3: placed next to the Knowledge Library until the sidebar is regrouped in P8 (§6).
@@ -63,6 +65,7 @@ const DETAIL_TITLE_KEYS = {
   knowledge: 'pageTitles.knowledgeDetails',
   resources: 'pageTitles.resourceDetails',
   contacts: 'pageTitles.contactDetails',
+  'interview-prep': 'pageTitles.interviewPrepDetails',
   events: 'pageTitles.eventDetails',
   roadmap: 'pageTitles.goalDetails',
   'coffee-chats': 'pageTitles.coffeeChatDetails',

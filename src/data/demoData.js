@@ -61,6 +61,8 @@ export function buildDemoWorkspace({
       const localized = localize(key, fields)
       if (localized.selectedQuestions) localized.selectedQuestions = snapshotQuestions(key, localized.selectedQuestions, id, locale)
       if (localized.followUps) localized.followUps = keyedChecklist(key, localized.followUps, id)
+      if (localized.checklist) localized.checklist = keyedChecklist(key, localized.checklist, id)
+      if (collection === 'interviewPreparations' && localized.questions) localized.questions = keyedQuestions(key, localized.questions, id)
       return normalizeRecord(collection, { id: id(key), createdAt: ts(created), updatedAt: ts(updated), ...localized })
     })
   }
@@ -88,6 +90,11 @@ function snapshotQuestions(recordKey, items, id, locale) {
 /** Keyed checklist items ({ key, text, done }) as stored: stable ids, sortOrder by position (V0.4). */
 function keyedChecklist(recordKey, items, id) {
   return items.map(({ key, text, done = false }, index) => ({ id: id(`${recordKey}:${key}`), text, done, sortOrder: index }))
+}
+
+/** Keyed interview questions ({ key, question, answerDraft }) as stored (V0.4 §4.4.2). */
+function keyedQuestions(recordKey, items, id) {
+  return items.map(({ key, question, answerDraft = null }, index) => ({ id: id(`${recordKey}:${key}`), question, answerDraft, sortOrder: index }))
 }
 
 /** Template record keys per collection, in record order (used to check Demo text packs). */
@@ -653,6 +660,69 @@ function buildTemplate({ id, day, ts }) {
         personalWebsite: 'https://example.com/blog/alex-chen',
         notes: 'Spoke briefly at the campus career fair; suggested getting in touch after applying.',
         tags: ['data'],
+      },
+    ],
+
+    // ---- V0.4: Interview Preparation (fictional) ----
+    interviewPreparations: [
+      {
+        key: 'prepHarborview',
+        created: 5,
+        updated: 1,
+        opportunityId: id('oppHarborview'),
+        company: 'Harborview Consulting',
+        position: 'Business Analyst Intern',
+        title: 'Harborview second round',
+        status: 'preparing',
+        companyResearch: 'Retail and consumer practice is growing in Taipei. Teams of three to five; juniors own one workstream from week one.',
+        roleResearch: 'Business analysts build the case structure, run the numbers, and draft slides. The second round is a case with a manager.',
+        skillGaps: 'Mental math under time pressure. Practice two market-sizing cases a week and summarize out loud.',
+        questions: [
+          {
+            key: 'q1',
+            question: 'Why consulting, and why Harborview?',
+            answerDraft: 'The case competition showed me I enjoy structuring messy problems. Harborview’s retail work matches my bike-share project.',
+          },
+          {
+            key: 'q2',
+            question: 'Walk me through a project where you used data to change a decision.',
+            answerDraft: 'Bike-share demand analysis: found two stations short of bikes at rush hour; the club moved the weekend pickup point.',
+          },
+          { key: 'q3', question: 'Estimate the number of convenience stores in Taipei.' },
+        ],
+        checklist: [
+          { key: 'c1', text: 'Reread the first-round review', done: true },
+          { key: 'c2', text: 'Practice two market-sizing cases', done: true },
+          { key: 'c3', text: 'Prepare two questions for the interviewer' },
+          { key: 'c4', text: 'Test the video call setup' },
+        ],
+        knowledgeIds: [id('knConsulting')],
+        projectIds: [id('prBikeShare')],
+        coffeeChatIds: [id('ccHarborview')],
+      },
+      {
+        key: 'prepLumen',
+        created: 3,
+        updated: 2,
+        opportunityId: id('oppLumen'),
+        company: 'Lumen Data Co.',
+        position: 'Data Analyst Intern',
+        title: 'Lumen Data first interview',
+        status: 'ready',
+        roleResearch: 'Weekly reporting and ad-hoc analysis for the analytics team; SQL is tested live.',
+        questions: [
+          {
+            key: 'q1',
+            question: 'How would you find the top three products by revenue each month in SQL?',
+            answerDraft: 'Group by month and product, then rank with a window function and keep rank ≤ 3.',
+          },
+        ],
+        checklist: [
+          { key: 'c1', text: 'Finish the window functions unit', done: true },
+          { key: 'c2', text: 'Print the resume version for data roles', done: true },
+        ],
+        knowledgeIds: [id('knSql')],
+        internshipIds: [id('inBrightline')],
       },
     ],
 

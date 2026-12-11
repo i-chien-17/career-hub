@@ -14,6 +14,7 @@ export default {
       resourceDirectory: 'Resource Directory',
       aiImport: 'AI-assisted Import',
       roadmap: 'Career Roadmap',
+      interviewPrep: 'Interview preparation',
       contacts: 'Contacts',
       coffeeChat: 'Coffee Chat',
       calendarAndEvents: 'Calendar events and enterprise events',
@@ -26,6 +27,7 @@ export default {
       dashboard:
         "Today's priorities, upcoming deadlines, events, and coffee chats, active roadmap goals, and recent activity. Quick Add creates any record.",
       opportunities: 'Jobs, internships, and programs you track, with status, deadline, and an optional evaluation.',
+      interviewPrep: 'Research, practice questions with answer drafts, and a checklist for each interview.',
       events: 'Company briefings, career fairs, company visits, and workshops, with registration deadlines.',
       knowledge:
         'Articles, industry research, and skill notes, linkable to your internships and projects — plus the industries, companies, and roles you are exploring.',
@@ -99,6 +101,15 @@ export default {
       delete: 'Deleting a goal also deletes its milestones and actions; deleting a milestone also deletes its actions. The confirmation shows how many.',
       inbox: 'A goal can link to Career Inbox items that inspired it. Deleting an inbox item only removes the link.',
       calendar: 'Action due dates are not added to the Career Calendar.',
+    },
+    interviewPrep: {
+      intro: '{page} gathers what you need before an interview: company and role research, skill gaps, practice questions, and a checklist.',
+      start: 'Start one from an opportunity’s page (Start Interview Prep) or from the Interview Prep page. Choosing an opportunity fills the empty company, position, and title; they stay as written if the opportunity changes later.',
+      questions: 'Add the questions you expect, write an answer draft for each, and reorder them. Drafts are saved only in this browser; nothing is generated for you.',
+      checklist: 'The checklist works like coffee chat follow-ups: add items, tick them off, and reorder them.',
+      links: 'Link related knowledge, internships, projects, and coffee chats in the form, to have your material at hand.',
+      reviews: 'Interview reviews of the linked opportunity show on the preparation page, and Add Interview Review starts one already linked to it.',
+      delete: 'Deleting an opportunity keeps its preparations; only the link is removed. Deleting a preparation does not delete any linked record.',
     },
     contacts: {
       intro: '{page} keeps the people you meet. A contact is a person; a coffee chat is one meeting with them.',

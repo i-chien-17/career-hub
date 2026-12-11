@@ -16,6 +16,7 @@ const SECTIONS = [
   { id: 'resource-directory', key: 'resourceDirectory' },
   { id: 'ai-import', key: 'aiImport' },
   { id: 'career-roadmap', key: 'roadmap' },
+  { id: 'interview-prep', key: 'interviewPrep' },
   { id: 'contacts', key: 'contacts' },
   { id: 'coffee-chat', key: 'coffeeChat' },
   { id: 'calendar-and-events', key: 'calendarAndEvents' },
@@ -27,6 +28,7 @@ const SECTIONS = [
 const MODULES = [
   { to: '/', key: 'dashboard' },
   { to: '/opportunities', key: 'opportunities' },
+  { to: '/interview-prep', key: 'interviewPrep' },
   { to: '/events', key: 'events' },
   { to: '/knowledge', key: 'knowledge' },
   { to: '/resources', key: 'resources' },
@@ -199,6 +201,20 @@ export default function HelpPage() {
               <li>{t('help.roadmap.delete')}</li>
               <li>{t('help.roadmap.inbox')}</li>
               <li>{t('help.roadmap.calendar')}</li>
+            </ul>
+          </HelpSection>
+
+          <HelpSection id="interview-prep">
+            <p>
+              <Rich text={t('help.interviewPrep.intro')} values={{ page: link('/interview-prep', 'interviewPrep.title') }} />
+            </p>
+            <ul>
+              <li>{t('help.interviewPrep.start')}</li>
+              <li>{t('help.interviewPrep.questions')}</li>
+              <li>{t('help.interviewPrep.checklist')}</li>
+              <li>{t('help.interviewPrep.links')}</li>
+              <li>{t('help.interviewPrep.reviews')}</li>
+              <li>{t('help.interviewPrep.delete')}</li>
             </ul>
           </HelpSection>
 

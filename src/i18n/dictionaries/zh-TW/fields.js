@@ -218,6 +218,8 @@ export default {
     },
     interviewPreparations: {
       opportunityId: '相關職涯機會',
+      company: '公司',
+      position: '職稱',
       title: '標題',
       companyResearch: '企業研究',
       roleResearch: '職務研究',

@@ -22,6 +22,7 @@ export default {
     items: {
       dashboard: 'Dashboard',
       opportunities: 'Opportunities',
+      interviewPrep: 'Interview Prep',
       events: 'Enterprise Events',
       knowledge: 'Knowledge Library',
       resources: 'Resource Directory',
@@ -41,6 +42,7 @@ export default {
     knowledgeDetails: 'Knowledge Details',
     resourceDetails: 'Resource Details',
     contactDetails: 'Contact Details',
+    interviewPrepDetails: 'Interview Prep Details',
     eventDetails: 'Event Details',
     goalDetails: 'Goal Details',
     coffeeChatDetails: 'Coffee Chat Details',

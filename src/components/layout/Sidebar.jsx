@@ -4,6 +4,7 @@ import {
   Briefcase,
   BriefcaseBusiness,
   CalendarDays,
+  ClipboardCheck,
   Coffee,
   Inbox,
   Layers,
@@ -21,6 +22,7 @@ import { useI18n } from '../../i18n/useI18n.js'
 const NAV_ICONS = {
   dashboard: LayoutDashboard,
   opportunities: Briefcase,
+  interviewPrep: ClipboardCheck,
   knowledge: BookOpen,
   resources: Library,
   experience: Layers,

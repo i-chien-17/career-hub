@@ -22,6 +22,8 @@ const TaxonomyPage = lazy(() => import('./pages/knowledge/TaxonomyPage.jsx'))
 const TaxonomyDetailPage = lazy(() => import('./pages/knowledge/TaxonomyDetailPage.jsx'))
 const ContactsPage = lazy(() => import('./pages/contacts/ContactsPage.jsx'))
 const ContactDetailPage = lazy(() => import('./pages/contacts/ContactDetailPage.jsx'))
+const InterviewPrepPage = lazy(() => import('./pages/interviewPrep/InterviewPrepPage.jsx'))
+const InterviewPrepDetailPage = lazy(() => import('./pages/interviewPrep/InterviewPrepDetailPage.jsx'))
 const ResourcesPage = lazy(() => import('./pages/resources/ResourcesPage.jsx'))
 const ResourceDetailPage = lazy(() => import('./pages/resources/ResourceDetailPage.jsx'))
 const OpportunitiesPage = lazy(() => import('./pages/opportunities/OpportunitiesPage.jsx'))
@@ -42,6 +44,8 @@ export default function App() {
         <Route index element={<DashboardPage />} />
         <Route path="opportunities" element={<OpportunitiesPage />} />
         <Route path="opportunities/:id" element={<OpportunityDetailPage />} />
+        <Route path="interview-prep" element={<InterviewPrepPage />} />
+        <Route path="interview-prep/:id" element={<InterviewPrepDetailPage />} />
         <Route path="knowledge" element={<KnowledgePage />} />
         <Route path="knowledge/:id" element={<KnowledgeDetailPage />} />
         <Route path="contacts" element={<ContactsPage />} />
