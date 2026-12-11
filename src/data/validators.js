@@ -19,6 +19,7 @@ import {
   REVIEW_WORK_ONLY_FIELDS,
   SCHEMA_VERSION,
   SYSTEM_FIELDS,
+  UNIQUE_FIELDS,
   createDefaultSettings,
   defaultValueFor,
 } from './schema.js'
@@ -221,7 +222,7 @@ function checkField(collection, field, definition, value) {
 }
 
 /**
- * objectList (V0.3, coffeeChats.selectedQuestions only): every item is an
+ * objectList (V0.3; V0.4 adds checklists, follow-ups, interview questions): every item is an
  * object whose fields match `definition.item`; item ids are unique.
  * Returns the first problem; `index` in messages is 1-based.
  */
@@ -238,7 +239,12 @@ function checkObjectList(definition, value, fail) {
         if (sub.required) return fail('itemFieldRequired', { index, part, partLabels })
         continue
       }
-      const valid = sub.kind === 'int' ? Number.isInteger(v) && v >= sub.min : typeof v === 'string' && v.length > 0
+      const valid =
+        sub.kind === 'int'
+          ? Number.isInteger(v) && v >= sub.min
+          : sub.kind === 'bool'
+            ? typeof v === 'boolean'
+            : typeof v === 'string' && v.length > 0
       if (!valid) return fail('itemFieldInvalid', { index, part, partLabels })
     }
     if (seen.has(item.id)) return fail('itemDuplicateId', { index })
@@ -287,7 +293,24 @@ function crossFieldErrors(collection, record) {
     }
   }
 
+  if (collection === 'weeklyReviews' && isValidDateString(record.weekStart) && !isMonday(record.weekStart)) {
+    add('weekStart', 'weekStartNotMonday')
+  }
+
   return errors
+}
+
+/** "YYYY-MM-DD" (already valid) falls on a Monday. */
+function isMonday(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay() === 1
+}
+
+/** Another record in `records` already holds this record's value of a unique field (V0.4). */
+function duplicateOf(collection, field, record, records) {
+  const value = record?.[field]
+  if (value === null || value === undefined) return false
+  return records.some((other) => other && other.id !== record.id && other[field] === value)
 }
 
 /**
@@ -317,6 +340,11 @@ export function validateRecord(collection, record, { workspace, requireSystemFie
   errors.push(...crossFieldErrors(collection, record))
 
   if (workspace) {
+    for (const field of UNIQUE_FIELDS[collection] ?? []) {
+      if (duplicateOf(collection, field, record, workspace[collection] ?? [])) {
+        errors.push(problem(field, 'duplicateValue', { collection, field }))
+      }
+    }
     for (const reference of REFERENCES.filter((r) => r.from === collection)) {
       const targets = new Set((workspace[reference.to] ?? []).map((item) => item.id))
       if (danglingTargets(reference, record).some((target) => !targets.has(target))) {
@@ -485,6 +513,28 @@ export function validateWorkspace(data) {
       }
       return record
     })
+  }
+
+  // Unique fields (V0.4: one Weekly Review per week); the later record is reported.
+  for (const [collection, fields] of Object.entries(UNIQUE_FIELDS)) {
+    for (const field of fields) {
+      const seen = new Set()
+      workspace[collection].forEach((record, index) => {
+        const value = record?.[field]
+        if (value === null || value === undefined) return
+        if (seen.has(value)) {
+          const path = `${collection}[${index}]`
+          errors.push({
+            code: 'invalid_field',
+            path,
+            id: record.id,
+            field,
+            message: `${locate(path, record.id)} · ${field}: ${validationMessage('duplicateValue', { collection, field })}`,
+          })
+        }
+        seen.add(value)
+      })
+    }
   }
 
   // References are checked once every collection is known (B12.2 step 6).

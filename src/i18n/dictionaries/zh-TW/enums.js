@@ -32,7 +32,17 @@ export default {
     },
     readStatus: { to_read: '待閱讀', reading: '閱讀中', completed: '已讀完' },
     reviewType: { interview: '面試心得', work: '工作回顧' },
-    roadmapStatus: { not_started: '未開始', in_progress: '進行中', completed: '已完成', on_hold: '暫停' },
+    roadmapStatus: { not_started: '未開始', in_progress: '進行中', completed: '已完成', on_hold: '暫停', blocked: '受阻' },
+    priority: { high: '高', medium: '中', low: '低' },
+    resourceCategory: {
+      job_platform: '求職平台',
+      learning: '學習資源',
+      technical: '技術資源',
+      career_insight: '職涯洞察',
+      industry_research: '產業研究',
+      company_research: '企業研究',
+    },
+    interviewPrepStatus: { preparing: '準備中', ready: '已就緒', completed: '已完成' },
     coffeeChatStatus: { planned: '已安排', completed: '已完成', cancelled: '已取消' },
     meetingType: { online: '線上', in_person: '實體', other: '其他' },
     questionTopic: {

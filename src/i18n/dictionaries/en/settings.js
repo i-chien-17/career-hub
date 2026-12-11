@@ -16,6 +16,13 @@ export default {
     roadmapActions: 'Roadmap actions',
     coffeeChats: 'Coffee chats',
     coffeeChatQuestions: 'Custom coffee chat questions',
+    industries: 'Industries',
+    companies: 'Companies',
+    roles: 'Roles',
+    resources: 'Resources',
+    contacts: 'Contacts',
+    interviewPreparations: 'Interview preparations',
+    weeklyReviews: 'Weekly reviews',
   },
 
   settings: {

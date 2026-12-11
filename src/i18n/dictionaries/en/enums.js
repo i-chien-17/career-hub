@@ -32,7 +32,17 @@ export default {
     },
     readStatus: { to_read: 'To Read', reading: 'Reading', completed: 'Completed' },
     reviewType: { interview: 'Interview', work: 'Work Review' },
-    roadmapStatus: { not_started: 'Not Started', in_progress: 'In Progress', completed: 'Completed', on_hold: 'On Hold' },
+    roadmapStatus: { not_started: 'Not Started', in_progress: 'In Progress', completed: 'Completed', on_hold: 'On Hold', blocked: 'Blocked' },
+    priority: { high: 'High', medium: 'Medium', low: 'Low' },
+    resourceCategory: {
+      job_platform: 'Job Platforms',
+      learning: 'Learning Resources',
+      technical: 'Technical Resources',
+      career_insight: 'Career Insights',
+      industry_research: 'Industry Research',
+      company_research: 'Company Research',
+    },
+    interviewPrepStatus: { preparing: 'Preparing', ready: 'Ready', completed: 'Completed' },
     coffeeChatStatus: { planned: 'Planned', completed: 'Completed', cancelled: 'Cancelled' },
     meetingType: { online: 'Online', in_person: 'In Person', other: 'Other' },
     questionTopic: {

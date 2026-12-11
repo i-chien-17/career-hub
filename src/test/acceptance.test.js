@@ -47,6 +47,14 @@ describe('PRD §9 acceptance (data layer)', () => {
       selectedQuestions: [{ id: 'q1', builtinKey: 'career_path.journey', text: 'How did you get to your current role?', answer: null, sortOrder: 0 }],
     })
     created.coffeeChatQuestions = a.create('personal', 'coffeeChatQuestions', { text: 'Which tools does your team use?' })
+    // V0.4 collections (data layer only until their feature phases).
+    created.industries = a.create('personal', 'industries', { name: 'Fintech' })
+    created.companies = a.create('personal', 'companies', { name: 'Example Bank', website: 'https://example.com' })
+    created.roles = a.create('personal', 'roles', { name: 'Data Analyst' })
+    created.resources = a.create('personal', 'resources', { name: 'Job board', url: 'https://example.com/jobs', category: 'job_platform' })
+    created.contacts = a.create('personal', 'contacts', { name: 'Alex Example' })
+    created.interviewPreparations = a.create('personal', 'interviewPreparations', { title: 'First round' })
+    created.weeklyReviews = a.create('personal', 'weeklyReviews', { weekStart: '2026-12-07' })
 
     const b = a.reload()
     b.open('personal')

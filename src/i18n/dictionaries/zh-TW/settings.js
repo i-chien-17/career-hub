@@ -16,6 +16,13 @@ export default {
     roadmapActions: '職涯藍圖行動',
     coffeeChats: 'Coffee Chat紀錄',
     coffeeChatQuestions: 'Coffee Chat自訂題目',
+    industries: '產業',
+    companies: '公司',
+    roles: '職務',
+    resources: '資源目錄',
+    contacts: '聯絡人',
+    interviewPreparations: '面試準備',
+    weeklyReviews: '週回顧',
   },
 
   settings: {

@@ -11,11 +11,15 @@
  *   3 — V0.3: Career Roadmap (roadmapGoals → roadmapMilestones → roadmapActions,
  *       cascade delete), Coffee Chat (coffeeChats, custom coffeeChatQuestions),
  *       settings.favoriteBuiltinQuestionKeys (07 §5, 08 §3, D15–D18)
+ *   4 — V0.4: Knowledge Taxonomy (industries, companies, roles), resources,
+ *       contacts, interviewPreparations, weeklyReviews; new fields and links on
+ *       knowledgeItems, opportunities, coffeeChats, roadmapGoals, roadmapActions
+ *       (11_V0.4_Product_Spec §8.3, 12_V0.4_P0_Inventory D1–D10)
  */
 
 import { t } from '../i18n/index.js'
 
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 /** Key names keep their `_v1` suffix: it versions the key, not the data format (see schemaVersion). */
 export const STORAGE_KEYS = Object.freeze({
@@ -43,6 +47,14 @@ export const COLLECTIONS = [
   'roadmapActions',
   'coffeeChats',
   'coffeeChatQuestions',
+  // V0.4
+  'industries',
+  'companies',
+  'roles',
+  'resources',
+  'contacts',
+  'interviewPreparations',
+  'weeklyReviews',
 ]
 
 /* ------------------------------------------------------------------ */
@@ -89,8 +101,27 @@ export const ENTERPRISE_EVENT_STATUSES = options('enterpriseEventStatus', ['save
 
 export const INBOX_TYPES = options('inboxType', ['idea', 'question', 'goal', 'resource', 'other'])
 
-/** Shared by Goals, Milestones and Actions (07 §3.3). */
+/** Goals and Milestones (07 §3.3). */
 export const ROADMAP_STATUSES = options('roadmapStatus', ['not_started', 'in_progress', 'completed', 'on_hold'])
+
+/** Actions only: the four shared statuses plus `blocked` (V0.4 §4.6.2, Q5). */
+export const ROADMAP_ACTION_STATUSES = options('roadmapStatus', ['not_started', 'in_progress', 'completed', 'on_hold', 'blocked'])
+
+/** Roadmap Action priority (V0.4 §4.6.3). */
+export const PRIORITIES = options('priority', ['high', 'medium', 'low'])
+
+/** Resource Directory categories (V0.4 §4.2.2). */
+export const RESOURCE_CATEGORIES = options('resourceCategory', [
+  'job_platform',
+  'learning',
+  'technical',
+  'career_insight',
+  'industry_research',
+  'company_research',
+])
+
+/** Interview Preparation status (V0.4 §4.4.2). */
+export const INTERVIEW_PREP_STATUSES = options('interviewPrepStatus', ['preparing', 'ready', 'completed'])
 
 export const COFFEE_CHAT_STATUSES = options('coffeeChatStatus', ['planned', 'completed', 'cancelled'])
 
@@ -220,9 +251,10 @@ export const DEFAULT_EVALUATION_WEIGHTS = Object.freeze({
  *   ref    id string | null    (points to `collection`)
  *   refList id string[]        (points to `collection`; items unique)
  *   timestamp ISO timestamp | null
- *   objectList  object[]      (V0.3; items shaped by `item`, a map of sub-field kinds.
- *                              Only coffeeChats.selectedQuestions uses it — not a
- *                              general nested-field system, 07 §5 / D15)
+ *   objectList  object[]      (V0.3; items shaped by `item`, a map of sub-field kinds:
+ *                              text, int, bool. Used by coffeeChats.selectedQuestions
+ *                              and, from V0.4, by checklists, follow-ups and interview
+ *                              questions — not a general nested-field system, 07 §5 / D15)
  *
  * `system: true` marks fields the data layer sets itself; user input for
  * them is ignored (e.g. opportunities.evaluatedAt).
@@ -265,6 +297,22 @@ export const SELECTED_QUESTION_FIELDS = {
   sortOrder: { kind: 'int', min: 0, required: true },
 }
 
+/** One checklist step or follow-up (V0.4: Action checklist, Interview Preparation checklist, Coffee Chat follow-ups). */
+export const CHECKLIST_ITEM_FIELDS = {
+  id: { kind: 'text', required: true },
+  text: { kind: 'text', required: true },
+  done: { kind: 'bool', default: false },
+  sortOrder: { kind: 'int', min: 0, required: true },
+}
+
+/** One interview question with its answer draft (V0.4 §4.4.2). */
+export const PREP_QUESTION_FIELDS = {
+  id: { kind: 'text', required: true },
+  question: { kind: 'text', required: true },
+  answerDraft: { kind: 'text' },
+  sortOrder: { kind: 'int', min: 0, required: true },
+}
+
 export const FIELD_DEFINITIONS = {
   opportunities: {
     company: text({ required: true }),
@@ -294,6 +342,9 @@ export const FIELD_DEFINITIONS = {
     applicationFeasibilityRating: rating(),
     evaluationNotes: text(),
     evaluatedAt: timestamp({ system: true }),
+    // V0.4 (D2): optional links next to the company / position text
+    companyId: ref('companies'),
+    roleId: ref('roles'),
   },
   knowledgeItems: {
     title: text({ required: true }),
@@ -311,6 +362,10 @@ export const FIELD_DEFINITIONS = {
     // knowledge–experience links (V0.2, D7): stored here only
     relatedInternshipIds: refList('internships'),
     relatedProjectIds: refList('projects'),
+    // V0.4 (D1)
+    industryIds: refList('industries'),
+    companyIds: refList('companies'),
+    roleIds: refList('roles'),
   },
   internships: {
     company: text({ required: true }),
@@ -427,6 +482,11 @@ export const FIELD_DEFINITIONS = {
     status: enumOf(ROADMAP_STATUSES, { default: 'not_started' }),
     notes: text(),
     linkedInboxItemIds: refList('inboxItems'),
+    // V0.4 SMART (§4.6.4); Time-bound is targetDate
+    specific: text(),
+    measurable: text(),
+    achievable: text(),
+    relevant: text(),
   },
   roadmapMilestones: {
     goalId: ref('roadmapGoals', { required: true }),
@@ -441,8 +501,19 @@ export const FIELD_DEFINITIONS = {
     title: text({ required: true }),
     description: text(),
     dueDate: date(),
-    status: enumOf(ROADMAP_STATUSES, { default: 'not_started' }),
+    status: enumOf(ROADMAP_ACTION_STATUSES, { default: 'not_started' }),
     sortOrder: int(0, undefined, { required: true }),
+    // V0.4 (§4.6.3)
+    priority: enumOf(PRIORITIES),
+    startDate: date(),
+    estimatedHours: int(0),
+    checklist: objectList(CHECKLIST_ITEM_FIELDS, 'fields.checklistItem'),
+    completedAt: timestamp({ system: true }),
+    knowledgeIds: refList('knowledgeItems'),
+    internshipIds: refList('internships'),
+    projectIds: refList('projects'),
+    opportunityIds: refList('opportunities'),
+    coffeeChatId: ref('coffeeChats'),
   },
   // ---- V0.3: Coffee Chat (07 §3.4) ----
   coffeeChats: {
@@ -456,6 +527,14 @@ export const FIELD_DEFINITIONS = {
     reflection: text(),
     followUpActions: text(),
     status: enumOf(COFFEE_CHAT_STATUSES, { default: 'planned' }),
+    // V0.4 (§4.5.2); contactName, company, jobTitle stay as the meeting-time snapshot
+    generalNotes: text(),
+    keyTakeaways: list(),
+    followUps: objectList(CHECKLIST_ITEM_FIELDS, 'fields.checklistItem'),
+    contactId: ref('contacts'),
+    companyId: ref('companies'),
+    roleId: ref('roles'),
+    knowledgeIds: refList('knowledgeItems'),
   },
   /** Custom questions only; built-in ones are constants (src/config/coffeeChatQuestions.js). */
   coffeeChatQuestions: {
@@ -463,6 +542,84 @@ export const FIELD_DEFINITIONS = {
     topic: enumOf(QUESTION_TOPICS, { default: 'other' }),
     favorite: bool(false),
   },
+  // ---- V0.4: Knowledge Taxonomy (§4.1.1, D1) ----
+  industries: {
+    name: text({ required: true }),
+    description: text(),
+    tags: list(),
+    notes: text(),
+  },
+  companies: {
+    name: text({ required: true }),
+    description: text(),
+    website: url(),
+    tags: list(),
+    notes: text(),
+  },
+  roles: {
+    name: text({ required: true }),
+    description: text(),
+    tags: list(),
+    notes: text(),
+  },
+  // ---- V0.4: Resource Directory (§4.2) ----
+  resources: {
+    name: text({ required: true }),
+    url: { kind: 'url', required: true },
+    category: enumOf(RESOURCE_CATEGORIES, { required: true }),
+    description: text(),
+    tags: list(),
+    industryIds: refList('industries'),
+    companyIds: refList('companies'),
+    roleIds: refList('roles'),
+    notes: text(),
+  },
+  // ---- V0.4: Contacts (§4.3.1, D3) ----
+  contacts: {
+    name: text({ required: true }),
+    companyName: text(),
+    companyId: ref('companies'),
+    jobTitle: text(),
+    linkedinUrl: url(),
+    personalWebsite: url(),
+    portfolioUrl: url(),
+    notes: text(),
+    tags: list(),
+  },
+  // ---- V0.4: Interview Preparation (§4.4.2, D4) ----
+  interviewPreparations: {
+    opportunityId: ref('opportunities'),
+    company: text(),
+    position: text(),
+    title: text({ required: true }),
+    status: enumOf(INTERVIEW_PREP_STATUSES, { default: 'preparing' }),
+    companyResearch: text(),
+    roleResearch: text(),
+    questions: objectList(PREP_QUESTION_FIELDS, 'fields.prepQuestion'),
+    skillGaps: text(),
+    checklist: objectList(CHECKLIST_ITEM_FIELDS, 'fields.checklistItem'),
+    knowledgeIds: refList('knowledgeItems'),
+    internshipIds: refList('internships'),
+    projectIds: refList('projects'),
+    coffeeChatIds: refList('coffeeChats'),
+  },
+  // ---- V0.4: Weekly Review (§4.6.5) ----
+  weeklyReviews: {
+    weekStart: date({ required: true }),
+    accomplishments: text(),
+    unfinished: text(),
+    blockers: text(),
+    nextFocus: text(),
+    notes: text(),
+  },
+}
+
+/**
+ * Fields whose value may appear on only one record of the collection
+ * (V0.4: one Weekly Review per week). Checked on save and on import.
+ */
+export const UNIQUE_FIELDS = {
+  weeklyReviews: ['weekStart'],
 }
 
 /** Opportunity rating fields, in dimension order. */
@@ -495,6 +652,30 @@ export const REFERENCES = [
   { from: 'roadmapMilestones', field: 'goalId', to: 'roadmapGoals', onDelete: 'cascade' },
   { from: 'roadmapActions', field: 'milestoneId', to: 'roadmapMilestones', onDelete: 'cascade' },
   { from: 'roadmapGoals', field: 'linkedInboxItemIds', to: 'inboxItems', many: true },
+  // V0.4 (D7): 23 links, all onDelete 'clear'. Links live on the content side.
+  { from: 'knowledgeItems', field: 'industryIds', to: 'industries', many: true },
+  { from: 'knowledgeItems', field: 'companyIds', to: 'companies', many: true },
+  { from: 'knowledgeItems', field: 'roleIds', to: 'roles', many: true },
+  { from: 'resources', field: 'industryIds', to: 'industries', many: true },
+  { from: 'resources', field: 'companyIds', to: 'companies', many: true },
+  { from: 'resources', field: 'roleIds', to: 'roles', many: true },
+  { from: 'opportunities', field: 'companyId', to: 'companies' },
+  { from: 'opportunities', field: 'roleId', to: 'roles' },
+  { from: 'contacts', field: 'companyId', to: 'companies' },
+  { from: 'coffeeChats', field: 'contactId', to: 'contacts' },
+  { from: 'coffeeChats', field: 'companyId', to: 'companies' },
+  { from: 'coffeeChats', field: 'roleId', to: 'roles' },
+  { from: 'coffeeChats', field: 'knowledgeIds', to: 'knowledgeItems', many: true },
+  { from: 'interviewPreparations', field: 'opportunityId', to: 'opportunities' },
+  { from: 'interviewPreparations', field: 'knowledgeIds', to: 'knowledgeItems', many: true },
+  { from: 'interviewPreparations', field: 'internshipIds', to: 'internships', many: true },
+  { from: 'interviewPreparations', field: 'projectIds', to: 'projects', many: true },
+  { from: 'interviewPreparations', field: 'coffeeChatIds', to: 'coffeeChats', many: true },
+  { from: 'roadmapActions', field: 'knowledgeIds', to: 'knowledgeItems', many: true },
+  { from: 'roadmapActions', field: 'internshipIds', to: 'internships', many: true },
+  { from: 'roadmapActions', field: 'projectIds', to: 'projects', many: true },
+  { from: 'roadmapActions', field: 'opportunityIds', to: 'opportunities', many: true },
+  { from: 'roadmapActions', field: 'coffeeChatId', to: 'coffeeChats' },
 ]
 
 /**

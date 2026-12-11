@@ -19,6 +19,9 @@ const V2_COLLECTIONS = ['enterpriseEvents', 'inboxItems']
 /** Collections introduced by schema 3 (V0.3: Career Roadmap, Coffee Chat). */
 const V3_COLLECTIONS = ['roadmapGoals', 'roadmapMilestones', 'roadmapActions', 'coffeeChats', 'coffeeChatQuestions']
 
+/** Collections introduced by schema 4 (V0.4 §8.3). */
+const V4_COLLECTIONS = ['industries', 'companies', 'roles', 'resources', 'contacts', 'interviewPreparations', 'weeklyReviews']
+
 export const MIGRATIONS = [
   {
     from: 1,
@@ -50,6 +53,20 @@ export const MIGRATIONS = [
       }
       // Anything else in `settings` is left for validateWorkspace to reject.
       for (const collection of V3_COLLECTIONS) {
+        if (next[collection] === undefined) next[collection] = []
+      }
+      return next
+    },
+  },
+  {
+    from: 3,
+    to: 4,
+    // Adds the V0.4 collections only (FR-DM-11). New fields on existing records
+    // are filled with their defaults by validateWorkspace; no record content or
+    // updatedAt changes, and no entity or link is created automatically (D1, D3).
+    migrate(data) {
+      const next = { ...data, schemaVersion: 4 }
+      for (const collection of V4_COLLECTIONS) {
         if (next[collection] === undefined) next[collection] = []
       }
       return next

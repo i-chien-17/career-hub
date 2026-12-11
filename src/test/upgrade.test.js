@@ -12,7 +12,7 @@ import { createRecord, stampWorkspace, updateEvaluationWeights } from '../data/w
 import { createStorageService } from '../services/storageService.js'
 import { exportPersonal, importPersonal, openWorkspace } from '../services/workspaceStore.js'
 import { createMemoryStorage } from './memoryStorage.js'
-import { toV1Workspace, toV2Workspace } from './v1Fixture.js'
+import { toV1Workspace, toV2Workspace, toV3Workspace, V4_COLLECTIONS, v4FieldsNotDefault, withoutV4Fields } from './v1Fixture.js'
 
 const OLD = new Date(2026, 10, 1, 9, 0)
 const NOW = new Date(2026, 11, 9, 9, 0)
@@ -69,7 +69,7 @@ describe('Personal V0.2 data (V0.3, 07 §5)', () => {
 
     const opened = openWorkspace(service, 'personal', { now: NOW })
     expect(opened.status).toBe('ready')
-    expect(opened.workspace.schemaVersion).toBe(3)
+    expect(opened.workspace.schemaVersion).toBe(SCHEMA_VERSION)
     expect(opened.workspace.roadmapGoals).toEqual([])
     expect(opened.workspace.coffeeChats).toEqual([])
     expect(opened.workspace.settings.favoriteBuiltinQuestionKeys).toEqual([])
@@ -79,10 +79,12 @@ describe('Personal V0.2 data (V0.3, 07 §5)', () => {
     const created = createRecord(opened.workspace, 'roadmapGoals', { title: 'First V0.3 goal' }, { now: NOW })
     service.writeWorkspace('personal', stampWorkspace(created.workspace, NOW))
     const stored = JSON.parse(storage.getItem(STORAGE_KEYS.personal))
-    expect(stored.schemaVersion).toBe(3)
+    expect(stored.schemaVersion).toBe(SCHEMA_VERSION)
     expect(stored.roadmapGoals).toHaveLength(1)
     for (const collection of Object.keys(before).filter((key) => Array.isArray(before[key]))) {
-      expect(stored[collection], collection).toEqual(before[collection])
+      // Exactly the stored records, plus the V0.4 fields at their defaults (nothing else added).
+      expect(withoutV4Fields(collection, stored[collection]), collection).toEqual(before[collection])
+      expect(v4FieldsNotDefault(collection, stored[collection]), collection).toEqual([])
     }
     expect(stored.settings.opportunityEvaluationWeights).toEqual(before.settings.opportunityEvaluationWeights)
   })
@@ -94,7 +96,7 @@ describe('Personal V0.2 data (V0.3, 07 §5)', () => {
     const opened = openWorkspace(service, 'demo', { now: NOW })
     expect(opened.workspace.roadmapGoals.length).toBeGreaterThan(0)
     expect(opened.workspace.coffeeChats.length).toBeGreaterThan(0)
-    expect(JSON.parse(storage.getItem(STORAGE_KEYS.demo)).schemaVersion).toBe(3)
+    expect(JSON.parse(storage.getItem(STORAGE_KEYS.demo)).schemaVersion).toBe(SCHEMA_VERSION)
     expect(storage.getItem(STORAGE_KEYS.personal)).toBe(personal)
   })
 })
@@ -155,5 +157,60 @@ describe('backups', () => {
     expect(parsed.ok).toBe(false)
     expect(parsed.errors.join(' ')).toMatch(/settings/)
     expect(storage.getItem(STORAGE_KEYS.personal)).toBe(personal)
+  })
+})
+
+describe('Personal V0.3 data (V0.4, §8.4)', () => {
+  /** A V0.3 Personal workspace as stored by the V0.3 app. */
+  const storedV3Personal = () => JSON.stringify({ ...toV3Workspace(buildDemoWorkspace({ now: OLD })), lastUpdatedAt: OLD.toISOString() })
+
+  it('opens migrated to schema 4, keeps every record, and is not written until the user saves', () => {
+    const raw = storedV3Personal()
+    const { storage, service } = setup({ [STORAGE_KEYS.personal]: raw })
+    const before = JSON.parse(raw)
+
+    const opened = openWorkspace(service, 'personal', { now: NOW })
+    expect(opened.status).toBe('ready')
+    expect(opened.workspace.schemaVersion).toBe(4)
+    for (const collection of V4_COLLECTIONS) expect(opened.workspace[collection]).toEqual([])
+    expect(storage.getItem(STORAGE_KEYS.personal)).toBe(raw) // read-only so far
+
+    const created = createRecord(opened.workspace, 'contacts', { name: 'First V0.4 contact' }, { now: NOW })
+    service.writeWorkspace('personal', stampWorkspace(created.workspace, NOW))
+    const stored = JSON.parse(storage.getItem(STORAGE_KEYS.personal))
+    expect(stored.schemaVersion).toBe(4)
+    expect(stored.contacts).toHaveLength(1)
+    for (const collection of Object.keys(before).filter((key) => Array.isArray(before[key]))) {
+      expect(withoutV4Fields(collection, stored[collection]), collection).toEqual(before[collection])
+      expect(v4FieldsNotDefault(collection, stored[collection]), collection).toEqual([])
+      expect(stored[collection].map((r) => r.updatedAt), collection).toEqual(before[collection].map((r) => r.updatedAt))
+    }
+    expect(stored.settings).toEqual(before.settings)
+  })
+
+  it('stored V0.3 Demo data is replaced by fresh V0.4 sample data; Personal is untouched', () => {
+    const personal = storedV3Personal()
+    const demo = JSON.stringify(toV3Workspace(buildDemoWorkspace({ now: OLD })))
+    const { storage, service } = setup({ [STORAGE_KEYS.personal]: personal, [STORAGE_KEYS.demo]: demo })
+    const opened = openWorkspace(service, 'demo', { now: NOW })
+    expect(opened.status).toBe('ready')
+    expect(JSON.parse(storage.getItem(STORAGE_KEYS.demo)).schemaVersion).toBe(4)
+    expect(storage.getItem(STORAGE_KEYS.personal)).toBe(personal)
+  })
+
+  it('a V0.3 backup imports into V0.4; a broken one changes nothing', () => {
+    const personal = storedV3Personal()
+    const { storage, service } = setup({ [STORAGE_KEYS.personal]: personal })
+    const parsed = parseBackup(JSON.stringify(toV3Workspace(buildDemoWorkspace({ now: OLD }))))
+    expect(parsed.ok).toBe(true)
+    expect(parsed.summary.schemaVersion).toBe(4)
+    expect(importPersonal(service, parsed.workspace, { now: NOW }).ok).toBe(true)
+    expect(JSON.parse(storage.getItem(STORAGE_KEYS.personal)).schemaVersion).toBe(4)
+
+    const afterGood = storage.getItem(STORAGE_KEYS.personal)
+    const broken = toV3Workspace(buildDemoWorkspace({ now: OLD }))
+    broken.roadmapActions[0].milestoneId = 'missing'
+    expect(parseBackup(JSON.stringify(broken)).ok).toBe(false) // rejected before anything is written
+    expect(storage.getItem(STORAGE_KEYS.personal)).toBe(afterGood)
   })
 })

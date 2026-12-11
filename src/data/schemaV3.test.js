@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { BUILTIN_QUESTIONS, isBuiltinQuestionKey, selectedQuestionText } from '../config/coffeeChatQuestions.js'
 import { setActiveLocale, translate } from '../i18n/index.js'
 import { buildDeleteMessage } from '../selectors/references.js'
-import { toV1Workspace, toV2Workspace } from '../test/v1Fixture.js'
+import { toV1Workspace, toV2Workspace, v4FieldsNotDefault, withoutV4Fields } from '../test/v1Fixture.js'
 import { countRecords, parseBackup, serializeWorkspace } from './backup.js'
 import { buildDemoWorkspace } from './demoData.js'
 import { migrateWorkspace } from './migrations.js'
@@ -70,8 +70,8 @@ afterEach(() => setActiveLocale('en'))
 /* ------------------------------------------------------------------ */
 
 describe('schema 3 basics', () => {
-  it('is version 3; an empty workspace has the V0.3 collections and default settings', () => {
-    expect(SCHEMA_VERSION).toBe(3)
+  it('is version 3 or later; an empty workspace has the V0.3 collections and default settings', () => {
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(3)
     const ws = createEmptyWorkspace()
     for (const collection of V3_COLLECTIONS) {
       expect(COLLECTIONS).toContain(collection)
@@ -95,7 +95,7 @@ describe('migration 2 → 3 (08 §3.2)', () => {
     const snapshot = JSON.stringify(input)
     const result = migrateWorkspace(input)
     expect(result).toMatchObject({ ok: true, fromVersion: 2 })
-    expect(result.data.schemaVersion).toBe(3)
+    expect(result.data.schemaVersion).toBe(SCHEMA_VERSION)
     for (const collection of V3_COLLECTIONS) expect(result.data[collection]).toEqual([])
     expect(result.data.settings.favoriteBuiltinQuestionKeys).toEqual([])
     expect(result.data.settings.opportunityEvaluationWeights).toEqual(input.settings.opportunityEvaluationWeights)
@@ -108,7 +108,9 @@ describe('migration 2 → 3 (08 §3.2)', () => {
     const validated = validateWorkspace(migrateWorkspace(input).data)
     expect(validated.errors).toEqual([])
     for (const collection of Object.keys(input).filter((key) => Array.isArray(input[key]))) {
-      expect(validated.workspace[collection]).toEqual(input[collection])
+      // Exactly the stored records, plus the V0.4 fields at their defaults (nothing else added).
+      expect(withoutV4Fields(collection, validated.workspace[collection]), collection).toEqual(input[collection])
+      expect(v4FieldsNotDefault(collection, validated.workspace[collection]), collection).toEqual([])
     }
   })
 
@@ -118,10 +120,10 @@ describe('migration 2 → 3 (08 §3.2)', () => {
     expect(validateWorkspace(migrateWorkspace(input).data).workspace.settings.opportunityEvaluationWeights.interest).toBe(40)
   })
 
-  it('V0.1 data migrates through 2 to 3 in one go', () => {
+  it('V0.1 data migrates through 2 to 3 (and on to the current version) in one go', () => {
     const result = migrateWorkspace(toV1Workspace(demo()))
     expect(result).toMatchObject({ ok: true, fromVersion: 1 })
-    expect(result.data.schemaVersion).toBe(3)
+    expect(result.data.schemaVersion).toBe(SCHEMA_VERSION)
     expect(validateWorkspace(result.data).ok).toBe(true)
   })
 
@@ -362,7 +364,12 @@ describe('Coffee Chat records (07 §3.4 B, D18)', () => {
     const { ws, record } = make(demo(), 'coffeeChats', { meetingDate: '2026-12-20' })
     const result = deleteRecord(ws, 'coffeeChats', record.id)
     expect(result).toMatchObject({ cleared: [], deleted: [] })
-    for (const collection of COLLECTIONS.filter((c) => c !== 'coffeeChats')) expect(result.workspace[collection]).toBe(ws[collection])
+    // V0.4: collections that may link to a Coffee Chat are re-checked (a new array),
+    // but every record that did not link to it is the very same object.
+    for (const collection of COLLECTIONS.filter((c) => c !== 'coffeeChats')) {
+      expect(result.workspace[collection], collection).toHaveLength(ws[collection].length)
+      result.workspace[collection].forEach((record, index) => expect(record, `${collection}[${index}]`).toBe(ws[collection][index]))
+    }
   })
 })
 
@@ -438,7 +445,7 @@ describe('import / export with V0.3 data', () => {
   it('a V0.2 backup imports with empty V0.3 collections', () => {
     const parsed = parseBackup(JSON.stringify(toV2Workspace(demo())))
     expect(parsed.ok).toBe(true)
-    expect(parsed.summary.schemaVersion).toBe(3)
+    expect(parsed.summary.schemaVersion).toBe(SCHEMA_VERSION)
     for (const collection of V3_COLLECTIONS) expect(parsed.summary.counts[collection]).toBe(0)
   })
 

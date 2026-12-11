@@ -19,8 +19,17 @@ describe('buildDemoWorkspace', () => {
     expect(result.ok).toBe(true)
   })
 
-  it('has records in every collection', () => {
-    for (const collection of COLLECTIONS) expect(demo[collection].length, collection).toBeGreaterThan(0)
+  /**
+   * V0.4 collections get Demo records in their feature phase (12_V0.4_P0_Inventory §9);
+   * remove each one from this list when its Demo data is added.
+   */
+  const DEMO_PENDING = ['industries', 'companies', 'roles', 'resources', 'contacts', 'interviewPreparations', 'weeklyReviews']
+
+  it('has records in every collection (V0.4 collections: empty until their feature phase)', () => {
+    for (const collection of COLLECTIONS) {
+      if (DEMO_PENDING.includes(collection)) expect(demo[collection], collection).toEqual([])
+      else expect(demo[collection].length, collection).toBeGreaterThan(0)
+    }
   })
 
   it('resolves dates relative to the given day', () => {

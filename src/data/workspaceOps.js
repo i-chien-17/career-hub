@@ -8,7 +8,7 @@
  * sortOrder and never touches updatedAt either.
  */
 import { createId as defaultCreateId } from '../utils/id.js'
-import { nextEvaluatedAt } from './evaluation.js'
+import { nextCompletedAt, nextEvaluatedAt } from './evaluation.js'
 import { EVALUATION_DIMENSIONS, FIELD_DEFINITIONS, REFERENCES, SORTED_COLLECTIONS, referencesId } from './schema.js'
 import { validateEvaluationWeights, validateFavoriteQuestionKeys, normalizeRecord, validateRecord } from './validators.js'
 import { t } from '../i18n/index.js'
@@ -36,13 +36,15 @@ function stripSystemFields(collection, input) {
 
 /**
  * Fills system-managed fields of normalized `fields` (V0.2):
- * opportunities.evaluatedAt follows the evaluation rules in evaluation.js.
+ * opportunities.evaluatedAt and roadmapActions.completedAt (V0.4) follow the
+ * rules in evaluation.js.
  * Other system fields keep the stored value.
  */
 function withSystemFields(collection, fields, existing, now) {
   const next = { ...fields }
   for (const field of systemFieldsOf(collection)) next[field] = existing?.[field] ?? null
   if (collection === 'opportunities') next.evaluatedAt = nextEvaluatedAt(existing, next, now)
+  if (collection === 'roadmapActions') next.completedAt = nextCompletedAt(existing, next, now)
   return next
 }
 
