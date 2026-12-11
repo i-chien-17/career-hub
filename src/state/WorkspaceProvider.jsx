@@ -13,6 +13,7 @@ const notReady = () => ({ ok: false, errors: [], message: t('workspaceToast.notR
  * Owns the active workspace in memory and persists every change through the
  * storage service. Record actions return results so forms can show errors:
  *   createRecord / updateRecord → { ok: true, record } | { ok: false, errors, message? }
+ *   createRecords (V0.4)        → { ok: true, records } | { ok: false, index?, errors, message? } (one write, all or nothing)
  *   deleteRecord                → { ok: true, cleared, deleted } | { ok: false, message }
  *   moveRecord (V0.3)           → { ok: true, changed } | { ok: false, notFound?, message? }
  *   setBuiltinQuestionFavorite  → { ok: true, changed } | { ok: false, errors, message? }
@@ -179,6 +180,23 @@ export default function WorkspaceProvider({ children, service: injectedService }
     [commit],
   )
 
+  /**
+   * Several records in one write (V0.4 AI Roadmap Planning): prepared and
+   * validated in memory, then saved with a single storage write. On any
+   * failure nothing is saved and the screen keeps its state.
+   */
+  const createRecords = useCallback(
+    (items) => {
+      const current = stateRef.current
+      if (current.status !== 'ready') return notReady()
+      const result = ops.createRecords(current.workspace, items)
+      if (!result.ok) return result
+      const saved = commit(result.workspace)
+      return saved.ok ? { ok: true, records: result.records } : { ok: false, errors: [], message: saved.message }
+    },
+    [commit],
+  )
+
   const updateRecord = useCallback(
     (collection, id, changes) => {
       const current = stateRef.current
@@ -319,6 +337,7 @@ export default function WorkspaceProvider({ children, service: injectedService }
       resetActiveWorkspace,
       getRawData,
       createRecord,
+      createRecords,
       updateRecord,
       deleteRecord,
       moveRecord,
@@ -343,6 +362,7 @@ export default function WorkspaceProvider({ children, service: injectedService }
       resetActiveWorkspace,
       getRawData,
       createRecord,
+      createRecords,
       updateRecord,
       deleteRecord,
       moveRecord,

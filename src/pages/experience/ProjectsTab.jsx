@@ -1,4 +1,5 @@
-import { FolderKanban } from 'lucide-react'
+import { FolderKanban, Sparkles } from 'lucide-react'
+import { useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import DetailList from '../../components/ui/DetailList.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
@@ -10,6 +11,7 @@ import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.js
 import RecordViewModal from '../../components/workspace/RecordViewModal.jsx'
 import TabSection from '../../components/workspace/TabSection.jsx'
 import { useRecordDialogs } from '../../hooks/useRecordDialogs.js'
+import PromptBuilderFlow from '../aiPrompt/PromptBuilderFlow.jsx'
 import { useSearchParamState } from '../../hooks/useSearchParamState.js'
 import { formatPeriod, sortByPeriod } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
@@ -37,6 +39,7 @@ export default function ProjectsTab() {
   const { workspace } = useWorkspace()
   const [viewId, setViewId] = useSearchParamState('project')
   const dialogs = useRecordDialogs('projects', { view: { id: viewId, setId: setViewId } })
+  const [resumeFor, setResumeFor] = useState(null) // record id while the Resume Writing prompt is open (F07)
   const rows = sortByPeriod(workspace.projects)
 
   const columns = [
@@ -98,6 +101,19 @@ export default function ProjectsTab() {
         onClose={dialogs.closeView}
         onEdit={dialogs.openEdit}
         onDelete={dialogs.openDelete}
+        extraActions={
+          viewing && (
+            <Button
+              icon={Sparkles}
+              onClick={() => {
+                setResumeFor(viewing.id)
+                dialogs.closeView()
+              }}
+            >
+              {t('prompts.resumeWriting.button')}
+            </Button>
+          )
+        }
       >
         {viewing && (
           <>
@@ -121,6 +137,9 @@ export default function ProjectsTab() {
         )}
       </RecordViewModal>
 
+      {resumeFor && (
+        <PromptBuilderFlow templateId="resumeWriting" collection="projects" recordId={resumeFor} onClose={() => setResumeFor(null)} />
+      )}
       {dialogs.formOpen && <ProjectFormModal record={dialogs.formRecord} onClose={dialogs.closeForm} />}
 
       <DeleteRecordDialog

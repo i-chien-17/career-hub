@@ -130,3 +130,24 @@ describe('subscribe (cross-tab storage events)', () => {
     expect(listener).toHaveBeenCalledTimes(3)
   })
 })
+
+describe('atomic batch write (V0.4 §4.6.7)', () => {
+  it('a failed write of a createRecords batch leaves storage exactly as it was', async () => {
+    const { createRecord, createRecords, stampWorkspace } = await import('../data/workspaceOps.js')
+    let ws = createEmptyWorkspace()
+    const goal = createRecord(ws, 'roadmapGoals', { title: 'Goal' })
+    ws = goal.workspace
+    const storage = createMemoryStorage({ [STORAGE_KEYS.personal]: JSON.stringify(stampWorkspace(ws)) }, { failWrites: true })
+    const service = createStorageService({ storage, eventTarget: null })
+    const before = storage.getItem(STORAGE_KEYS.personal)
+
+    const batch = createRecords(ws, [
+      { key: 'm0', collection: 'roadmapMilestones', input: { goalId: goal.record.id, title: 'M' } },
+      { collection: 'roadmapActions', parents: { milestoneId: 'm0' }, input: { title: 'A' } },
+    ])
+    expect(batch.ok).toBe(true)
+    expect(service.writeWorkspace('personal', stampWorkspace(batch.workspace)).ok).toBe(false)
+    expect(storage.getItem(STORAGE_KEYS.personal)).toBe(before)
+    expect(JSON.parse(storage.getItem(STORAGE_KEYS.personal)).roadmapMilestones).toHaveLength(0)
+  })
+})

@@ -23,6 +23,7 @@ import {
 import { contactDefaultsFromInbox } from '../../selectors/contacts.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
+import AiPromptButton from '../aiPrompt/AiPromptButton.jsx'
 import { formatTimestamp } from '../../utils/format.js'
 import AiImportFlow from '../aiImport/AiImportFlow.jsx'
 import ContactFormModal from '../contacts/ContactFormModal.jsx'
@@ -80,6 +81,7 @@ export default function InboxPage() {
       <PageHeader
         title={t('inbox.title')}
         description={t('inbox.description')}
+        actions={<AiPromptButton templateId="inboxAnalysis" collection="inboxItems" />}
       />
 
       <div ref={quickAddRef}>

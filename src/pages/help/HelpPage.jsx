@@ -15,6 +15,7 @@ const SECTIONS = [
   { id: 'knowledge-taxonomy', key: 'knowledgeTaxonomy' },
   { id: 'resource-directory', key: 'resourceDirectory' },
   { id: 'ai-import', key: 'aiImport' },
+  { id: 'ai-prompts', key: 'aiPrompt' },
   { id: 'career-roadmap', key: 'roadmap' },
   { id: 'interview-prep', key: 'interviewPrep' },
   { id: 'contacts', key: 'contacts' },
@@ -163,6 +164,26 @@ export default function HelpPage() {
               </li>
               <li>{t('help.aiImport.privacy')}</li>
               <li>{t('help.aiImport.check')}</li>
+            </ul>
+          </HelpSection>
+
+          <HelpSection id="ai-prompts">
+            <p>
+              <Rich
+                text={t('help.aiPrompt.intro')}
+                values={{
+                  planning: strong('prompts.roadmapPlanning.button'),
+                  summary: strong('prompts.coffeeChatSummary.button'),
+                  prep: strong('prompts.interviewPreparation.button'),
+                  resume: strong('prompts.resumeWriting.button'),
+                  inbox: strong('prompts.inboxAnalysis.button'),
+                }}
+              />
+            </p>
+            <ul>
+              <li>{t('help.aiPrompt.sections')}</li>
+              <li>{t('help.aiPrompt.results')}</li>
+              <li>{t('help.aiPrompt.planning')}</li>
             </ul>
           </HelpSection>
 

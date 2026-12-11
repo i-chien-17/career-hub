@@ -25,6 +25,7 @@ import taxonomy from './taxonomy.js'
 import resources from './resources.js'
 import contacts from './contacts.js'
 import interviewPrep from './interviewPrep.js'
+import aiPrompt from './aiPrompt.js'
 
 export default {
   ...core,
@@ -50,4 +51,5 @@ export default {
   ...resources,
   ...contacts,
   ...interviewPrep,
+  ...aiPrompt,
 }

@@ -27,6 +27,7 @@ import GoalProgress from './GoalProgress.jsx'
 import MoveButtons from './MoveButtons.jsx'
 import RoadmapFormModal from './RoadmapFormModal.jsx'
 import RoadmapStatusSelect from './RoadmapStatusSelect.jsx'
+import AiPromptButton from '../aiPrompt/AiPromptButton.jsx'
 import { t } from '../../i18n/index.js'
 
 const VIEWS = ['plan', 'backward']
@@ -103,6 +104,7 @@ export default function GoalDetailPage() {
         description={goal.description}
         actions={
           <>
+            <AiPromptButton templateId="roadmapPlanning" collection="roadmapGoals" recordId={goal.id} />
             <Button icon={Pencil} onClick={() => setForm({ collection: 'roadmapGoals', record: goal })}>
               {t('common.edit')}
             </Button>

@@ -1,4 +1,5 @@
-import { Building2 } from 'lucide-react'
+import { Building2, Sparkles } from 'lucide-react'
+import { useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import BulletList from '../../components/ui/BulletList.jsx'
 import DetailList from '../../components/ui/DetailList.jsx'
@@ -10,6 +11,7 @@ import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.js
 import RecordViewModal from '../../components/workspace/RecordViewModal.jsx'
 import TabSection from '../../components/workspace/TabSection.jsx'
 import { useRecordDialogs } from '../../hooks/useRecordDialogs.js'
+import PromptBuilderFlow from '../aiPrompt/PromptBuilderFlow.jsx'
 import { useSearchParamState } from '../../hooks/useSearchParamState.js'
 import { formatPeriod, mergeUnique, sortByPeriod } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
@@ -24,6 +26,7 @@ export default function InternshipsTab() {
   const { workspace } = useWorkspace()
   const [viewId, setViewId] = useSearchParamState('internship')
   const dialogs = useRecordDialogs('internships', { view: { id: viewId, setId: setViewId } })
+  const [resumeFor, setResumeFor] = useState(null) // record id while the Resume Writing prompt is open (F07)
   const rows = sortByPeriod(workspace.internships)
 
   const columns = [
@@ -93,6 +96,19 @@ export default function InternshipsTab() {
         onClose={dialogs.closeView}
         onEdit={dialogs.openEdit}
         onDelete={dialogs.openDelete}
+        extraActions={
+          viewing && (
+            <Button
+              icon={Sparkles}
+              onClick={() => {
+                setResumeFor(viewing.id)
+                dialogs.closeView()
+              }}
+            >
+              {t('prompts.resumeWriting.button')}
+            </Button>
+          )
+        }
       >
         {viewing && (
           <>
@@ -115,6 +131,9 @@ export default function InternshipsTab() {
         )}
       </RecordViewModal>
 
+      {resumeFor && (
+        <PromptBuilderFlow templateId="resumeWriting" collection="internships" recordId={resumeFor} onClose={() => setResumeFor(null)} />
+      )}
       {dialogs.formOpen && <InternshipFormModal record={dialogs.formRecord} onClose={dialogs.closeForm} />}
 
       <DeleteRecordDialog

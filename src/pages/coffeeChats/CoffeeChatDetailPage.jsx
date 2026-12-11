@@ -42,6 +42,7 @@ import CoffeeChatFormModal from './CoffeeChatFormModal.jsx'
 import FollowUpsSection from './FollowUpsSection.jsx'
 import LinkContactModal from './LinkContactModal.jsx'
 import QuestionPickerModal from './QuestionPickerModal.jsx'
+import AiPromptButton from '../aiPrompt/AiPromptButton.jsx'
 import Rich from '../../i18n/Rich.jsx'
 import { t } from '../../i18n/index.js'
 
@@ -150,6 +151,7 @@ export default function CoffeeChatDetailPage() {
         description={chat.jobTitle}
         actions={
           <>
+            <AiPromptButton templateId="coffeeChatSummary" collection="coffeeChats" recordId={chat.id} />
             <Button icon={Pencil} onClick={() => setDialog('edit')}>
               {t('common.edit')}
             </Button>

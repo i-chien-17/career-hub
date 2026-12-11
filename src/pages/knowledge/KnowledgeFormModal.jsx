@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react'
 import FormField from '../../components/ui/FormField.jsx'
 import TagInput from '../../components/ui/TagInput.jsx'
 import AiImportNotice from '../../components/workspace/AiImportNotice.jsx'
@@ -12,10 +13,11 @@ const MULTILINE = ['keyTakeaways']
 /**
  * Add / edit knowledge item (03 §3.3). Render only while open. record: existing or null.
  * importReview: { values, ignored } — opens as the AI import preview (V0.3 §3.2).
+ * defaults / note (V0.4 F07): new-record values prefilled from an AI answer, and a notice saying so.
  */
-export default function KnowledgeFormModal({ record, onClose, importReview, onSaved }) {
+export default function KnowledgeFormModal({ record, onClose, importReview, onSaved, defaults, note }) {
   const save = useSaveRecord('knowledgeItems')
-  const form = useRecordForm('knowledgeItems', record, { multiline: MULTILINE, defaults: importReview?.values })
+  const form = useRecordForm('knowledgeItems', record, { multiline: MULTILINE, defaults: importReview?.values ?? defaults })
   const { values, bind, errors, setField } = form
   const editing = Boolean(record)
 
@@ -38,6 +40,12 @@ export default function KnowledgeFormModal({ record, onClose, importReview, onSa
       onClose={onClose}
     >
       {importReview && <AiImportNotice collection="knowledgeItems" review={importReview} />}
+      {note && (
+        <p className="ai-import-origin">
+          <Sparkles size={16} aria-hidden="true" />
+          <span>{note}</span>
+        </p>
+      )}
       <fieldset className="form-section">
         <legend className="form-section-title">{t('forms.sections.basic')}</legend>
         <div className="form-grid">

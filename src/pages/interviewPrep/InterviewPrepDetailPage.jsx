@@ -21,6 +21,7 @@ import { formatDate, formatTimestamp } from '../../utils/format.js'
 import ReviewFormModal from '../experience/ReviewFormModal.jsx'
 import InterviewPrepFormModal from './InterviewPrepFormModal.jsx'
 import PrepQuestionModal from './PrepQuestionModal.jsx'
+import AiPromptButton from '../aiPrompt/AiPromptButton.jsx'
 import { t } from '../../i18n/index.js'
 
 /** One interview preparation (V0.4 FR-IP-03 … FR-IP-09, FR-IP-11). */
@@ -80,6 +81,7 @@ export default function InterviewPrepDetailPage() {
         description={prepSubtitle(workspace, prep)}
         actions={
           <>
+            <AiPromptButton templateId="interviewPreparation" collection="interviewPreparations" recordId={prep.id} />
             <Button icon={Pencil} onClick={() => setDialog('edit')}>
               {t('common.edit')}
             </Button>

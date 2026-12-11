@@ -13,6 +13,7 @@ export default {
       knowledgeTaxonomy: 'Industries, companies, and roles',
       resourceDirectory: 'Resource Directory',
       aiImport: 'AI-assisted Import',
+      aiPrompt: 'AI prompts and AI Planning',
       roadmap: 'Career Roadmap',
       interviewPrep: 'Interview preparation',
       contacts: 'Contacts',
@@ -92,6 +93,15 @@ export default {
       privacy: 'Only what you paste into the AI chat is shared with it. Leave out personal details you do not want to share.',
       check:
         'If the JSON has an unknown field value, a wrong date format, or a missing required field, the whole reply is rejected with the reason. AI can make mistakes — check deadlines, dates, and company details against the source.',
+    },
+    aiPrompt: {
+      intro:
+        'Some pages have AI buttons that write a prompt from your own records for an AI chat you already use: {planning} on a roadmap goal, {summary} on a coffee chat, {prep} on an interview preparation, {resume} on an internship or project, and {inbox} on the Career Inbox. Career Hub never sends anything itself.',
+      sections: 'Before copying, you see each data section that will be included and can untick it or open it to read exactly what it contains. Sections about other people, such as a contact’s name, start unticked. You can also edit the prompt before copying it.',
+      results:
+        'Paste the AI’s answer back. Depending on the prompt, you can turn it into a new Knowledge Article (checked in the usual form first), append it to a text field after previewing the full result, or just read and copy it. An answer is only ever added after existing text — it never replaces anything.',
+      planning:
+        'AI Planning asks for new milestones and actions as JSON. The whole reply is checked first: one problem, or more than 10 milestones, 10 actions per milestone, or 100 actions in total, rejects it. Then you can edit, delete, and reorder everything before creating it all at once. New items start as Not Started and go after the goal’s existing milestones; existing ones are never changed.',
     },
     roadmap: {
       intro: 'The {page} breaks a career goal into smaller steps.',

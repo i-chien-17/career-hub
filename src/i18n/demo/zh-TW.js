@@ -353,7 +353,7 @@ export default {
     goalEnglish: {
       title: '英文達到可應付面試的商務程度',
       description: '用英文練習個案討論與自我介紹。',
-      notes: '期中考期間暫停，下個月恢復。',
+      notes: '期中考期間暫緩，下個月恢復。',
     },
 
     // 職涯藍圖：里程碑

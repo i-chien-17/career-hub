@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyWorkspace } from './schema.js'
-import { countReferences, createRecord, deleteRecord, stampWorkspace, updateRecord } from './workspaceOps.js'
+import { countReferences, createRecord, createRecords, deleteRecord, stampWorkspace, updateRecord } from './workspaceOps.js'
 
 const T0 = new Date('2026-12-01T08:00:00.000Z')
 const T1 = new Date('2026-12-05T09:30:00.000Z')
@@ -153,5 +153,66 @@ describe('stampWorkspace', () => {
     const ws = createEmptyWorkspace()
     expect(stampWorkspace(ws, T2).lastUpdatedAt).toBe(T2.toISOString())
     expect(ws.lastUpdatedAt).toBeNull()
+  })
+})
+
+describe('createRecords (V0.4 §4.6.7: one batch, all or nothing)', () => {
+  function withGoal() {
+    let ws = createEmptyWorkspace()
+    const goal = createRecord(ws, 'roadmapGoals', { title: 'Goal', status: 'in_progress' }, { now: T0, createId })
+    ws = goal.workspace
+    const existing = createRecord(ws, 'roadmapMilestones', { goalId: goal.record.id, title: 'Existing' }, { now: T0, createId })
+    return { ws: existing.workspace, goalId: goal.record.id, existing: existing.record }
+  }
+
+  it('creates parents and children in order, linking children by key', () => {
+    const { ws, goalId, existing } = withGoal()
+    const result = createRecords(
+      ws,
+      [
+        { key: 'm0', collection: 'roadmapMilestones', input: { goalId, title: 'New 1' } },
+        { collection: 'roadmapActions', parents: { milestoneId: 'm0' }, input: { title: 'A1' } },
+        { collection: 'roadmapActions', parents: { milestoneId: 'm0' }, input: { title: 'A2' } },
+        { key: 'm1', collection: 'roadmapMilestones', input: { goalId, title: 'New 2' } },
+      ],
+      { now: T1, createId },
+    )
+    expect(result.ok).toBe(true)
+    const [m0, a1, a2, m1] = result.records
+    expect(a1.milestoneId).toBe(m0.id)
+    expect(a2.milestoneId).toBe(m0.id)
+    expect(a2.sortOrder).toBeGreaterThan(a1.sortOrder)
+    // new milestones go after the goal's existing ones
+    expect(m0.sortOrder).toBeGreaterThan(existing.sortOrder)
+    expect(m1.sortOrder).toBeGreaterThan(m0.sortOrder)
+    expect(result.workspace.roadmapMilestones).toHaveLength(3)
+    expect(result.workspace.roadmapMilestones[0]).toEqual(existing) // untouched
+    expect(m0.createdAt).toBe(T1.toISOString())
+    expect(ws.roadmapMilestones).toHaveLength(1) // input workspace not mutated
+  })
+
+  it('returns the failing index and leaves the workspace unchanged when any item is invalid', () => {
+    const { ws, goalId } = withGoal()
+    const result = createRecords(ws, [
+      { key: 'm0', collection: 'roadmapMilestones', input: { goalId, title: 'Fine' } },
+      { collection: 'roadmapActions', parents: { milestoneId: 'm0' }, input: { title: '' } },
+    ], { createId })
+    expect(result).toMatchObject({ ok: false, index: 1 })
+    expect(result.errors[0].field).toBe('title')
+    expect(result.workspace).toBeUndefined()
+    expect(ws.roadmapMilestones).toHaveLength(1)
+    expect(ws.roadmapActions).toHaveLength(0)
+  })
+
+  it('rejects a parent key that was not created earlier in the batch', () => {
+    const { ws } = withGoal()
+    const result = createRecords(ws, [{ collection: 'roadmapActions', parents: { milestoneId: 'missing' }, input: { title: 'A' } }], { createId })
+    expect(result).toMatchObject({ ok: false, index: 0 })
+    expect(result.errors[0].code).toBe('unknownParent')
+  })
+
+  it('an empty batch succeeds with nothing created', () => {
+    const { ws } = withGoal()
+    expect(createRecords(ws, [])).toEqual({ ok: true, workspace: ws, records: [] })
   })
 })

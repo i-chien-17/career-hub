@@ -157,6 +157,39 @@ export function createRecord(workspace, collection, input, { now = new Date(), c
 }
 
 /**
+ * Creates several records at once, all or nothing (V0.4 §4.6.7, D6). Every
+ * record is prepared and validated in memory, in order, on top of the ones
+ * before it (ids, timestamps, sortOrder after the existing siblings, parent
+ * ids). Nothing is returned unless all of them pass, so the caller writes the
+ * whole workspace once; there is no per-record write and no undo by deletion.
+ *
+ * items: [{ key?, collection, input, parents?: { [field]: key } }] — `parents`
+ *   fills a reference field with the id of an earlier item in the batch
+ *   (e.g. a new action under a new milestone).
+ * @returns {{ ok: true, workspace: object, records: object[] }
+ *          | { ok: false, index: number, errors: {field,message}[] }}
+ *   On failure `workspace` is not returned; the input workspace is unchanged.
+ */
+export function createRecords(workspace, items, { now = new Date(), createId = defaultCreateId } = {}) {
+  let current = workspace
+  const created = new Map()
+  const records = []
+  for (const [index, item] of items.entries()) {
+    const input = { ...item.input }
+    for (const [field, key] of Object.entries(item.parents ?? {})) {
+      if (!created.has(key)) return { ok: false, index, errors: [{ field, code: 'unknownParent', message: t('workspaceToast.recordGone') }] }
+      input[field] = created.get(key)
+    }
+    const result = createRecord(current, item.collection, input, { now, createId })
+    if (!result.ok) return { ok: false, index, errors: result.errors }
+    current = result.workspace
+    records.push(result.record)
+    if (item.key !== undefined) created.set(item.key, result.record.id)
+  }
+  return { ok: true, workspace: current, records }
+}
+
+/**
  * Applies `changes` to the record with `id`. When nothing actually changes,
  * returns the same workspace with `changed: false` and keeps updatedAt.
  * @returns {{ ok: true, workspace: object, record: object, changed: boolean }
