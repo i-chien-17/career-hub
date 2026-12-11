@@ -1,6 +1,7 @@
 import FormField from '../../components/ui/FormField.jsx'
 import TagInput from '../../components/ui/TagInput.jsx'
 import AiImportNotice from '../../components/workspace/AiImportNotice.jsx'
+import EntityPicker from '../../components/workspace/EntityPicker.jsx'
 import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { KNOWLEDGE_CATEGORIES, READ_STATUSES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
@@ -71,6 +72,28 @@ export default function KnowledgeFormModal({ record, onClose, importReview, onSa
           <FormField label={t('fields.knowledgeItems.author')} error={errors.author}>
             <input className="input" {...bind('author')} />
           </FormField>
+        </div>
+      </fieldset>
+
+      {/* V0.4 FR-KT-05–09: links to Industry, Company and Role records. */}
+      <fieldset className="form-section">
+        <legend className="form-section-title">{t('taxonomy.article.section')}</legend>
+        <div className="form-grid">
+          {[
+            ['industries', 'industryIds'],
+            ['companies', 'companyIds'],
+            ['roles', 'roleIds'],
+          ].map(([collection, field]) => (
+            <EntityPicker
+              key={field}
+              collection={collection}
+              multiple
+              label={t(`fields.knowledgeItems.${field}`)}
+              value={values[field]}
+              error={errors[field]}
+              onChange={(ids) => setField(field, ids)}
+            />
+          ))}
         </div>
       </fieldset>
 

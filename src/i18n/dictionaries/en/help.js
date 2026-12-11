@@ -10,6 +10,7 @@ export default {
       workspaces: 'Personal and Demo workspaces',
       adding: 'Adding records',
       evaluation: 'Opportunity Priority Score',
+      knowledgeTaxonomy: 'Industries, companies, and roles',
       aiImport: 'AI-assisted Import',
       roadmap: 'Career Roadmap',
       coffeeChat: 'Coffee Chat',
@@ -24,7 +25,8 @@ export default {
         "Today's priorities, upcoming deadlines, events, and coffee chats, active roadmap goals, and recent activity. Quick Add creates any record.",
       opportunities: 'Jobs, internships, and programs you track, with status, deadline, and an optional evaluation.',
       events: 'Company briefings, career fairs, company visits, and workshops, with registration deadlines.',
-      knowledge: 'Articles, industry research, and skill notes, linkable to your internships and projects.',
+      knowledge:
+        'Articles, industry research, and skill notes, linkable to your internships and projects — plus the industries, companies, and roles you are exploring.',
       experience: 'Internships, projects, reviews (lessons learned), resume versions, and your career profile.',
       inbox: 'A quick place for ideas, questions, and resources to sort out later.',
       roadmap: 'Career goals broken into milestones and actions, with progress.',
@@ -56,6 +58,15 @@ export default {
       formula: 'Score = the sum of (rating ÷ 5 × weight). All five ratings are needed; otherwise the opportunity shows “Not evaluated”.',
       weights: 'Change the weights in {settings}. A weight of 0% leaves that dimension out.',
       deadline: 'The score is shown next to the deadline, never combined with it — check both when deciding what to do first.',
+    },
+    knowledgeTaxonomy: {
+      intro: 'The {page} has four sections: Articles, Industries, Companies, and Roles. Each industry, company, and role has its own page listing everything linked to it.',
+      link: 'Link an article to industries, companies, and roles in its form. You can also create a new one there by name and fill in the details later.',
+      sameName: 'If a name is already used, Career Hub points you to the existing one. It only warns — two companies may really share a name.',
+      roles: 'Role text you typed on older articles stays as it is. On the article page, turn each one into a Role yourself, or link a Role with the same name.',
+      opportunities:
+        'An opportunity can link to a company and a role. The company and position you typed stay as written on the posting; renaming the company record does not change them.',
+      delete: 'Deleting an industry, company, or role only removes the links. Articles, opportunities, and other records are kept.',
     },
     aiImport: {
       intro:

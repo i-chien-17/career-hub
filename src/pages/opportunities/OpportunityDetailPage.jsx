@@ -1,6 +1,7 @@
 import { ArrowLeft, CalendarDays, FileSearch, MessagesSquare, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { taxonomyHref } from '../../selectors/taxonomy.js'
 import PageHeader from '../../components/layout/PageHeader.jsx'
 import Button from '../../components/ui/Button.jsx'
 import DetailList from '../../components/ui/DetailList.jsx'
@@ -123,6 +124,17 @@ export default function OpportunityDetailPage() {
           </h2>
           <DetailList
             items={[
+              // V0.4 D2: linked Company / Role records (the text above stays as written on the posting).
+              ...[
+                ['companies', 'companyId'],
+                ['roles', 'roleId'],
+              ].map(([collection, field]) => {
+                const linked = workspace[collection].find((r) => r.id === opportunity[field])
+                return {
+                  label: t(`fields.opportunities.${field}`),
+                  value: linked && <Link to={taxonomyHref(collection, linked.id)}>{linked.name}</Link>,
+                }
+              }),
               { label: t('fields.common.location'), value: opportunity.location },
               { label: t('fields.opportunities.workMode'), value: getLabel(WORK_MODES, opportunity.workMode) },
               { label: t('fields.common.source'), value: opportunity.source },

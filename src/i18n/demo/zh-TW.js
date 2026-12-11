@@ -216,6 +216,15 @@ export default {
       personalNotes: '開口前先把架構寫在紙上。',
     },
 
+    // 產業、公司、職務（V0.4）
+    indConsulting: { name: '管理顧問', description: '為企業提供策略與營運建議；以專案團隊運作。' },
+    indFintech: { name: '金融與金融科技', description: '銀行、支付與數位銀行。', notes: '比較傳統銀行與純網銀。' },
+    indSemiconductor: { name: '半導體' },
+    coHarborview: { description: '中型策略顧問公司（虛構）。' },
+    coYuheng: { name: '玉衡商業銀行', description: '個人與企業金融銀行（虛構）。' },
+    roleDataAnalyst: { name: '資料分析師', description: '把商業問題轉成資料分析與報告。', notes: '核心技能：SQL、試算表、溝通。' },
+    roleBusinessAnalyst: { name: '商業分析師', description: '以研究、分析與簡報支援專案。' },
+
     // 企業活動
     eeCareerFair: {
       title: '校園就業博覽會',

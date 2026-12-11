@@ -23,7 +23,7 @@ describe('buildDemoWorkspace', () => {
    * V0.4 collections get Demo records in their feature phase (12_V0.4_P0_Inventory §9);
    * remove each one from this list when its Demo data is added.
    */
-  const DEMO_PENDING = ['industries', 'companies', 'roles', 'resources', 'contacts', 'interviewPreparations', 'weeklyReviews']
+  const DEMO_PENDING = ['resources', 'contacts', 'interviewPreparations', 'weeklyReviews']
 
   it('has records in every collection (V0.4 collections: empty until their feature phase)', () => {
     for (const collection of COLLECTIONS) {
@@ -37,6 +37,22 @@ describe('buildDemoWorkspace', () => {
     expect(lumen.deadline).toBe(addDays(TODAY, 5))
     const later = buildDemoWorkspace({ now: NOW, today: '2027-03-01' })
     expect(later.opportunities.find((o) => o.company === 'Lumen Data Co.').deadline).toBe('2027-03-06')
+  })
+
+  it('V0.4 taxonomy: linked articles and opportunities, one role text to convert, one company to suggest', () => {
+    for (const locale of ['en', 'zh-TW']) {
+      const ws = buildDemoWorkspace({ now: NOW, today: TODAY, locale })
+      expect(ws.knowledgeItems.some((k) => k.industryIds.length && k.companyIds.length && k.roleIds.length), locale).toBe(true)
+      expect(ws.opportunities.filter((o) => o.companyId && o.roleId).length, locale).toBeGreaterThanOrEqual(2)
+      const roleNames = new Set(ws.roles.map((r) => r.name.toLowerCase()))
+      // An article role text that is a Role already, and one that is not yet (FR-KT-14).
+      const texts = ws.knowledgeItems.flatMap((k) => k.relatedRoles.map((name) => name.toLowerCase()))
+      expect(texts.some((name) => roleNames.has(name)), locale).toBe(true)
+      expect(texts.some((name) => !roleNames.has(name)), locale).toBe(true)
+      // An opportunity whose company text matches a Company it is not linked to (D2 suggestion).
+      const companyNames = new Set(ws.companies.map((c) => c.name.toLowerCase()))
+      expect(ws.opportunities.some((o) => !o.companyId && companyNames.has(o.company.toLowerCase())), locale).toBe(true)
+    }
   })
 
   it('uses the local date of `now` when no `today` is given', () => {

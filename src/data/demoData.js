@@ -15,6 +15,9 @@
  * without any Milestone, one on hold), Coffee Chats (completed with answers,
  * planned, cancelled) with built-in, custom, and chat-only questions, custom
  * questions, and favourite built-in questions. People are fictional.
+ * V0.4 additions: Industries, Companies and Roles linked to articles and
+ * opportunities — with one article role text not yet a Role (FR-KT-14) and one
+ * opportunity whose company text matches a Company but is not linked (D2).
  */
 import { getActiveLocale, translate } from '../i18n/index.js'
 import { LOCALES } from '../i18n/locales.js'
@@ -181,6 +184,8 @@ function buildTemplate({ id, day, ts }) {
         resumeVersionId: id('resumeData'),
         coverLetterNotes: 'Mention the bike-share dashboard and the club data cleanup.',
         tags: ['data', 'sql', 'priority'],
+        companyId: id('coLumen'),
+        roleId: id('roleDataAnalyst'),
       },
       {
         key: 'oppHarborview',
@@ -202,6 +207,8 @@ function buildTemplate({ id, day, ts }) {
         resumeVersionId: id('resumeConsulting'),
         coverLetterNotes: 'Linked the case competition to their retail practice.',
         tags: ['consulting'],
+        companyId: id('coHarborview'),
+        roleId: id('roleBusinessAnalyst'),
       },
       {
         key: 'oppYuheng',
@@ -511,6 +518,9 @@ function buildTemplate({ id, day, ts }) {
         relatedRoles: ['Business Analyst', 'Consultant'],
         readStatus: 'to_read',
         tags: ['consulting'],
+        industryIds: [id('indConsulting')],
+        companyIds: [id('coHarborview')],
+        roleIds: [id('roleBusinessAnalyst')],
       },
       {
         key: 'knFintech',
@@ -526,6 +536,8 @@ function buildTemplate({ id, day, ts }) {
         summary: 'Payments and digital banking dominate growth; regulation shapes entry.',
         keyTakeaways: ['Digital-only banks focus on younger users', 'Compliance roles are growing'],
         tags: ['finance'],
+        industryIds: [id('indFintech')],
+        companyIds: [id('coYuheng')],
       },
       {
         key: 'knSql',
@@ -554,6 +566,7 @@ function buildTemplate({ id, day, ts }) {
         keyTakeaways: ['Half the job is clarifying the question'],
         tags: ['data'],
         relatedInternshipIds: [id('inBrightline')],
+        roleIds: [id('roleDataAnalyst')],
       },
       {
         key: 'knInsight',
@@ -565,6 +578,50 @@ function buildTemplate({ id, day, ts }) {
         tags: ['consulting', 'interview'],
         relatedProjectIds: [id('prClubApp')],
       },
+    ],
+
+    // ---- V0.4: Knowledge Taxonomy ----
+    industries: [
+      {
+        key: 'indConsulting',
+        created: 25,
+        name: 'Management Consulting',
+        description: 'Strategy and operations advice for companies; project-based teams.',
+        tags: ['consulting'],
+      },
+      {
+        key: 'indFintech',
+        created: 12,
+        updated: 4,
+        name: 'Financial Services & Fintech',
+        description: 'Banks, payments, and digital banking.',
+        notes: 'Compare traditional banks with digital-only ones.',
+        tags: ['finance'],
+      },
+      { key: 'indSemiconductor', created: 8, name: 'Semiconductors', tags: ['sustainability'] },
+    ],
+    companies: [
+      {
+        key: 'coHarborview',
+        created: 25,
+        name: 'Harborview Consulting',
+        description: 'Mid-sized strategy consultancy (fictional).',
+        website: 'https://example.com/harborview',
+        tags: ['consulting'],
+      },
+      { key: 'coYuheng', created: 12, name: 'Yuheng Commercial Bank', description: 'Retail and corporate bank (fictional).', tags: ['finance'] },
+      { key: 'coLumen', created: 10, name: 'Lumen Data Co.', website: 'https://example.com/lumen', tags: ['data'] },
+    ],
+    roles: [
+      {
+        key: 'roleDataAnalyst',
+        created: 15,
+        name: 'Data Analyst',
+        description: 'Turns business questions into data analysis and reports.',
+        notes: 'Core skills: SQL, spreadsheets, communication.',
+        tags: ['data'],
+      },
+      { key: 'roleBusinessAnalyst', created: 25, name: 'Business Analyst', description: 'Supports projects with research, analysis, and slides.', tags: ['consulting'] },
     ],
 
     enterpriseEvents: [

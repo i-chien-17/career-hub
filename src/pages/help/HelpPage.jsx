@@ -12,6 +12,7 @@ const SECTIONS = [
   { id: 'workspaces', key: 'workspaces' },
   { id: 'adding', key: 'adding' },
   { id: 'evaluation', key: 'evaluation' },
+  { id: 'knowledge-taxonomy', key: 'knowledgeTaxonomy' },
   { id: 'ai-import', key: 'aiImport' },
   { id: 'career-roadmap', key: 'roadmap' },
   { id: 'coffee-chat', key: 'coffeeChat' },
@@ -156,6 +157,19 @@ export default function HelpPage() {
               </li>
               <li>{t('help.aiImport.privacy')}</li>
               <li>{t('help.aiImport.check')}</li>
+            </ul>
+          </HelpSection>
+
+          <HelpSection id="knowledge-taxonomy">
+            <p>
+              <Rich text={t('help.knowledgeTaxonomy.intro')} values={{ page: link('/knowledge', 'knowledge.title') }} />
+            </p>
+            <ul>
+              <li>{t('help.knowledgeTaxonomy.link')}</li>
+              <li>{t('help.knowledgeTaxonomy.sameName')}</li>
+              <li>{t('help.knowledgeTaxonomy.roles')}</li>
+              <li>{t('help.knowledgeTaxonomy.opportunities')}</li>
+              <li>{t('help.knowledgeTaxonomy.delete')}</li>
             </ul>
           </HelpSection>
 

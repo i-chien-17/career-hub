@@ -24,6 +24,8 @@ import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
 import KnowledgeFormModal from './KnowledgeFormModal.jsx'
 import LinkedTags from './LinkedTags.jsx'
+import RelatedRoleActions from './RelatedRoleActions.jsx'
+import { recordsByIds, taxonomyHref } from '../../selectors/taxonomy.js'
 import ReadStatusSelect from './ReadStatusSelect.jsx'
 import { t } from '../../i18n/index.js'
 
@@ -112,19 +114,60 @@ export default function KnowledgeDetailPage() {
           />
         </section>
 
+        {/* V0.4 FR-KT-05–07: linked Industry, Company and Role records. */}
+        <section className="card detail-section" aria-labelledby="knowledge-taxonomy">
+          <div className="section-heading-row">
+            <h2 id="knowledge-taxonomy" className="section-title">
+              {t('taxonomy.article.section')}
+            </h2>
+            <Button size="sm" icon={Pencil} onClick={() => setEditing(true)}>
+              {t('taxonomy.article.editLinks')}
+            </Button>
+          </div>
+          <DetailList
+            items={[
+              ['industries', 'industryIds'],
+              ['companies', 'companyIds'],
+              ['roles', 'roleIds'],
+            ].map(([collection, field]) => {
+              const linked = recordsByIds(workspace, collection, item[field])
+              return {
+                label: t(`fields.knowledgeItems.${field}`),
+                wide: true,
+                value: linked.length > 0 && (
+                  <ul className="tag-list" aria-label={t(`fields.knowledgeItems.${field}`)}>
+                    {linked.map((record) => (
+                      <li key={record.id}>
+                        <Link className="tag tag--link" to={taxonomyHref(collection, record.id)}>
+                          {record.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ),
+              }
+            })}
+          />
+        </section>
+
         <section className="card detail-section" aria-labelledby="knowledge-related">
           <h2 id="knowledge-related" className="section-title">
             {t('knowledge.form.related')}
           </h2>
           <DetailList
             items={[
-              { label: t('fields.knowledgeItems.relatedRoles'), param: 'role', items: item.relatedRoles },
+              { label: t('fields.knowledgeItems.relatedRoles'), param: 'role', items: item.relatedRoles, extra: <RelatedRoleActions item={item} /> },
               { label: t('fields.knowledgeItems.relatedSkills'), param: 'skill', items: item.relatedSkills },
               { label: t('fields.common.tags'), param: 'tag', items: item.tags },
-            ].map(({ label, param, items }) => ({
+            ].map(({ label, param, items, extra }) => ({
               label,
               wide: true,
-              value: items.length > 0 && <LinkedTags items={items} param={param} label={label} />,
+              value: items.length > 0 && (
+                <>
+                  <LinkedTags items={items} param={param} label={label} />
+                  {extra}
+                </>
+              ),
             }))}
           />
         </section>

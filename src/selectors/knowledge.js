@@ -3,16 +3,13 @@
  * (03 §3.3, 02 §A3).
  */
 import { KNOWLEDGE_CATEGORIES, READ_STATUSES } from '../data/schema.js'
-import { option, t } from '../i18n/index.js'
+import { option } from '../i18n/index.js'
 
 export const KNOWLEDGE_SORT_OPTIONS = [
   option('added', 'lists.sort.added'),
   option('updated', 'lists.sort.updated'),
   option('title', 'lists.sort.title'),
 ]
-
-/** Short tab label for a category quick tab (03 §3.3 wireframe). */
-export const knowledgeTabLabel = (category) => t(`lists.knowledgeTabs.${category}`)
 
 /**
  * role / skill / tag hold one exact value (case-insensitive), set by

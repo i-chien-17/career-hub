@@ -16,7 +16,6 @@ import { KNOWLEDGE_CATEGORIES, READ_STATUSES, getLabel } from '../../data/schema
 import {
   DEFAULT_KNOWLEDGE_QUERY,
   KNOWLEDGE_SORT_OPTIONS,
-  knowledgeTabLabel,
   countByCategory,
   filterKnowledge,
   hasActiveKnowledgeFilters,
@@ -27,6 +26,7 @@ import {
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatTimestamp } from '../../utils/format.js'
 import KnowledgeFormModal from './KnowledgeFormModal.jsx'
+import KnowledgeViewTabs, { KNOWLEDGE_VIEWS_ID } from './KnowledgeViewTabs.jsx'
 import LinkedTags from './LinkedTags.jsx'
 import ReadStatusSelect from './ReadStatusSelect.jsx'
 import { t } from '../../i18n/index.js'
@@ -62,7 +62,8 @@ export default function KnowledgePage() {
   const activeTab = query.category || 'all'
   const tabs = [
     { key: 'all', label: t('common.all'), count: all.length },
-    ...KNOWLEDGE_CATEGORIES.map((c) => ({ key: c.value, label: knowledgeTabLabel(c.value), count: categoryCounts[c.value] })),
+    // Full category names (V0.4): the short ones ("Industry", "Role") would repeat the Industries / Roles sections above.
+    ...KNOWLEDGE_CATEGORIES.map((c) => ({ key: c.value, label: c.label, count: categoryCounts[c.value] })),
   ]
   const valueChips = VALUE_FILTERS.filter(({ key }) => query[key])
   const filtered = hasActiveKnowledgeFilters(query)
@@ -124,6 +125,9 @@ export default function KnowledgePage() {
         }
       />
 
+      <KnowledgeViewTabs active="articles" />
+
+      <div role="tabpanel" id={`${KNOWLEDGE_VIEWS_ID}-panel`} aria-labelledby={`${KNOWLEDGE_VIEWS_ID}-tab-articles`}>
       <Tabs
         tabs={tabs}
         activeKey={activeTab}
@@ -201,6 +205,7 @@ export default function KnowledgePage() {
             )
           }
         />
+      </div>
       </div>
 
       {formRecord !== undefined && <KnowledgeFormModal record={formRecord} onClose={() => setFormRecord(undefined)} />}

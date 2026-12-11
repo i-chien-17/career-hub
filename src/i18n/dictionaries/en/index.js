@@ -21,6 +21,7 @@ import settings from './settings.js'
 import coffeeChat from './coffeeChat.js'
 import roadmap from './roadmap.js'
 import aiImport from './aiImport.js'
+import taxonomy from './taxonomy.js'
 
 export default {
   ...core,
@@ -42,4 +43,5 @@ export default {
   ...coffeeChat,
   ...roadmap,
   ...aiImport,
+  ...taxonomy,
 }

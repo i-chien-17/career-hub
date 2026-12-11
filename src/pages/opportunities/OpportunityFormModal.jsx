@@ -5,6 +5,8 @@ import Button from '../../components/ui/Button.jsx'
 import FormField from '../../components/ui/FormField.jsx'
 import TagInput from '../../components/ui/TagInput.jsx'
 import AiImportNotice from '../../components/workspace/AiImportNotice.jsx'
+import EntityPicker from '../../components/workspace/EntityPicker.jsx'
+import { suggestEntityFor } from '../../selectors/taxonomy.js'
 import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
 import { OPPORTUNITY_CATEGORIES, OPPORTUNITY_STATUSES, WORK_MODES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
@@ -102,6 +104,39 @@ export default function OpportunityFormModal({ record, onClose, startAt, importR
             <FormField label={t('fields.opportunities.deadline')} error={errors.deadline}>
               <input className="input" type="date" {...bind('deadline')} />
             </FormField>
+          </div>
+        </fieldset>
+
+        {/* V0.4 D2: optional links next to the company / position text, which stays as written on the posting. */}
+        <fieldset className="form-section">
+          <legend className="form-section-title">{t('taxonomy.opportunity.section')}</legend>
+          <p className="form-hint">{t('taxonomy.opportunity.hint')}</p>
+          <div className="form-grid">
+            {[
+              ['companies', 'companyId', values.company],
+              ['roles', 'roleId', values.position],
+            ].map(([collection, field, text]) => {
+              const suggestion = suggestEntityFor(workspace, collection, text, values[field])
+              return (
+                <div key={field} className="entity-link-field">
+                  <EntityPicker
+                    collection={collection}
+                    label={t(`fields.opportunities.${field}`)}
+                    value={values[field]}
+                    error={errors[field]}
+                    onChange={(id) => setField(field, id)}
+                  />
+                  {suggestion && (
+                    <p className="entity-suggestion" role="status">
+                      <span>{t('taxonomy.opportunity.suggest', { noun: t(`records.noun.${collection}`), name: suggestion.name })}</span>
+                      <Button size="sm" onClick={() => setField(field, suggestion.id)}>
+                        {t('taxonomy.opportunity.linkIt')}
+                      </Button>
+                    </p>
+                  )}
+                </div>
+              )
+            })}
           </div>
         </fieldset>
 

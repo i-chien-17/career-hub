@@ -2418,3 +2418,70 @@ ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--sp
 }
 
 .ai-import-origin svg { flex-shrink: 0; margin-top: 2px; }
+
+/* ---------- V0.4 F01: Knowledge Taxonomy ---------- */
+.text-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+button.tag--link { font: inherit; font-size: var(--font-size-xs); }
+
+.entity-picker { min-width: 0; }
+.entity-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.entity-picker-row > .select,
+.entity-picker-row > .input { flex: 1 1 12rem; min-width: 0; }
+.entity-picker-chips { margin-bottom: var(--space-2); }
+.entity-picker-create {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+.entity-picker-same { display: grid; gap: var(--space-2); }
+.entity-picker-same .form-hint { margin: 0; }
+
+.entity-link-field { display: grid; gap: var(--space-2); min-width: 0; }
+.entity-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.role-actions { margin-top: var(--space-3); }
+.role-actions .form-hint { margin: 0 0 var(--space-2); }
+.role-actions ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.role-actions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.taxonomy-link-group + .taxonomy-link-group { margin-top: var(--space-4); }
+.subsection-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-md, 1rem);
+  font-weight: 600;
+}
