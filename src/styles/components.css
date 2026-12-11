@@ -2334,10 +2334,11 @@ ul.calendar-legend li { display: inline-flex; align-items: center; gap: var(--sp
 
 /* ---------- V0.3 AI-assisted Import ---------- */
 
-/* Space below the type choices (before "2.") and below Generate Prompt (before "3."),
-   matching the gap between sections in record forms. */
+/* Space below the type choices (before "2."), below Generate Prompt (before "3.")
+   and below Copy Prompt (before "4."), matching the gap between sections in record forms. */
 .ai-import .form-section > .btn { margin-top: var(--space-3); }
-.ai-import .form-grid + .btn { margin-bottom: var(--space-5); }
+.ai-import .form-grid + .btn,
+.ai-import .form-field + .btn { margin-bottom: var(--space-5); }
 
 .ai-import-types {
   display: grid;
