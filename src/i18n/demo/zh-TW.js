@@ -24,6 +24,7 @@ export default {
     web: '網頁',
     interview: '面試',
     networking: '人脈',
+    daily: '每日',
   },
 
   records: {
@@ -224,6 +225,18 @@ export default {
     coYuheng: { name: '玉衡商業銀行', description: '個人與企業金融銀行（虛構）。' },
     roleDataAnalyst: { name: '資料分析師', description: '把商業問題轉成資料分析與報告。', notes: '核心技能：SQL、試算表、溝通。' },
     roleBusinessAnalyst: { name: '商業分析師', description: '以研究、分析與簡報支援專案。' },
+
+    // 資源目錄（V0.4）
+    resJobBoard: { name: '校園求職平台', description: '大學職涯中心彙整的實習與新鮮人職缺。' },
+    resSqlCourse: {
+      name: '分析師的SQL課',
+      description: '免費線上課程：JOIN、彙總與視窗函數。',
+      notes: 'Lumen面試前先完成視窗函數單元。',
+    },
+    resChartGuide: { name: '圖表風格指南', description: '不同比較情境該用哪種圖表。' },
+    resConsultingPodcast: { name: '顧問業內行話Podcast', description: '顧問分享入行頭幾年的工作經驗。' },
+    resFintechReport: { name: '數位銀行市場報告', description: '純網銀與支付產業的年度概覽。' },
+    resHarborviewSite: { name: 'Harborview Consulting觀點文章', description: '公司發表的文章；可用來準備關於其業務的面試問題。' },
 
     // 企業活動
     eeCareerFair: {

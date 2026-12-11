@@ -2485,3 +2485,8 @@ button.tag--link { font: inherit; font-size: var(--font-size-xs); }
   font-size: var(--font-size-md, 1rem);
   font-weight: 600;
 }
+
+/* ---------- V0.4 F02: Resource Directory ---------- */
+.resource-url {
+  overflow-wrap: anywhere;
+}

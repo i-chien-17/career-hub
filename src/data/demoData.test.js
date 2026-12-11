@@ -4,7 +4,8 @@ import { setActiveLocale } from '../i18n/index.js'
 import { LOCALES } from '../i18n/locales.js'
 import { buildDemoWorkspace, listDemoRecordKeys } from './demoData.js'
 import { isEvaluationComplete } from './evaluation.js'
-import { COLLECTIONS, TERMINAL_STATUSES } from './schema.js'
+import { COLLECTIONS, RESOURCE_CATEGORIES, TERMINAL_STATUSES } from './schema.js'
+import { normalizeUrl } from '../selectors/resources.js'
 import { validateWorkspace } from './validators.js'
 
 const NOW = new Date(2026, 11, 8, 10, 0) // local 2026-12-08 10:00
@@ -23,7 +24,7 @@ describe('buildDemoWorkspace', () => {
    * V0.4 collections get Demo records in their feature phase (12_V0.4_P0_Inventory §9);
    * remove each one from this list when its Demo data is added.
    */
-  const DEMO_PENDING = ['resources', 'contacts', 'interviewPreparations', 'weeklyReviews']
+  const DEMO_PENDING = ['contacts', 'interviewPreparations', 'weeklyReviews']
 
   it('has records in every collection (V0.4 collections: empty until their feature phase)', () => {
     for (const collection of COLLECTIONS) {
@@ -52,6 +53,18 @@ describe('buildDemoWorkspace', () => {
       // An opportunity whose company text matches a Company it is not linked to (D2 suggestion).
       const companyNames = new Set(ws.companies.map((c) => c.name.toLowerCase()))
       expect(ws.opportunities.some((o) => !o.companyId && companyNames.has(o.company.toLowerCase())), locale).toBe(true)
+    }
+  })
+
+  it('V0.4 resources: every category, linked to industries, companies, and roles, no duplicate URLs', () => {
+    for (const locale of ['en', 'zh-TW']) {
+      const ws = buildDemoWorkspace({ now: NOW, today: TODAY, locale })
+      expect(new Set(ws.resources.map((r) => r.category)), locale).toEqual(new Set(RESOURCE_CATEGORIES.map((c) => c.value)))
+      for (const field of ['industryIds', 'companyIds', 'roleIds']) {
+        expect(ws.resources.some((r) => r[field].length > 0), `${locale} ${field}`).toBe(true)
+      }
+      expect(ws.resources.every((r) => r.url.startsWith('https://example.com/')), locale).toBe(true)
+      expect(new Set(ws.resources.map((r) => normalizeUrl(r.url))).size, locale).toBe(ws.resources.length)
     }
   })
 

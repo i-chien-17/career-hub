@@ -83,6 +83,7 @@ describe('dictionaries', () => {
       opportunities: '職涯機會',
       events: '企業活動',
       knowledge: '知識庫',
+      resources: '資源目錄',
       experience: '經歷中心',
       coffeeChats: 'Coffee Chat',
       inbox: '職涯收集箱',

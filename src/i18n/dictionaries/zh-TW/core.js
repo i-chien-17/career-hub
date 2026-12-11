@@ -24,6 +24,7 @@ export default {
       opportunities: '職涯機會',
       events: '企業活動',
       knowledge: '知識庫',
+      resources: '資源目錄',
       experience: '經歷中心',
       coffeeChats: 'Coffee Chat',
       inbox: '職涯收集箱',
@@ -37,6 +38,7 @@ export default {
   pageTitles: {
     opportunityDetails: '職涯機會詳情',
     knowledgeDetails: '知識詳情',
+    resourceDetails: '資源詳情',
     eventDetails: '活動詳情',
     goalDetails: '目標詳情',
     coffeeChatDetails: 'Coffee Chat詳情',

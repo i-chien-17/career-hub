@@ -55,8 +55,7 @@ export default {
     tagsFor: 'Tags for {name}',
     showWithTag: 'Show items with tag {tag}',
     sameName: 'Another {noun} is already named “{name}”.',
-    sameNamePrefix: 'Another {noun} already uses this name:',
-    sameNameSuffix: '. You can still save.',
+    sameNameHint: 'Another {noun} already uses this name: {link}. You can still save.',
     picker: {
       selected: 'Selected {label}',
       remove: 'Remove {name}',

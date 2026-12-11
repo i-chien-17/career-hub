@@ -22,6 +22,7 @@ import coffeeChat from './coffeeChat.js'
 import roadmap from './roadmap.js'
 import aiImport from './aiImport.js'
 import taxonomy from './taxonomy.js'
+import resources from './resources.js'
 
 export default {
   ...core,
@@ -44,4 +45,5 @@ export default {
   ...roadmap,
   ...aiImport,
   ...taxonomy,
+  ...resources,
 }

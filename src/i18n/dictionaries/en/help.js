@@ -11,6 +11,7 @@ export default {
       adding: 'Adding records',
       evaluation: 'Opportunity Priority Score',
       knowledgeTaxonomy: 'Industries, companies, and roles',
+      resourceDirectory: 'Resource Directory',
       aiImport: 'AI-assisted Import',
       roadmap: 'Career Roadmap',
       coffeeChat: 'Coffee Chat',
@@ -27,6 +28,7 @@ export default {
       events: 'Company briefings, career fairs, company visits, and workshops, with registration deadlines.',
       knowledge:
         'Articles, industry research, and skill notes, linkable to your internships and projects — plus the industries, companies, and roles you are exploring.',
+      resources: 'Job boards, courses, tools, and research sites you use, by category, linked to industries, companies, and roles.',
       experience: 'Internships, projects, reviews (lessons learned), resume versions, and your career profile.',
       inbox: 'A quick place for ideas, questions, and resources to sort out later.',
       roadmap: 'Career goals broken into milestones and actions, with progress.',
@@ -67,6 +69,13 @@ export default {
       opportunities:
         'An opportunity can link to a company and a role. The company and position you typed stay as written on the posting; renaming the company record does not change them.',
       delete: 'Deleting an industry, company, or role only removes the links. Articles, opportunities, and other records are kept.',
+    },
+    resourceDirectory: {
+      intro:
+        'The {page} keeps the websites you return to: job platforms, courses, technical references, career insights, and industry or company research. Links open in a new tab.',
+      find: 'Browse by category, search by name, URL, or notes, or show only the resources linked to an industry, company, or role.',
+      duplicate: 'If a URL is already saved (ignoring http/https, "www.", and a trailing slash), Career Hub points you to the existing resource. It only warns; you can still save.',
+      delete: 'Deleting an industry, company, or role only removes it from the resources linked to it. The resources are kept.',
     },
     aiImport: {
       intro:

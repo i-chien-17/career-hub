@@ -24,6 +24,7 @@ export default {
       opportunities: 'Opportunities',
       events: 'Enterprise Events',
       knowledge: 'Knowledge Library',
+      resources: 'Resource Directory',
       experience: 'Experience Hub',
       coffeeChats: 'Coffee Chat',
       inbox: 'Career Inbox',
@@ -37,6 +38,7 @@ export default {
   pageTitles: {
     opportunityDetails: 'Opportunity Details',
     knowledgeDetails: 'Knowledge Details',
+    resourceDetails: 'Resource Details',
     eventDetails: 'Event Details',
     goalDetails: 'Goal Details',
     coffeeChatDetails: 'Coffee Chat Details',

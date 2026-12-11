@@ -13,6 +13,7 @@ const SECTIONS = [
   { id: 'adding', key: 'adding' },
   { id: 'evaluation', key: 'evaluation' },
   { id: 'knowledge-taxonomy', key: 'knowledgeTaxonomy' },
+  { id: 'resource-directory', key: 'resourceDirectory' },
   { id: 'ai-import', key: 'aiImport' },
   { id: 'career-roadmap', key: 'roadmap' },
   { id: 'coffee-chat', key: 'coffeeChat' },
@@ -27,6 +28,7 @@ const MODULES = [
   { to: '/opportunities', key: 'opportunities' },
   { to: '/events', key: 'events' },
   { to: '/knowledge', key: 'knowledge' },
+  { to: '/resources', key: 'resources' },
   { to: '/experience', key: 'experience' },
   { to: '/coffee-chats', key: 'coffeeChats' },
   { to: '/inbox', key: 'inbox' },
@@ -170,6 +172,17 @@ export default function HelpPage() {
               <li>{t('help.knowledgeTaxonomy.roles')}</li>
               <li>{t('help.knowledgeTaxonomy.opportunities')}</li>
               <li>{t('help.knowledgeTaxonomy.delete')}</li>
+            </ul>
+          </HelpSection>
+
+          <HelpSection id="resource-directory">
+            <p>
+              <Rich text={t('help.resourceDirectory.intro')} values={{ page: link('/resources', 'resources.title') }} />
+            </p>
+            <ul>
+              <li>{t('help.resourceDirectory.find')}</li>
+              <li>{t('help.resourceDirectory.duplicate')}</li>
+              <li>{t('help.resourceDirectory.delete')}</li>
             </ul>
           </HelpSection>
 

@@ -9,6 +9,7 @@ describe('navigation config', () => {
       'Opportunities',
       'Enterprise Events',
       'Knowledge Library',
+      'Resource Directory',
       'Experience Hub',
       'Coffee Chat',
       'Career Inbox',
@@ -22,7 +23,7 @@ describe('navigation config', () => {
     expect(groupNavItems().map(({ group, items }) => [group?.label ?? null, items.map((item) => item.label)])).toEqual([
       [null, ['Dashboard']],
       ['Job Search', ['Opportunities', 'Enterprise Events']],
-      ['Growth', ['Knowledge Library', 'Experience Hub', 'Coffee Chat']],
+      ['Growth', ['Knowledge Library', 'Resource Directory', 'Experience Hub', 'Coffee Chat']],
       ['Planning', ['Career Inbox', 'Career Roadmap', 'Career Calendar']],
     ])
   })
@@ -41,6 +42,9 @@ describe('getPageTitle', () => {
     ['/opportunities', 'Opportunities'],
     ['/opportunities/', 'Opportunities'],
     ['/knowledge', 'Knowledge Library'],
+    ['/knowledge/industries', 'Knowledge Library'],
+    ['/knowledge/roles/', 'Knowledge Library'],
+    ['/resources', 'Resource Directory'],
     ['/experience', 'Experience Hub'],
     ['/coffee-chats', 'Coffee Chat'],
     ['/calendar', 'Career Calendar'],
@@ -56,6 +60,10 @@ describe('getPageTitle', () => {
   it('returns detail titles for supported detail routes', () => {
     expect(getPageTitle('/opportunities/123')).toBe('Opportunity Details')
     expect(getPageTitle('/knowledge/abc')).toBe('Knowledge Details')
+    expect(getPageTitle('/knowledge/industries/i1')).toBe('Industry Details')
+    expect(getPageTitle('/knowledge/companies/c1')).toBe('Company Details')
+    expect(getPageTitle('/knowledge/roles/r1')).toBe('Role Details')
+    expect(getPageTitle('/resources/r1')).toBe('Resource Details')
     expect(getPageTitle('/events/e1')).toBe('Event Details')
     expect(getPageTitle('/roadmap/g1')).toBe('Goal Details')
     expect(getPageTitle('/coffee-chats/c1')).toBe('Coffee Chat Details')
@@ -67,6 +75,9 @@ describe('getPageTitle', () => {
     expect(getPageTitle('/inbox/123')).toBe(notFoundTitle())
     expect(getPageTitle('/help/evaluation')).toBe(notFoundTitle())
     expect(getPageTitle('/opportunities/1/extra')).toBe(notFoundTitle())
+    expect(getPageTitle('/knowledge/abc/extra')).toBe(notFoundTitle())
+    expect(getPageTitle('/knowledge/roles/r1/extra')).toBe(notFoundTitle())
+    expect(getPageTitle('/resources/r1/extra')).toBe(notFoundTitle())
   })
 })
 
@@ -78,7 +89,7 @@ describe('navigation in Traditional Chinese', () => {
     expect(groupNavItems().map(({ group, items }) => [group?.label ?? null, items.map((item) => item.label)])).toEqual([
       [null, ['總覽']],
       ['求職', ['職涯機會', '企業活動']],
-      ['成長', ['知識庫', '經歷中心', 'Coffee Chat']],
+      ['成長', ['知識庫', '資源目錄', '經歷中心', 'Coffee Chat']],
       ['規劃', ['職涯收集箱', '職涯藍圖', '職涯行事曆']],
     ])
     expect(SETTINGS_NAV_ITEM.label).toBe('設定')
@@ -86,8 +97,10 @@ describe('navigation in Traditional Chinese', () => {
     expect(getPageTitle('/opportunities/x')).toBe('職涯機會詳情')
     expect(getPageTitle('/roadmap/x')).toBe('目標詳情')
     expect(getPageTitle('/coffee-chats/x')).toBe('Coffee Chat詳情')
+    expect(getPageTitle('/resources/x')).toBe('資源詳情')
+    expect(getPageTitle('/knowledge/companies/x')).toBe('公司詳情')
     expect(getPageTitle('/nope')).toBe('找不到頁面')
     // Keys and paths do not depend on the language.
-    expect(MAIN_NAV_ITEMS.map((item) => item.path)).toEqual(['/', '/opportunities', '/events', '/knowledge', '/experience', '/coffee-chats', '/inbox', '/roadmap', '/calendar'])
+    expect(MAIN_NAV_ITEMS.map((item) => item.path)).toEqual(['/', '/opportunities', '/events', '/knowledge', '/resources', '/experience', '/coffee-chats', '/inbox', '/roadmap', '/calendar'])
   })
 })

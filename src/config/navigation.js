@@ -27,6 +27,8 @@ export const MAIN_NAV_ITEMS = [
   navItem('opportunities', '/opportunities', 'jobSearch'),
   navItem('events', '/events', 'jobSearch'),
   navItem('knowledge', '/knowledge', 'growth'),
+  // V0.4 P3: placed next to the Knowledge Library until the sidebar is regrouped in P8 (§6).
+  navItem('resources', '/resources', 'growth'),
   navItem('experience', '/experience', 'growth'),
   navItem('coffeeChats', '/coffee-chats', 'growth'),
   navItem('inbox', '/inbox', 'planning'),
@@ -57,9 +59,19 @@ export const notFoundTitle = () => t('pageTitles.notFound')
 const DETAIL_TITLE_KEYS = {
   opportunities: 'pageTitles.opportunityDetails',
   knowledge: 'pageTitles.knowledgeDetails',
+  resources: 'pageTitles.resourceDetails',
   events: 'pageTitles.eventDetails',
   roadmap: 'pageTitles.goalDetails',
   'coffee-chats': 'pageTitles.coffeeChatDetails',
+}
+
+/** Sections inside a module: /knowledge/industries is a list, /knowledge/industries/:id its detail page (V0.4 F01). */
+const SUBSECTION_DETAIL_TITLE_KEYS = {
+  knowledge: {
+    industries: 'taxonomy.industries.detailTitle',
+    companies: 'taxonomy.companies.detailTitle',
+    roles: 'taxonomy.roles.detailTitle',
+  },
 }
 
 /**
@@ -79,6 +91,13 @@ export function getPageTitle(pathname) {
   if (!item) return notFoundTitle()
 
   if (id === undefined) return item.label
+
+  const subsection = SUBSECTION_DETAIL_TITLE_KEYS[section]?.[id]
+  if (subsection) {
+    if (rest.length === 0) return item.label
+    return rest.length === 1 ? t(subsection) : notFoundTitle()
+  }
+
   if (rest.length === 0 && DETAIL_TITLE_KEYS[section]) return t(DETAIL_TITLE_KEYS[section])
 
   return notFoundTitle()

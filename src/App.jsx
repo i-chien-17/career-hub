@@ -20,6 +20,8 @@ const KnowledgeDetailPage = lazy(() => import('./pages/knowledge/KnowledgeDetail
 const KnowledgePage = lazy(() => import('./pages/knowledge/KnowledgePage.jsx'))
 const TaxonomyPage = lazy(() => import('./pages/knowledge/TaxonomyPage.jsx'))
 const TaxonomyDetailPage = lazy(() => import('./pages/knowledge/TaxonomyDetailPage.jsx'))
+const ResourcesPage = lazy(() => import('./pages/resources/ResourcesPage.jsx'))
+const ResourceDetailPage = lazy(() => import('./pages/resources/ResourceDetailPage.jsx'))
 const OpportunitiesPage = lazy(() => import('./pages/opportunities/OpportunitiesPage.jsx'))
 const GoalDetailPage = lazy(() => import('./pages/roadmap/GoalDetailPage.jsx'))
 const RoadmapPage = lazy(() => import('./pages/roadmap/RoadmapPage.jsx'))
@@ -40,6 +42,8 @@ export default function App() {
         <Route path="opportunities/:id" element={<OpportunityDetailPage />} />
         <Route path="knowledge" element={<KnowledgePage />} />
         <Route path="knowledge/:id" element={<KnowledgeDetailPage />} />
+        <Route path="resources" element={<ResourcesPage />} />
+        <Route path="resources/:id" element={<ResourceDetailPage />} />
         {/* V0.4 F01: Industries, Companies, Roles inside the Knowledge Library (static segments win over :id). */}
         {['industries', 'companies', 'roles'].map((collection) => [
           <Route key={collection} path={`knowledge/${collection}`} element={<TaxonomyPage key={collection} collection={collection} />} />,

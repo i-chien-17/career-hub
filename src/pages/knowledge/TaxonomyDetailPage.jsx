@@ -8,6 +8,7 @@ import EmptyState from '../../components/ui/EmptyState.jsx'
 import ExternalLink from '../../components/ui/ExternalLink.jsx'
 import TagList from '../../components/ui/TagList.jsx'
 import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.jsx'
+import { resourceHref } from '../../selectors/resources.js'
 import { reverseLinks, taxonomyListHref } from '../../selectors/taxonomy.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatDate, formatTimestamp } from '../../utils/format.js'
@@ -16,8 +17,8 @@ import { t } from '../../i18n/index.js'
 
 /**
  * How a record that links to an entity is shown in its reverse-link list.
- * href: null for record types whose pages arrive in later phases (contacts,
- * resources); they are listed by name only until then.
+ * href: null for record types whose pages arrive in later phases (contacts);
+ * they are listed by name only until then.
  */
 const LINKED = {
   knowledgeItems: { label: (r) => r.title, href: (r) => `/knowledge/${r.id}` },
@@ -28,7 +29,7 @@ const LINKED = {
     meta: (r) => formatDate(r.meetingDate),
     href: (r) => `/coffee-chats/${r.id}`,
   },
-  resources: { label: (r) => r.name, href: () => null },
+  resources: { label: (r) => r.name, href: (r) => resourceHref(r.id) },
 }
 
 /** Industry, Company or Role details with every record linking to it (V0.4 FR-KT-13). */

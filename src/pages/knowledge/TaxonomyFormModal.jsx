@@ -6,6 +6,7 @@ import { useRecordForm } from '../../hooks/useRecordForm.js'
 import { useSaveRecord } from '../../hooks/useSaveRecord.js'
 import { findSameName, taxonomyHref } from '../../selectors/taxonomy.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
+import Rich from '../../i18n/Rich.jsx'
 import { t } from '../../i18n/index.js'
 
 /**
@@ -50,11 +51,16 @@ export default function TaxonomyFormModal({ collection, record, defaults, note, 
           hint={
             sameName.length > 0 ? (
               <span role="status">
-                {t('taxonomy.sameNamePrefix', { noun })}{' '}
-                <Link to={taxonomyHref(collection, sameName[0].id)} target="_blank" rel="noopener">
-                  {sameName[0].name}
-                </Link>
-                {t('taxonomy.sameNameSuffix')}
+                <Rich
+                  text={t('taxonomy.sameNameHint', { noun })}
+                  values={{
+                    link: (
+                      <Link to={taxonomyHref(collection, sameName[0].id)} target="_blank" rel="noopener">
+                        {sameName[0].name}
+                      </Link>
+                    ),
+                  }}
+                />
               </span>
             ) : undefined
           }

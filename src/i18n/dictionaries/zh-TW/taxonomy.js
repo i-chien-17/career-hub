@@ -55,8 +55,7 @@ export default {
     tagsFor: '{name}的標籤',
     showWithTag: '顯示標籤為{tag}的項目',
     sameName: '已有名為「{name}」的{noun}。',
-    sameNamePrefix: '已有同名的{noun}：',
-    sameNameSuffix: '。仍可儲存。',
+    sameNameHint: '已有同名的{noun}：{link}。仍可儲存。',
     picker: {
       selected: '已選擇的{label}',
       remove: '移除{name}',
