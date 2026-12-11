@@ -628,6 +628,7 @@
 
 .modal-footer {
   display: flex;
+  flex-wrap: wrap; /* V0.4 P8: footers with several actions wrap on phones */
   justify-content: flex-end;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-6);
@@ -2697,3 +2698,15 @@ button.tag--link { font: inherit; font-size: var(--font-size-xs); }
 .plan-action { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .plan-action .plan-item-title { font-size: var(--font-size-sm); }
 .plan-review-summary { margin-right: auto; font-size: var(--font-size-sm); }
+
+/* ---- V0.4 F09: Developer Feedback ---- */
+.feedback-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.settings-section > .settings-action-text + .settings-action-text { margin-top: var(--space-2); }
+
+/* ---- V0.4 F08: Markdown export ---- */
+.markdown-preview {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--font-size-sm);
+  background: var(--color-bg);
+  white-space: pre-wrap;
+}

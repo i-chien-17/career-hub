@@ -15,9 +15,10 @@ export default {
     openNavigation: 'Open navigation',
     closeNavigation: 'Close navigation',
     groups: {
-      jobSearch: 'Job Search',
-      growth: 'Growth',
-      planning: 'Planning',
+      discover: 'Discover',
+      connect: 'Connect',
+      develop: 'Develop',
+      organize: 'Organize',
     },
     items: {
       dashboard: 'Dashboard',

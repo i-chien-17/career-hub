@@ -94,7 +94,7 @@ describe('dictionaries', () => {
       settings: '設定',
       help: '使用說明',
     })
-    expect(zhTW.nav.groups).toEqual({ jobSearch: '求職', growth: '成長', planning: '規劃' })
+    expect(zhTW.nav.groups).toEqual({ discover: '探索', connect: '人脈', develop: '發展', organize: '整理' })
   })
 })
 

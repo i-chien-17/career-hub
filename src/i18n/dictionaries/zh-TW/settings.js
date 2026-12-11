@@ -25,6 +25,17 @@ export default {
     weeklyReviews: '週回顧',
   },
 
+  /** V0.4 F09：回報問題與建議（使用說明與設定）。 */
+  feedback: {
+    title: '回報問題與建議',
+    text: '發現錯誤、想要新功能或有其他意見嗎？這會在新分頁開啟外部表單（Google表單），送出的內容會傳送給開發者，不會儲存在Career Hub中，也與你的職涯收集箱無關。請在表單中選擇類型：錯誤回報、功能建議或一般意見。',
+    privacy: '系統不會自動附加任何資料。如有需要，可以複製版本資訊後自行貼到表單。',
+    open: '開啟回報表單',
+    copyVersion: '複製版本資訊',
+    versionCopied: '已複製版本資訊。',
+    versionCopyFailed: '無法自動複製。版本資訊：{text}',
+  },
+
   settings: {
     description: '資料管理、工作區、評估權重與儲存資訊。',
     never: '從未',

@@ -1,9 +1,11 @@
-import { BookOpenText, Download, HardDrive, Lightbulb, RotateCcw, ShieldCheck } from 'lucide-react'
+import { BookOpenText, Download, HardDrive, Lightbulb, MessageSquareWarning, RotateCcw, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
 import Button from '../../components/ui/Button.jsx'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx'
+import FeedbackActions from '../../components/feedback/FeedbackActions.jsx'
+import { feedbackFormUrl } from '../../config/feedback.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { downloadTextFile } from '../../utils/download.js'
@@ -95,6 +97,19 @@ export default function SettingsPage() {
             </div>
           </div>
         </section>
+
+        {/* V0.4 F09: shown only when a form address is configured (FR-DF-04/05). */}
+        {feedbackFormUrl() && (
+          <section className="card settings-section" aria-labelledby="settings-feedback">
+            <h2 id="settings-feedback" className="section-title">
+              <MessageSquareWarning size={18} aria-hidden="true" />
+              {t('feedback.title')}
+            </h2>
+            <p className="settings-action-text">{t('feedback.text')}</p>
+            <p className="settings-action-text">{t('feedback.privacy')}</p>
+            <FeedbackActions />
+          </section>
+        )}
 
         <section className="card settings-section" aria-labelledby="settings-data">
           <h2 id="settings-data" className="section-title">

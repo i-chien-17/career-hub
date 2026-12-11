@@ -15,9 +15,10 @@ export default {
     openNavigation: '開啟導覽選單',
     closeNavigation: '關閉導覽選單',
     groups: {
-      jobSearch: '求職',
-      growth: '成長',
-      planning: '規劃',
+      discover: '探索',
+      connect: '人脈',
+      develop: '發展',
+      organize: '整理',
     },
     items: {
       dashboard: '總覽',

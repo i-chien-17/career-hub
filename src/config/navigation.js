@@ -1,6 +1,6 @@
 /**
  * Navigation and page-title configuration (pure data + functions, no React).
- * Order follows 03_UI_Spec §2.1, regrouped in V0.2 (04 §9.2 D18).
+ * Order follows 03_UI_Spec §2.1; groups by task since V0.4 (11 §6, Q13 option A).
  * Labels are read from the i18n dictionary (nav.items.<key>, nav.groups.<key>)
  * in the active language each time they are accessed.
  */
@@ -24,24 +24,21 @@ const navGroup = (key) => ({
 
 export const MAIN_NAV_ITEMS = [
   navItem('dashboard', '/'),
-  navItem('opportunities', '/opportunities', 'jobSearch'),
-  // V0.4 P5: next to Opportunities until the sidebar is regrouped in P8 (§6: Develop).
-  navItem('interviewPrep', '/interview-prep', 'jobSearch'),
-  navItem('events', '/events', 'jobSearch'),
-  navItem('knowledge', '/knowledge', 'growth'),
-  // V0.4 P3: placed next to the Knowledge Library until the sidebar is regrouped in P8 (§6).
-  navItem('resources', '/resources', 'growth'),
-  navItem('experience', '/experience', 'growth'),
-  // V0.4 P4: next to Coffee Chat until the sidebar is regrouped in P8 (§6: Connect).
-  navItem('contacts', '/contacts', 'growth'),
-  navItem('coffeeChats', '/coffee-chats', 'growth'),
-  navItem('inbox', '/inbox', 'planning'),
-  navItem('roadmap', '/roadmap', 'planning'),
-  navItem('calendar', '/calendar', 'planning'),
+  navItem('opportunities', '/opportunities', 'discover'),
+  navItem('events', '/events', 'discover'),
+  navItem('knowledge', '/knowledge', 'discover'),
+  navItem('resources', '/resources', 'discover'),
+  navItem('contacts', '/contacts', 'connect'),
+  navItem('coffeeChats', '/coffee-chats', 'connect'),
+  navItem('experience', '/experience', 'develop'),
+  navItem('roadmap', '/roadmap', 'develop'),
+  navItem('interviewPrep', '/interview-prep', 'develop'),
+  navItem('inbox', '/inbox', 'organize'),
+  navItem('calendar', '/calendar', 'organize'),
 ]
 
-/** Sidebar sections (V0.2 D18). Items without a group (Dashboard) come first, unheaded. */
-export const NAV_GROUPS = [navGroup('jobSearch'), navGroup('growth'), navGroup('planning')]
+/** Sidebar sections (V0.4 §6). Items without a group (Dashboard) come first, unheaded. */
+export const NAV_GROUPS = [navGroup('discover'), navGroup('connect'), navGroup('develop'), navGroup('organize')]
 
 /** [{ group: null | { key, label }, items }] in display order. */
 export function groupNavItems(items = MAIN_NAV_ITEMS) {

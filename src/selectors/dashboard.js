@@ -6,6 +6,7 @@ import { STATUS_GROUPS } from '../data/schema.js'
 import { addDays, compareDateStrings } from '../utils/date.js'
 import { buildWorkspaceCalendarItems, compareItems, deriveDeadlineItems, deriveRegistrationItems } from './calendar.js'
 import { goalProgress, sortGoals } from './roadmap.js'
+import { weekRange, weekStartOf } from './weeklyReviews.js'
 
 export const UPCOMING_WINDOW_DAYS = 14
 const LIST_SIZE = 5
@@ -165,6 +166,62 @@ export function getUpcomingCoffeeChats(coffeeChats, today) {
         String(a.createdAt).localeCompare(String(b.createdAt)),
     )
     .slice(0, LIST_SIZE)
+}
+
+/**
+ * Upcoming Interview Preparation (V0.4 §6): preparations not yet completed.
+ * A preparation has no date of its own (Q14), so the date is the next
+ * upcoming "interview" calendar event of the same opportunity, if any.
+ * Dated first (soonest first), then undated by last update. At most 5.
+ * @returns {{ total: number, items: { prep, interviewDate: string | null }[] }}
+ */
+export function getUpcomingInterviewPreps(workspace, today) {
+  const nextInterview = new Map()
+  for (const event of workspace.calendarEvents ?? []) {
+    if (event.type !== 'interview' || event.status !== 'upcoming' || !event.relatedOpportunityId) continue
+    if (compareDateStrings(event.startDate, today) < 0) continue
+    const current = nextInterview.get(event.relatedOpportunityId)
+    if (!current || compareDateStrings(event.startDate, current) < 0) nextInterview.set(event.relatedOpportunityId, event.startDate)
+  }
+  const open = (workspace.interviewPreparations ?? []).filter((prep) => prep.status !== 'completed')
+  const items = open
+    .map((prep) => ({ prep, interviewDate: (prep.opportunityId && nextInterview.get(prep.opportunityId)) || null }))
+    .sort(
+      (a, b) =>
+        Number(!a.interviewDate) - Number(!b.interviewDate) ||
+        (a.interviewDate && b.interviewDate ? compareDateStrings(a.interviewDate, b.interviewDate) : 0) ||
+        String(b.prep.updatedAt).localeCompare(String(a.prep.updatedAt)),
+    )
+  return { total: open.length, items: items.slice(0, LIST_SIZE) }
+}
+
+/**
+ * This Week's Actions (V0.4 §6): Roadmap actions that are not completed or
+ * on hold, and are blocked or due by the end of this week (Monday–Sunday,
+ * as in weekly reviews) — so overdue ones are included. Overdue first, then
+ * due this week, then blocked without a date in this week; by due date. At most 5.
+ * @returns {{ total: number, items: { action, goal, group: 'overdue' | 'week' | 'blocked' }[] }}
+ */
+export function getWeekActions(workspace, today) {
+  const { end } = weekRange(weekStartOf(today))
+  const milestones = new Map((workspace.roadmapMilestones ?? []).map((m) => [m.id, m]))
+  const goals = new Map((workspace.roadmapGoals ?? []).map((g) => [g.id, g]))
+  const rank = { overdue: 0, week: 1, blocked: 2 }
+  const items = (workspace.roadmapActions ?? [])
+    .filter((action) => action.status !== 'completed' && action.status !== 'on_hold')
+    .map((action) => {
+      const due = action.dueDate
+      const group = due && compareDateStrings(due, today) < 0 ? 'overdue' : due && compareDateStrings(due, end) <= 0 ? 'week' : action.status === 'blocked' ? 'blocked' : null
+      return { action, goal: goals.get(milestones.get(action.milestoneId)?.goalId) ?? null, group }
+    })
+    .filter((item) => item.group)
+    .sort(
+      (a, b) =>
+        rank[a.group] - rank[b.group] ||
+        (a.action.dueDate && b.action.dueDate ? compareDateStrings(a.action.dueDate, b.action.dueDate) : Number(!a.action.dueDate) - Number(!b.action.dueDate)) ||
+        a.action.title.localeCompare(b.action.title),
+    )
+  return { total: items.length, items: items.slice(0, LIST_SIZE) }
 }
 
 export const DASHBOARD_LIST_SIZE = LIST_SIZE

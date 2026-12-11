@@ -27,6 +27,7 @@ import LinkedTags from './LinkedTags.jsx'
 import RelatedRoleActions from './RelatedRoleActions.jsx'
 import { recordsByIds, taxonomyHref } from '../../selectors/taxonomy.js'
 import ReadStatusSelect from './ReadStatusSelect.jsx'
+import MarkdownExportButton from '../markdownExport/MarkdownExportButton.jsx'
 import { t } from '../../i18n/index.js'
 
 export default function KnowledgeDetailPage() {
@@ -73,6 +74,7 @@ export default function KnowledgeDetailPage() {
         description={byline || undefined}
         actions={
           <>
+            <MarkdownExportButton collection="knowledgeItems" record={item} />
             <Button icon={Pencil} onClick={() => setEditing(true)}>
               {t('common.edit')}
             </Button>

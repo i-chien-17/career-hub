@@ -26,6 +26,7 @@ import resources from './resources.js'
 import contacts from './contacts.js'
 import interviewPrep from './interviewPrep.js'
 import aiPrompt from './aiPrompt.js'
+import markdownExport from './markdownExport.js'
 
 export default {
   ...core,
@@ -52,4 +53,5 @@ export default {
   ...contacts,
   ...interviewPrep,
   ...aiPrompt,
+  ...markdownExport,
 }

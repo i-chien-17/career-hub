@@ -78,20 +78,21 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: var(--space-4) var(--space-3);
+  padding: var(--space-3);
   overflow-y: auto;
 }
 
+/* V0.4 §6: compact spacing so 4 groups / 11 items fit a 720px-high window. */
 .sidebar-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
 }
 
-.sidebar-group + .sidebar-group { margin-top: var(--space-4); }
+.sidebar-group + .sidebar-group { margin-top: var(--space-3); }
 
 .sidebar-group-label {
   margin: 0 0 var(--space-1);
@@ -106,7 +107,7 @@
 
 .sidebar-list--bottom {
   margin-top: auto;
-  padding-top: var(--space-4);
+  padding-top: var(--space-3);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -114,7 +115,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 10px var(--space-3);
+  padding: 6px var(--space-3);
   border-radius: var(--radius-md);
   color: var(--color-sidebar-text);
   font-size: var(--font-size-sm);
@@ -140,8 +141,8 @@
   content: '';
   position: absolute;
   left: 0;
-  top: 8px;
-  bottom: 8px;
+  top: 6px;
+  bottom: 6px;
   width: 3px;
   border-radius: 3px;
   background: var(--color-accent);

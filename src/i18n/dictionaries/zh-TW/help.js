@@ -20,12 +20,15 @@ export default {
       coffeeChat: 'Coffee Chat',
       calendarAndEvents: '行事曆行程與企業活動',
       calendarExport: '匯出到你的行事曆（.ics）',
+      feedback: '回報問題與建議',
+      markdownExport: '將單筆紀錄匯出為Markdown',
       backup: '備份與儲存空間限制',
     },
     about:
       'Career Hub把你的職涯規劃集中在一處：正在考慮的職涯機會、學到的知識、你的經歷與履歷，以及重要的日期。這是個人工具，不需要帳號，資料只存放在這個瀏覽器。',
+    sidebar: '側邊欄依任務分組：探索、人脈、發展、整理。使用說明與回報表單可從設定進入。',
     modules: {
-      dashboard: '今天的優先事項、即將到來的截止日、活動與Coffee Chat、進行中的職涯目標，以及最近的動態。快速新增可建立任何紀錄。',
+      dashboard: '今天的優先事項、即將到來的截止日、活動與Coffee Chat、進行中的面試準備、本週行動、進行中的職涯目標，以及最近的動態。快速新增可建立任何紀錄。',
       opportunities: '你追蹤的工作、實習與計畫，包含狀態、截止日，以及可選填的評估。',
       interviewPrep: '為每場面試整理研究、練習題目與回答草稿，以及準備清單。',
       events: '企業說明會、就業博覽會、企業參訪與工作坊，並可記錄報名截止日。',
@@ -37,7 +40,7 @@ export default {
       contacts: '你認識的人，以及與每個人的Coffee Chat。',
       coffeeChats: '雙語題庫與Coffee Chat會談紀錄：題目、筆記、重點收穫、心得與後續行動。',
       calendar: '以月曆檢視所有有日期的項目（包含Coffee Chat），並可匯出為.ics檔案。',
-      settings: '語言、備份、工作區、評估權重，以及這些提示。',
+      settings: '語言、備份、工作區、評估權重、這些提示，以及回報表單。',
     },
     workspaces: {
       personal: '{name}存放你自己的資料。只有個人工作區會被匯出與匯入為備份。',
@@ -152,6 +155,12 @@ export default {
       oneTime: '這個檔案是一次性的複本，不是即時訂閱。在Career Hub中修改資料後，請重新匯出。',
       timeZone: '時間依你輸入的當地時間匯出，不做時區轉換。',
       reimport: '重新匯入時會更新還是重複新增項目，取決於你使用的行事曆App。',
+    },
+    markdownExport: {
+      intro: '知識文章、實習、專案與Coffee Chat可在其頁面或檢視視窗中使用{name}，匯出為Markdown（.md）檔。',
+      preview: '一定會先顯示預覽，且只能在預覽畫面中複製或下載。預覽就是匯出的完整內容：Career Hub不會修改、刪減或遮蔽你的文字。',
+      scope: '只包含該筆紀錄本身的欄位，不包含關聯紀錄；面試心得、聯絡人與職涯機會不提供此匯出。若要備份所有資料，請使用設定中的備份功能。',
+      thirdParty: 'Coffee Chat可能包含他人的個人資訊。預覽畫面會提醒你在複製或下載前先檢查；若有不想分享的內容，請先編輯該筆Coffee Chat。',
     },
     backup: {
       local: '所有資料都存放在這個瀏覽器的LocalStorage中。不會傳送到伺服器，也不會在裝置之間同步。',

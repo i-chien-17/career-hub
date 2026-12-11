@@ -20,13 +20,16 @@ export default {
       coffeeChat: 'Coffee Chat',
       calendarAndEvents: 'Calendar events and enterprise events',
       calendarExport: 'Exporting to your calendar (.ics)',
+      markdownExport: 'Exporting one record as Markdown',
       backup: 'Backups and storage limits',
+      feedback: 'Report a problem or suggestion',
     },
     about:
       'Career Hub keeps your career planning in one place: the opportunities you are considering, what you learn, your experience and resumes, and the dates that matter. It is a personal tool — there is no account, and your data stays in this browser.',
+    sidebar: 'The sidebar groups the sections by task: Discover, Connect, Develop, and Organize. Help & Guide and the feedback form are reached from Settings.',
     modules: {
       dashboard:
-        "Today's priorities, upcoming deadlines, events, and coffee chats, active roadmap goals, and recent activity. Quick Add creates any record.",
+        "Today's priorities, upcoming deadlines, events, and coffee chats, interview preparation in progress, this week's roadmap actions, active goals, and recent activity. Quick Add creates any record.",
       opportunities: 'Jobs, internships, and programs you track, with status, deadline, and an optional evaluation.',
       interviewPrep: 'Research, practice questions with answer drafts, and a checklist for each interview.',
       events: 'Company briefings, career fairs, company visits, and workshops, with registration deadlines.',
@@ -39,7 +42,7 @@ export default {
       contacts: 'The people you meet, with the coffee chats linked to each of them.',
       coffeeChats: 'A bilingual question bank and records of your coffee chats: questions, notes, takeaways, reflections, and follow-ups.',
       calendar: 'A month view of everything with a date, including coffee chats. It can be exported as an .ics file.',
-      settings: 'Language, backups, workspaces, evaluation weights, and these tips.',
+      settings: 'Language, backups, workspaces, evaluation weights, these tips, and the feedback form.',
     },
     workspaces: {
       personal: '{name} holds your own data. Only Personal is exported and imported as a backup.',
@@ -169,6 +172,12 @@ export default {
       oneTime: 'The file is a one-time copy, not a live subscription. After changing something in Career Hub, export again.',
       timeZone: 'Times use your local time zone as entered, without time-zone conversion.',
       reimport: 'Whether re-importing updates or duplicates items depends on your calendar app.',
+    },
+    markdownExport: {
+      intro: 'A knowledge article, an internship, a project, or a coffee chat can be exported as a Markdown (.md) file with {name} on its page or in its view.',
+      preview: 'You always see a preview first, and copying or downloading is only possible there. The preview is exactly what you get: Career Hub does not change, shorten, or hide your text.',
+      scope: 'Only the record’s own fields are included — not its linked records, and not reviews, contacts, or opportunities, which cannot be exported this way. For a full copy of your data, use the backup in Settings.',
+      thirdParty: 'A coffee chat may contain other people’s personal information. Its preview reminds you to check it before copying or downloading; edit the coffee chat first to leave something out.',
     },
     backup: {
       local: "All data is stored in this browser's LocalStorage. Nothing is sent to a server, and nothing syncs between devices.",

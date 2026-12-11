@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen, Briefcase, CalendarClock, CalendarDays, Coffee, Gauge, Inbox, Milestone, Plus, Send } from 'lucide-react'
+import { AlertTriangle, BookOpen, Briefcase, CalendarClock, CalendarDays, ClipboardList, Coffee, Gauge, Inbox, ListChecks, Milestone, Plus, Send } from 'lucide-react'
 import { Suspense, lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
@@ -12,6 +12,7 @@ import {
   ENTERPRISE_EVENT_TYPES,
   EVENT_TYPES,
   INBOX_TYPES,
+  INTERVIEW_PREP_STATUSES,
   KNOWLEDGE_CATEGORIES,
   MEETING_TYPES,
   OPPORTUNITY_STATUSES,
@@ -31,6 +32,8 @@ import {
   getUpcomingCoffeeChats,
   getUpcomingDeadlines,
   getUpcomingEvents,
+  getUpcomingInterviewPreps,
+  getWeekActions,
 } from '../../selectors/dashboard.js'
 import { chatTitle } from '../../selectors/coffeeChats.js'
 import { formatItemTime } from '../../selectors/calendar.js'
@@ -120,6 +123,8 @@ export default function DashboardPage() {
   const inbox = getInboxSummary(workspace.inboxItems)
   const roadmap = getRoadmapSummary(workspace)
   const coffeeChats = getUpcomingCoffeeChats(workspace.coffeeChats, today)
+  const preps = getUpcomingInterviewPreps(workspace, today)
+  const weekActions = getWeekActions(workspace, today)
 
   const AddForm = adding ? (FORMS[adding] ?? null) : null
   const addButton = (kind, label) => (
@@ -332,6 +337,85 @@ export default function DashboardPage() {
               action={
                 <Link className="btn btn--secondary btn--sm" to="/coffee-chats">
                   {t('dashboard.goToCoffeeChats')}
+                </Link>
+              }
+            />
+          }
+        />
+
+        {/* V0.4 §6: two cards, after coffee chats and before goals. */}
+        <DashboardList
+          title={t('dashboard.upcomingPreps')}
+          headerExtra={
+            preps.total > 0 && (
+              <span className="dashboard-count dashboard-count--neutral">
+                {preps.total}
+                <span className="visually-hidden"> {t('dashboard.prepsCountHidden')}</span>
+              </span>
+            )
+          }
+          viewAllTo="/interview-prep"
+          viewAllLabel={t('dashboard.openPreps')}
+          rows={preps.items.map(({ prep, interviewDate }) => ({
+            key: prep.id,
+            to: `/interview-prep/${prep.id}`,
+            primary: prep.title,
+            secondary: [
+              [prep.company, prep.position].filter(Boolean).join(' · '),
+              interviewDate ? t('dashboard.prepInterviewOn', { date: formatShortDate(interviewDate) }) : t('dashboard.prepNoInterview'),
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            aside: <StatusBadge label={getLabel(INTERVIEW_PREP_STATUSES, prep.status)} tone={STATUS_TONES.interviewPrep[prep.status]} />,
+          }))}
+          empty={
+            <EmptyState
+              compact
+              icon={ClipboardList}
+              title={t('dashboard.noPrepsTitle')}
+              description={t('dashboard.noPrepsText')}
+              action={
+                <Link className="btn btn--secondary btn--sm" to="/interview-prep">
+                  {t('dashboard.goToPreps')}
+                </Link>
+              }
+            />
+          }
+        />
+
+        <DashboardList
+          title={t('dashboard.weekActions')}
+          headerExtra={
+            weekActions.total > 0 && (
+              <span className="dashboard-count dashboard-count--neutral">
+                {weekActions.total}
+                <span className="visually-hidden"> {t('dashboard.weekActionsCountHidden')}</span>
+              </span>
+            )
+          }
+          viewAllTo="/roadmap"
+          viewAllLabel={t('dashboard.openRoadmap')}
+          rows={weekActions.items.map(({ action, goal, group }) => ({
+            key: action.id,
+            to: goal ? `/roadmap/${goal.id}` : '/roadmap',
+            primary: action.title,
+            secondary: [goal?.title, action.dueDate ? t('roadmap.dueOn', { date: formatShortDate(action.dueDate) }) : null].filter(Boolean).join(' · '),
+            aside:
+              group === 'overdue' ? (
+                <StatusBadge label={t('dashboard.overdueBadge')} tone="danger" />
+              ) : action.status === 'blocked' ? (
+                <StatusBadge label={t('enums.roadmapStatus.blocked')} tone="warning" />
+              ) : null,
+          }))}
+          empty={
+            <EmptyState
+              compact
+              icon={ListChecks}
+              title={t('dashboard.noWeekActionsTitle')}
+              description={t('dashboard.noWeekActionsText')}
+              action={
+                <Link className="btn btn--secondary btn--sm" to="/roadmap">
+                  {t('dashboard.goToRoadmap')}
                 </Link>
               }
             />

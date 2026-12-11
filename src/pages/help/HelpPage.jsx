@@ -1,6 +1,9 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
+import FeedbackActions from '../../components/feedback/FeedbackActions.jsx'
+import { feedbackFormUrl } from '../../config/feedback.js'
+import { MAIN_NAV_ITEMS, SETTINGS_NAV_ITEM } from '../../config/navigation.js'
 import { DEFAULT_EVALUATION_WEIGHTS, EVALUATION_DIMENSIONS } from '../../data/schema.js'
 import { t } from '../../i18n/index.js'
 import Rich from '../../i18n/Rich.jsx'
@@ -22,25 +25,16 @@ const SECTIONS = [
   { id: 'coffee-chat', key: 'coffeeChat' },
   { id: 'calendar-and-events', key: 'calendarAndEvents' },
   { id: 'calendar-export', key: 'calendarExport' },
+  { id: 'markdown-export', key: 'markdownExport' },
   { id: 'backup', key: 'backup' },
+  // V0.4 F09: only when a feedback form address is configured.
+  { id: 'feedback', key: 'feedback' },
 ]
 
-/** Module name comes from the navigation labels; the description from help.modules.<key>. */
-const MODULES = [
-  { to: '/', key: 'dashboard' },
-  { to: '/opportunities', key: 'opportunities' },
-  { to: '/interview-prep', key: 'interviewPrep' },
-  { to: '/events', key: 'events' },
-  { to: '/knowledge', key: 'knowledge' },
-  { to: '/resources', key: 'resources' },
-  { to: '/experience', key: 'experience' },
-  { to: '/contacts', key: 'contacts' },
-  { to: '/coffee-chats', key: 'coffeeChats' },
-  { to: '/inbox', key: 'inbox' },
-  { to: '/roadmap', key: 'roadmap' },
-  { to: '/calendar', key: 'calendar' },
-  { to: '/settings', key: 'settings' },
-]
+const visibleSections = () => SECTIONS.filter((section) => section.id !== 'feedback' || feedbackFormUrl())
+
+/** In sidebar order. Module name comes from the navigation labels; the description from help.modules.<key>. */
+const MODULES = [...MAIN_NAV_ITEMS, SETTINGS_NAV_ITEM].map((item) => ({ to: item.path, key: item.key }))
 
 const strong = (key) => <strong>{t(key)}</strong>
 const link = (to, key) => <Link to={to}>{t(key)}</Link>
@@ -65,7 +59,7 @@ export default function HelpPage() {
             {t('help.onThisPage')}
           </h2>
           <ol>
-            {SECTIONS.map((section) => (
+            {visibleSections().map((section) => (
               <li key={section.id}>
                 <Link to={{ hash: section.id }}>{t(`help.sections.${section.key}`)}</Link>
               </li>
@@ -79,6 +73,7 @@ export default function HelpPage() {
           </HelpSection>
 
           <HelpSection id="sections">
+            <p>{t('help.sidebar')}</p>
             <dl className="help-modules">
               {MODULES.map((module) => (
                 <div key={module.to}>
@@ -306,6 +301,17 @@ export default function HelpPage() {
             </ul>
           </HelpSection>
 
+          <HelpSection id="markdown-export">
+            <p>
+              <Rich text={t('help.markdownExport.intro')} values={{ name: strong('markdownExport.open') }} />
+            </p>
+            <ul>
+              <li>{t('help.markdownExport.preview')}</li>
+              <li>{t('help.markdownExport.scope')}</li>
+              <li>{t('help.markdownExport.thirdParty')}</li>
+            </ul>
+          </HelpSection>
+
           <HelpSection id="backup">
             <ul>
               <li>{t('help.backup.local')}</li>
@@ -316,6 +322,14 @@ export default function HelpPage() {
               <li>{t('help.backup.limit')}</li>
             </ul>
           </HelpSection>
+
+          {feedbackFormUrl() && (
+            <HelpSection id="feedback">
+              <p>{t('feedback.text')}</p>
+              <p>{t('feedback.privacy')}</p>
+              <FeedbackActions />
+            </HelpSection>
+          )}
         </div>
       </div>
     </>

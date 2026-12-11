@@ -3,31 +3,33 @@ import { setActiveLocale } from '../i18n/index.js'
 import { MAIN_NAV_ITEMS, NAV_GROUPS, SETTINGS_NAV_ITEM, getPageTitle, groupNavItems, notFoundTitle } from './navigation.js'
 
 describe('navigation config', () => {
-  it('lists main navigation in the order defined by D18', () => {
+  it('lists main navigation in the order defined by V0.4 §6', () => {
     expect(MAIN_NAV_ITEMS.map((item) => item.label)).toEqual([
       'Dashboard',
       'Opportunities',
-      'Interview Prep',
       'Enterprise Events',
       'Knowledge Library',
       'Resource Directory',
-      'Experience Hub',
       'Contacts',
       'Coffee Chat',
-      'Career Inbox',
+      'Experience Hub',
       'Career Roadmap',
+      'Interview Prep',
+      'Career Inbox',
       'Career Calendar',
     ])
     expect(SETTINGS_NAV_ITEM.path).toBe('/settings')
   })
 
-  it('groups the sidebar: Dashboard first, then Job Search, Growth, Planning', () => {
+  it('groups the sidebar: Dashboard first, then Discover, Connect, Develop, Organize (11 items)', () => {
     expect(groupNavItems().map(({ group, items }) => [group?.label ?? null, items.map((item) => item.label)])).toEqual([
       [null, ['Dashboard']],
-      ['Job Search', ['Opportunities', 'Interview Prep', 'Enterprise Events']],
-      ['Growth', ['Knowledge Library', 'Resource Directory', 'Experience Hub', 'Contacts', 'Coffee Chat']],
-      ['Planning', ['Career Inbox', 'Career Roadmap', 'Career Calendar']],
+      ['Discover', ['Opportunities', 'Enterprise Events', 'Knowledge Library', 'Resource Directory']],
+      ['Connect', ['Contacts', 'Coffee Chat']],
+      ['Develop', ['Experience Hub', 'Career Roadmap', 'Interview Prep']],
+      ['Organize', ['Career Inbox', 'Career Calendar']],
     ])
+    expect(MAIN_NAV_ITEMS.filter((item) => item.group)).toHaveLength(11)
   })
 
   it('puts every item in a known group or none', () => {
@@ -94,9 +96,10 @@ describe('navigation in Traditional Chinese', () => {
     setActiveLocale('zh-TW')
     expect(groupNavItems().map(({ group, items }) => [group?.label ?? null, items.map((item) => item.label)])).toEqual([
       [null, ['總覽']],
-      ['求職', ['職涯機會', '面試準備', '企業活動']],
-      ['成長', ['知識庫', '資源目錄', '經歷中心', '聯絡人', 'Coffee Chat']],
-      ['規劃', ['職涯收集箱', '職涯藍圖', '職涯行事曆']],
+      ['探索', ['職涯機會', '企業活動', '知識庫', '資源目錄']],
+      ['人脈', ['聯絡人', 'Coffee Chat']],
+      ['發展', ['經歷中心', '職涯藍圖', '面試準備']],
+      ['整理', ['職涯收集箱', '職涯行事曆']],
     ])
     expect(SETTINGS_NAV_ITEM.label).toBe('設定')
     expect(getPageTitle('/help')).toBe('使用說明')
@@ -109,6 +112,6 @@ describe('navigation in Traditional Chinese', () => {
     expect(getPageTitle('/knowledge/companies/x')).toBe('公司詳情')
     expect(getPageTitle('/nope')).toBe('找不到頁面')
     // Keys and paths do not depend on the language.
-    expect(MAIN_NAV_ITEMS.map((item) => item.path)).toEqual(['/', '/opportunities', '/interview-prep', '/events', '/knowledge', '/resources', '/experience', '/contacts', '/coffee-chats', '/inbox', '/roadmap', '/calendar'])
+    expect(MAIN_NAV_ITEMS.map((item) => item.path)).toEqual(['/', '/opportunities', '/events', '/knowledge', '/resources', '/contacts', '/coffee-chats', '/experience', '/roadmap', '/interview-prep', '/inbox', '/calendar'])
   })
 })

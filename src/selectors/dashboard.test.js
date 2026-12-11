@@ -11,6 +11,8 @@ import {
   getUpcomingCoffeeChats,
   getUpcomingDeadlines,
   getUpcomingEvents,
+  getUpcomingInterviewPreps,
+  getWeekActions,
 } from './dashboard.js'
 
 const TODAY = '2026-12-08'
@@ -288,5 +290,87 @@ describe('getUpcomingCoffeeChats (V0.3 §4.2)', () => {
 
   it('handles a workspace without chats', () => {
     expect(getUpcomingCoffeeChats(undefined, TODAY)).toEqual([])
+  })
+})
+
+describe('getUpcomingInterviewPreps (V0.4 §6)', () => {
+  const prep = (id, overrides) => ({ id, title: `Prep ${id}`, status: 'preparing', opportunityId: null, updatedAt: ts(1), ...overrides })
+  it('lists unfinished preparations, dated by the next upcoming interview event of the opportunity', () => {
+    const ws = {
+      ...createEmptyWorkspace(),
+      interviewPreparations: [
+        prep('a', { opportunityId: 'o1', updatedAt: ts(2) }),
+        prep('b', { opportunityId: 'o2', status: 'ready' }),
+        prep('c', { updatedAt: ts(5) }),
+        prep('d', { status: 'completed', opportunityId: 'o1' }),
+        prep('e', { opportunityId: 'o3', updatedAt: ts(3) }),
+      ],
+      calendarEvents: [
+        ev('1', { type: 'interview', relatedOpportunityId: 'o1', startDate: '2026-12-20' }),
+        ev('2', { type: 'interview', relatedOpportunityId: 'o1', startDate: '2026-12-15' }),
+        ev('3', { type: 'interview', relatedOpportunityId: 'o2', startDate: '2026-12-10' }),
+        ev('4', { type: 'interview', relatedOpportunityId: 'o3', startDate: '2026-12-01' }), // past
+        ev('5', { type: 'interview', relatedOpportunityId: 'o3', startDate: '2026-12-09', status: 'cancelled' }),
+        ev('6', { type: 'deadline', relatedOpportunityId: 'o3', startDate: '2026-12-09' }),
+      ],
+    }
+    const result = getUpcomingInterviewPreps(ws, TODAY)
+    expect(result.total).toBe(4)
+    expect(result.items.map((item) => [item.prep.id, item.interviewDate])).toEqual([
+      ['b', '2026-12-10'],
+      ['a', '2026-12-15'],
+      ['c', null],
+      ['e', null],
+    ])
+  })
+
+  it('shows at most 5', () => {
+    const ws = { ...createEmptyWorkspace(), interviewPreparations: Array.from({ length: 7 }, (_, i) => prep(`p${i}`)) }
+    expect(getUpcomingInterviewPreps(ws, TODAY)).toMatchObject({ total: 7 })
+    expect(getUpcomingInterviewPreps(ws, TODAY).items).toHaveLength(5)
+  })
+})
+
+describe('getWeekActions (V0.4 §6)', () => {
+  // TODAY 2026-12-08 is a Tuesday: the week is 2026-12-07 – 2026-12-13.
+  const action = (id, overrides) => ({ id, title: `Action ${id}`, milestoneId: 'm1', status: 'not_started', dueDate: null, ...overrides })
+  const ws = (actions) => ({
+    ...createEmptyWorkspace(),
+    roadmapGoals: [{ id: 'g1', title: 'Goal' }],
+    roadmapMilestones: [{ id: 'm1', goalId: 'g1', title: 'M' }],
+    roadmapActions: actions,
+  })
+
+  it('includes overdue, due this week (through Sunday), and blocked; excludes completed, on hold, and later', () => {
+    const result = getWeekActions(
+      ws([
+        action('late', { dueDate: '2026-12-01', status: 'in_progress' }),
+        action('mon', { dueDate: '2026-12-07' }),
+        action('sun', { dueDate: '2026-12-13' }),
+        action('next', { dueDate: '2026-12-14' }),
+        action('blockedLater', { dueDate: '2026-12-30', status: 'blocked' }),
+        action('blockedNoDate', { status: 'blocked' }),
+        action('done', { dueDate: '2026-12-09', status: 'completed' }),
+        action('held', { dueDate: '2026-12-09', status: 'on_hold' }),
+        action('noDate'),
+      ]),
+      TODAY,
+    )
+    expect(result.items.map((item) => [item.action.id, item.group])).toEqual([
+      ['late', 'overdue'],
+      ['mon', 'overdue'],
+      ['sun', 'week'],
+      ['blockedLater', 'blocked'],
+      ['blockedNoDate', 'blocked'],
+    ])
+    expect(result.total).toBe(5)
+    expect(result.items[0].goal.title).toBe('Goal')
+  })
+
+  it('treats today as due this week, not overdue, and shows at most 5', () => {
+    const result = getWeekActions(ws(Array.from({ length: 6 }, (_, i) => action(`t${i}`, { dueDate: TODAY }))), TODAY)
+    expect(result.total).toBe(6)
+    expect(result.items).toHaveLength(5)
+    expect(result.items.every((item) => item.group === 'week')).toBe(true)
   })
 })

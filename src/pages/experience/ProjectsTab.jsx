@@ -1,4 +1,4 @@
-import { FolderKanban, Sparkles } from 'lucide-react'
+import { FolderKanban, FileDown, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import DetailList from '../../components/ui/DetailList.jsx'
@@ -12,6 +12,7 @@ import RecordViewModal from '../../components/workspace/RecordViewModal.jsx'
 import TabSection from '../../components/workspace/TabSection.jsx'
 import { useRecordDialogs } from '../../hooks/useRecordDialogs.js'
 import PromptBuilderFlow from '../aiPrompt/PromptBuilderFlow.jsx'
+import MarkdownExportModal from '../markdownExport/MarkdownExportModal.jsx'
 import { useSearchParamState } from '../../hooks/useSearchParamState.js'
 import { formatPeriod, sortByPeriod } from '../../selectors/experience.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
@@ -40,6 +41,8 @@ export default function ProjectsTab() {
   const [viewId, setViewId] = useSearchParamState('project')
   const dialogs = useRecordDialogs('projects', { view: { id: viewId, setId: setViewId } })
   const [resumeFor, setResumeFor] = useState(null) // record id while the Resume Writing prompt is open (F07)
+  const [exportFor, setExportFor] = useState(null) // record id while the Markdown export is open (F08)
+  const exporting = exportFor ? (workspace.projects.find((r) => r.id === exportFor) ?? null) : null
   const rows = sortByPeriod(workspace.projects)
 
   const columns = [
@@ -103,6 +106,16 @@ export default function ProjectsTab() {
         onDelete={dialogs.openDelete}
         extraActions={
           viewing && (
+            <>
+            <Button
+              icon={FileDown}
+              onClick={() => {
+                setExportFor(viewing.id)
+                dialogs.closeView()
+              }}
+            >
+              {t('markdownExport.open')}
+            </Button>
             <Button
               icon={Sparkles}
               onClick={() => {
@@ -112,6 +125,7 @@ export default function ProjectsTab() {
             >
               {t('prompts.resumeWriting.button')}
             </Button>
+            </>
           )
         }
       >
@@ -137,6 +151,7 @@ export default function ProjectsTab() {
         )}
       </RecordViewModal>
 
+      {exporting && <MarkdownExportModal collection="projects" record={exporting} onClose={() => setExportFor(null)} />}
       {resumeFor && (
         <PromptBuilderFlow templateId="resumeWriting" collection="projects" recordId={resumeFor} onClose={() => setResumeFor(null)} />
       )}

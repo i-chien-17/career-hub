@@ -25,6 +25,17 @@ export default {
     weeklyReviews: 'Weekly reviews',
   },
 
+  /** V0.4 F09: Developer Feedback (Help and Settings). */
+  feedback: {
+    title: 'Report a Problem or Suggestion',
+    text: 'Found a bug, want a feature, or have other feedback? This opens an external form (Google Forms) in a new tab. What you submit there goes to the developer: it is not saved in Career Hub and is separate from your Career Inbox. Choose the type in the form: bug report, feature request, or general feedback.',
+    privacy: 'Nothing is attached automatically. If it helps, copy the version information and paste it into the form yourself.',
+    open: 'Open Feedback Form',
+    copyVersion: 'Copy Version Info',
+    versionCopied: 'Version information copied.',
+    versionCopyFailed: 'Could not copy automatically. Version information: {text}',
+  },
+
   settings: {
     description: 'Data management, workspaces, evaluation weights, and storage information.',
     never: 'Never',
