@@ -231,6 +231,19 @@ export default {
     ctMeiLin: { name: '林美', jobTitle: '資深顧問', notes: '透過校友網絡認識。願意幫忙做模擬個案面試。' },
     ctAlexChen: { name: '陳立安', jobTitle: '數據分析主管', notes: '在校園就業博覽會短暫交談；建議投遞後再聯繫。' },
 
+    // 週回顧（V0.4）
+    wrLastWeek: {
+      accomplishments: '完成Harborview的Coffee Chat並寄出感謝信。清理共享單車騎乘資料。',
+      unfinished: '個案的需求圖表。',
+      blockers: '期中報告占用了兩個晚上。',
+      nextFocus: '完成圖表並草擬個案摘要；練習一題市場規模估算。',
+    },
+    wrTwoWeeksAgo: {
+      accomplishments: '完成SQL視窗函數課程。',
+      nextFocus: '準備Harborview會談的題目。',
+      notes: '早上讀書比晚上有效率。',
+    },
+
     // 面試準備（V0.4）
     prepHarborview: {
       position: '商業分析實習生',
@@ -328,6 +341,10 @@ export default {
       title: '明年暑假錄取資料分析實習',
       description: '培養資料團隊重視的技能與作品集，並提早申請。',
       notes: '多數實習計畫會在三到四個月前開放申請。',
+      specific: '在台北的科技或數據分析公司取得資料分析實習。',
+      measurable: '至少一個錄取，或進入三場最終面試。',
+      achievable: '申請前完成SQL課程，並發表兩篇作品集個案。',
+      relevant: '在決定論文題目前，確認自己是否喜歡資料分析工作。',
     },
     goalConsulting: {
       title: '了解顧問團隊的工作方式',
@@ -348,8 +365,15 @@ export default {
     // 職涯藍圖：行動
     acSqlCourse: { title: '完成SQL視窗函數課程' },
     acPythonPractice: { title: '完成20題pandas練習' },
-    acCaseStudy: { title: '撰寫共享單車分析個案' },
-    acReview: { title: '請學長姐幫忙看個案' },
+    acCaseStudy: {
+      title: '撰寫共享單車分析個案',
+      checklist: {
+        c1: { text: '清理騎乘資料' },
+        c2: { text: '繪製需求圖表' },
+        c3: { text: '撰寫摘要與README' },
+      },
+    },
+    acReview: { title: '請學長姐幫忙看個案', description: '等個案初稿完成。' },
     acShortlist: { title: '從就業博覽會整理目標公司清單' },
     acPrepQuestions: { title: '準備Harborview會談的題目' },
     acThankYou: { title: '每次會談後寄感謝信' },

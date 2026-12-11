@@ -2,7 +2,7 @@
  * Career Roadmap logic (pure, V0.3 §3.3): goal ordering and filtering,
  * progress, children in display order, and Career Inbox link options.
  */
-import { ROADMAP_STATUSES } from '../data/schema.js'
+import { ROADMAP_ACTION_STATUSES, ROADMAP_STATUSES } from '../data/schema.js'
 import { sortedSiblings } from '../data/workspaceOps.js'
 
 const STATUSES = new Set(ROADMAP_STATUSES.map((s) => s.value))
@@ -134,3 +134,45 @@ export function actionPlace(workspace, action) {
   const goal = milestone ? (workspace.roadmapGoals.find((g) => g.id === milestone.goalId) ?? null) : null
   return { milestone, goal }
 }
+
+/* ------------------------------------------------------------------ */
+/* V0.4 F06                                                            */
+/* ------------------------------------------------------------------ */
+
+/** Status choices per level: only actions can be Blocked (§4.6.2). */
+export const statusOptionsFor = (collection) => (collection === 'roadmapActions' ? ROADMAP_ACTION_STATUSES : ROADMAP_STATUSES)
+
+/** True when `date` falls after `limit` (both "YYYY-MM-DD"; false when either is missing). */
+const isAfter = (date, limit) => Boolean(date && limit && date > limit)
+
+/** Latest date first, undated last; ties keep display (sortOrder) order. */
+const byDateDesc = (field) => (a, b) => {
+  if (a[field] && b[field]) return b[field].localeCompare(a[field])
+  if (a[field]) return -1
+  if (b[field]) return 1
+  return 0
+}
+
+/**
+ * Backward planning (FR-RM-03): working back from the goal's target date,
+ * milestones latest first, each with its actions latest first (undated last).
+ * lateForGoal: the milestone's date is after the goal's target date.
+ * lateForMilestone: the action is due after its milestone's date.
+ * @returns {{ milestone, lateForGoal: boolean, actions: { action, lateForMilestone: boolean }[] }[]}
+ */
+export function backwardPlan(workspace, goal) {
+  return [...goalMilestones(workspace, goal.id)].sort(byDateDesc('targetDate')).map((milestone) => ({
+    milestone,
+    lateForGoal: isAfter(milestone.targetDate, goal.targetDate),
+    actions: [...milestoneActions(workspace, milestone.id)]
+      .sort(byDateDesc('dueDate'))
+      .map((action) => ({ action, lateForMilestone: isAfter(action.dueDate, milestone.targetDate) })),
+  }))
+}
+
+/** Number of date warnings in a backward plan. */
+export const planWarningCount = (plan) =>
+  plan.reduce((sum, entry) => sum + (entry.lateForGoal ? 1 : 0) + entry.actions.filter((a) => a.lateForMilestone).length, 0)
+
+/** The action starts after it is due (shown as a hint; not a validation error). */
+export const startsAfterDue = (action) => isAfter(action.startDate, action.dueDate)

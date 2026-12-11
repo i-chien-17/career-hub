@@ -32,7 +32,7 @@ export default {
     },
     readStatus: { to_read: '待閱讀', reading: '閱讀中', completed: '已讀完' },
     reviewType: { interview: '面試心得', work: '工作回顧' },
-    roadmapStatus: { not_started: '未開始', in_progress: '進行中', completed: '已完成', on_hold: '暫停', blocked: '受阻' },
+    roadmapStatus: { not_started: '未開始', in_progress: '進行中', completed: '已完成', on_hold: '暫緩', blocked: '受阻' },
     priority: { high: '高', medium: '中', low: '低' },
     resourceCategory: {
       job_platform: '求職平台',

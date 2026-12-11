@@ -101,6 +101,11 @@ export default {
       delete: 'Deleting a goal also deletes its milestones and actions; deleting a milestone also deletes its actions. The confirmation shows how many.',
       inbox: 'A goal can link to Career Inbox items that inspired it. Deleting an inbox item only removes the link.',
       calendar: 'Action due dates are not added to the Career Calendar.',
+      actions: 'An action can have a priority, start and due dates, estimated hours, and links to knowledge, internships, projects, and opportunities. Open its checklist to split it into smaller steps (there is no fourth level).',
+      blocked: 'Only actions can be Blocked. Blocked does not count as completed. When an action is completed, the completion time is recorded; it is cleared if the action is reopened.',
+      smart: 'A goal can have SMART details (Specific, Measurable, Achievable, Relevant). Time-bound is its target date. All are optional.',
+      backward: 'On a goal page, the Backward view works back from the target date and flags a milestone dated after the goal, or an action due after its milestone.',
+      weekly: 'Weekly Reviews (a tab on this page) hold one review per week. While writing, the week’s completed, due, and blocked actions are listed for reference; only what you write is saved.',
     },
     interviewPrep: {
       intro: '{page} gathers what you need before an interview: company and role research, skill gaps, practice questions, and a checklist.',

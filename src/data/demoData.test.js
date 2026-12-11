@@ -24,7 +24,7 @@ describe('buildDemoWorkspace', () => {
    * V0.4 collections get Demo records in their feature phase (12_V0.4_P0_Inventory §9);
    * remove each one from this list when its Demo data is added.
    */
-  const DEMO_PENDING = ['weeklyReviews']
+  const DEMO_PENDING = []
 
   it('has records in every collection (V0.4 collections: empty until their feature phase)', () => {
     for (const collection of COLLECTIONS) {
@@ -167,6 +167,24 @@ describe('buildDemoWorkspace', () => {
   })
 })
 
+describe('V0.4 F06 Demo: roadmap and weekly reviews', () => {
+  it('has SMART details, a blocked action with a checklist sibling, and Monday weekly reviews', () => {
+    for (const locale of ['en', 'zh-TW']) {
+      const ws = buildDemoWorkspace({ now: NOW, today: TODAY, locale })
+      expect(ws.roadmapGoals.some((g) => g.specific && g.measurable && g.achievable && g.relevant), locale).toBe(true)
+      expect(ws.roadmapActions.filter((a) => a.status === 'blocked').length, locale).toBe(1)
+      const withChecklist = ws.roadmapActions.find((a) => a.checklist.length > 0)
+      expect(withChecklist.checklist.map((c) => [c.sortOrder, c.done]), locale).toEqual([[0, true], [1, false], [2, false]])
+      expect(ws.roadmapActions.some((a) => a.priority && a.estimatedHours !== null && a.projectIds.length), locale).toBe(true)
+      // Two reviews, on the Mondays of the last two weeks (2026-12-08 is a Tuesday).
+      expect(ws.weeklyReviews.map((r) => r.weekStart).sort(), locale).toEqual(['2026-11-23', '2026-11-30'])
+      // The completed action with a completion time falls in the last week.
+      const done = ws.roadmapActions.filter((a) => a.completedAt)
+      expect(done.length, locale).toBe(1)
+    }
+  })
+})
+
 describe('bilingual Demo (V0.3 P2)', () => {
   const build = (locale) => {
     let n = 0
@@ -206,7 +224,7 @@ describe('bilingual Demo (V0.3 P2)', () => {
             expect(shape(record[field]), `${collection}[${index}].${field}`).toEqual(shape(value))
             continue
           }
-          if (field === 'followUps' || (collection === 'interviewPreparations' && (field === 'checklist' || field === 'questions'))) {
+          if (field === 'followUps' || field === 'checklist' || (collection === 'interviewPreparations' && field === 'questions')) {
             // V0.4 follow-ups, checklists, and prep questions: same ids, order, done state, and drafted state; text differs.
             const shape = (items) => items.map(({ id, sortOrder, done, answerDraft }) => ({ id, sortOrder, done, drafted: answerDraft == null ? undefined : true }))
             expect(shape(record[field]), `${collection}[${index}].${field}`).toEqual(shape(value))
@@ -232,7 +250,7 @@ describe('bilingual Demo (V0.3 P2)', () => {
       const record = zh[collection][keys[collection].indexOf(key)]
       for (const [field, value] of Object.entries(fields)) {
         expect(Object.hasOwn(record, field), `${key}.${field}`).toBe(true)
-        if (field === 'selectedQuestions' || field === 'followUps' || (collection === 'interviewPreparations' && (field === 'questions' || field === 'checklist'))) {
+        if (field === 'selectedQuestions' || field === 'followUps' || field === 'checklist' || (collection === 'interviewPreparations' && field === 'questions')) {
           // Per-item overrides ({ itemKey: { text, answer } }): each one is applied to some question.
           for (const [itemKey, override] of Object.entries(value)) {
             const applied = record[field].some((item) => Object.entries(override).every(([k, v]) => item[k] === v))

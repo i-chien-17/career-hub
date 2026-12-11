@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import FilterSelect from '../../components/ui/FilterSelect.jsx'
 import RowActions from '../../components/ui/RowActions.jsx'
+import Tabs from '../../components/ui/Tabs.jsx'
 import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.jsx'
 import { ROADMAP_STATUSES } from '../../data/schema.js'
 import {
@@ -22,19 +23,70 @@ import { formatDate } from '../../utils/format.js'
 import GoalProgress from './GoalProgress.jsx'
 import RoadmapFormModal from './RoadmapFormModal.jsx'
 import RoadmapStatusSelect from './RoadmapStatusSelect.jsx'
+import WeeklyReviewsTab from './WeeklyReviewsTab.jsx'
 import TipBanner from '../../components/ui/TipBanner.jsx'
 import { TIP_IDS } from '../../config/tips.js'
 import { t } from '../../i18n/index.js'
 
+/** Tab order and URL keys (?tab=weekly, V0.4 FR-RM-09). */
+const ROADMAP_TABS = ['goals', 'weekly']
+
 /**
- * Career Roadmap goals (V0.3 §3.3). The status filter lives in the URL: ?status=
- * Goals are ordered in progress → not started → on hold → completed, then by target date.
+ * Career Roadmap (V0.3 §3.3): goals, and weekly reviews (V0.4) in a second tab.
  */
 export default function RoadmapPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get('tab') === 'weekly' ? 'weekly' : 'goals'
+  // The open form, owned here so the header's Add button works for both tabs.
+  // undefined: closed, null: new, object: edit
+  const [goalForm, setGoalForm] = useState(undefined)
+  const [reviewForm, setReviewForm] = useState(undefined)
+
+  const addButton =
+    activeTab === 'weekly' ? (
+      <Button variant="primary" icon={Plus} onClick={() => setReviewForm(null)}>
+        {t('weeklyReview.add')}
+      </Button>
+    ) : (
+      <Button variant="primary" icon={Plus} onClick={() => setGoalForm(null)}>
+        {t('roadmap.addGoal')}
+      </Button>
+    )
+
+  return (
+    <>
+      <PageHeader title={t('roadmap.title')} description={t('roadmap.description')} actions={addButton} />
+
+      <TipBanner id={TIP_IDS.roadmap} title={t('roadmap.tipTitle')} learnMoreTo="/help#career-roadmap">
+        {t('roadmap.tipBody')}
+      </TipBanner>
+
+      <Tabs
+        tabs={ROADMAP_TABS.map((key) => ({ key, label: t(`roadmap.tabs.${key}`) }))}
+        activeKey={activeTab}
+        idPrefix="roadmap"
+        label={t('roadmap.tabs.label')}
+        onChange={(tab) => setSearchParams(tab === 'goals' ? {} : { tab }, { replace: true })}
+      />
+      <div role="tabpanel" id="roadmap-panel" aria-labelledby={`roadmap-tab-${activeTab}`} className="tab-panel">
+        {activeTab === 'weekly' ? (
+          <WeeklyReviewsTab formRecord={reviewForm} onForm={setReviewForm} addButton={addButton} />
+        ) : (
+          <GoalsTab formRecord={goalForm} onForm={setGoalForm} addButton={addButton} />
+        )}
+      </div>
+    </>
+  )
+}
+
+/**
+ * Goals (V0.3 §3.3). The status filter lives in the URL: ?status=
+ * Goals are ordered in progress → not started → on hold → completed, then by target date.
+ */
+function GoalsTab({ formRecord, onForm: setFormRecord, addButton }) {
   const { workspace } = useWorkspace()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [formRecord, setFormRecord] = useState(undefined) // undefined: closed, null: new, object: edit
   const [deleting, setDeleting] = useState(null)
 
   const query = parseRoadmapQuery(searchParams)
@@ -45,20 +97,8 @@ export default function RoadmapPage() {
   const updateQuery = (changes) => setSearchParams(toRoadmapSearchParams({ ...query, ...changes }), { replace: true })
   const clearFilters = () => setSearchParams(toRoadmapSearchParams(DEFAULT_ROADMAP_QUERY), { replace: true })
 
-  const addButton = (
-    <Button variant="primary" icon={Plus} onClick={() => setFormRecord(null)}>
-      {t('roadmap.addGoal')}
-    </Button>
-  )
-
   return (
     <>
-      <PageHeader title={t('roadmap.title')} description={t('roadmap.description')} actions={addButton} />
-
-      <TipBanner id={TIP_IDS.roadmap} title={t('roadmap.tipTitle')} learnMoreTo="/help#career-roadmap">
-        {t('roadmap.tipBody')}
-      </TipBanner>
-
       <div className="list-panel">
         <div className="toolbar">
           <FilterSelect

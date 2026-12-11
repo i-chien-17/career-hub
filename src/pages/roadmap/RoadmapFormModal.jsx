@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
 import FormField from '../../components/ui/FormField.jsx'
 import RecordFormModal from '../../components/workspace/RecordFormModal.jsx'
-import { ROADMAP_STATUSES } from '../../data/schema.js'
+import EntityPicker from '../../components/workspace/EntityPicker.jsx'
+import { PRIORITIES } from '../../data/schema.js'
 import { useRecordForm } from '../../hooks/useRecordForm.js'
 import { useSaveRecord } from '../../hooks/useSaveRecord.js'
 import { existingActionsForFollowUp } from '../../selectors/coffeeChats.js'
-import { actionPlace, milestoneChoices } from '../../selectors/roadmap.js'
+import { actionPlace, milestoneChoices, startsAfterDue, statusOptionsFor } from '../../selectors/roadmap.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { t } from '../../i18n/index.js'
 
@@ -28,6 +29,17 @@ const LEVELS = {
   },
 }
 
+/** SMART fields of a goal (V0.4 FR-RM-01/02); Time-bound is the target date. */
+const SMART_FIELDS = ['specific', 'measurable', 'achievable', 'relevant']
+
+/** Records an action can link to (V0.4 FR-RM-14). */
+const ACTION_LINKS = [
+  ['knowledgeIds', 'knowledgeItems'],
+  ['internshipIds', 'internships'],
+  ['projectIds', 'projects'],
+  ['opportunityIds', 'opportunities'],
+]
+
 /**
  * Add / edit a goal, milestone, or action (V0.3 §3.3). Render only while open.
  * parentId: the goal (for a new milestone) or milestone (for a new action).
@@ -46,7 +58,8 @@ export default function RoadmapFormModal({ collection, record, parentId, fromCha
     ...(fromChat ? { coffeeChatId: fromChat.coffeeChatId, title: fromChat.title } : {}),
   }
   const form = useRecordForm(collection, record, { defaults })
-  const { values, bind, errors } = form
+  const { values, bind, errors, setField } = form
+  const isAction = collection === 'roadmapActions'
   const editing = Boolean(record)
   const choosingMilestone = Boolean(fromChat) && !editing
   const milestones = choosingMilestone ? milestoneChoices(workspace) : []
@@ -124,16 +137,42 @@ export default function RoadmapFormModal({ collection, record, parentId, fromCha
           </FormField>
           <FormField label={t('fields.common.status')} error={errors.status}>
             <select className="select" {...bind('status')}>
-              {ROADMAP_STATUSES.map((option) => (
+              {statusOptionsFor(collection).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
             </select>
           </FormField>
-          <FormField label={t(`fields.${collection}.${level.dateField}`)} error={errors[level.dateField]}>
+          {isAction && (
+            <FormField label={t('fields.roadmapActions.priority')} error={errors.priority}>
+              <select className="select" {...bind('priority')}>
+                <option value="">{t('roadmap.form.noPriority')}</option>
+                {PRIORITIES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          )}
+          {isAction && (
+            <FormField label={t('fields.roadmapActions.startDate')} error={errors.startDate}>
+              <input className="input" type="date" {...bind('startDate')} />
+            </FormField>
+          )}
+          <FormField
+            label={t(`fields.${collection}.${level.dateField}`)}
+            hint={isAction && startsAfterDue(values) ? <span role="status">{t('roadmap.form.startsAfterDue')}</span> : undefined}
+            error={errors[level.dateField]}
+          >
             <input className="input" type="date" {...bind(level.dateField)} />
           </FormField>
+          {isAction && (
+            <FormField label={t('fields.roadmapActions.estimatedHours')} hint={t('roadmap.form.hoursHint')} error={errors.estimatedHours}>
+              <input className="input" type="number" min="0" step="1" inputMode="numeric" {...bind('estimatedHours')} />
+            </FormField>
+          )}
           <FormField label={t(`fields.${collection}.description`)} error={errors.description} className="form-field--wide">
             <textarea className="textarea" rows={3} {...bind('description')} />
           </FormField>
@@ -149,6 +188,41 @@ export default function RoadmapFormModal({ collection, record, parentId, fromCha
           )}
         </div>
       </fieldset>
+
+      {collection === 'roadmapGoals' && (
+        <fieldset className="form-section">
+          <legend className="form-section-title">{t('roadmap.form.smartSection')}</legend>
+          <p className="form-hint">{t('roadmap.form.smartIntro')}</p>
+          <div className="form-grid">
+            {SMART_FIELDS.map((field) => (
+              <FormField key={field} label={t(`fields.roadmapGoals.${field}`)} hint={t(`roadmap.form.smart.${field}`)} error={errors[field]} className="form-field--wide">
+                <textarea className="textarea" rows={2} {...bind(field)} />
+              </FormField>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {isAction && (
+        <fieldset className="form-section">
+          <legend className="form-section-title">{t('roadmap.form.linksSection')}</legend>
+          <div className="form-grid">
+            {ACTION_LINKS.map(([field, linked]) => (
+              <div key={field} className="entity-link-field form-field--wide">
+                <EntityPicker
+                  collection={linked}
+                  multiple
+                  creatable={false}
+                  label={t(`fields.roadmapActions.${field}`)}
+                  value={values[field]}
+                  error={errors[field]}
+                  onChange={(ids) => setField(field, ids)}
+                />
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </RecordFormModal>
   )
 }

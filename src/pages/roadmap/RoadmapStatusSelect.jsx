@@ -1,4 +1,5 @@
-import { ROADMAP_STATUSES, getLabel } from '../../data/schema.js'
+import { getLabel } from '../../data/schema.js'
+import { statusOptionsFor } from '../../selectors/roadmap.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { t } from '../../i18n/index.js'
@@ -6,17 +7,18 @@ import { t } from '../../i18n/index.js'
 /**
  * Inline status for a goal, milestone, or action (V0.3 §3.3). Saves at once.
  * Statuses are only ever set here or in the forms: completing every action
- * never completes the milestone automatically.
+ * never completes the milestone automatically. Only actions offer Blocked (V0.4).
  */
 export default function RoadmapStatusSelect({ collection, record }) {
   const { updateRecord } = useWorkspace()
   const { showToast } = useToast()
+  const options = statusOptionsFor(collection)
 
   const handleChange = (event) => {
     const status = event.target.value
     const result = updateRecord(collection, record.id, { status })
     if (result.ok && result.changed) {
-      showToast({ message: t('roadmap.markedAs', { status: getLabel(ROADMAP_STATUSES, status) }) })
+      showToast({ message: t('roadmap.markedAs', { status: getLabel(options, status) }) })
     } else if (!result.ok && result.notFound) {
       showToast({ type: 'error', message: t('roadmap.gone') })
     }
@@ -30,7 +32,7 @@ export default function RoadmapStatusSelect({ collection, record }) {
       onChange={handleChange}
       aria-label={t('roadmap.statusFor', { title: record.title })}
     >
-      {ROADMAP_STATUSES.map((option) => (
+      {options.map((option) => (
         <option key={option.value} value={option.value}>
           {option.label}
         </option>

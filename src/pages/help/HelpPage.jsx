@@ -201,6 +201,11 @@ export default function HelpPage() {
               <li>{t('help.roadmap.delete')}</li>
               <li>{t('help.roadmap.inbox')}</li>
               <li>{t('help.roadmap.calendar')}</li>
+              <li>{t('help.roadmap.actions')}</li>
+              <li>{t('help.roadmap.blocked')}</li>
+              <li>{t('help.roadmap.smart')}</li>
+              <li>{t('help.roadmap.backward')}</li>
+              <li>{t('help.roadmap.weekly')}</li>
             </ul>
           </HelpSection>
 

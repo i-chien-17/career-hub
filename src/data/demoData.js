@@ -143,6 +143,12 @@ function evaluation([interest, skillMatch, careerValue, workingConditions, feasi
 }
 
 function buildTemplate({ id, day, ts }) {
+  /** Monday of the week containing `date` (Weekly Reviews start on Monday). */
+  const monday = (date) => {
+    const [y, m, d] = date.split('-').map(Number)
+    const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+    return addDays(date, weekday === 0 ? -6 : 1 - weekday)
+  }
   const evaluations = {
     oppLumen: evaluation([5, 4, 4, 4, 4], 2, 'Strong data team; mentoring program mentioned in the interview.', ts),
     oppHarborview: evaluation([4, 3, 5, 3, 3], 4, 'Great learning curve; long hours expected.', ts),
@@ -663,6 +669,27 @@ function buildTemplate({ id, day, ts }) {
       },
     ],
 
+    // ---- V0.4: Weekly Review (§4.6.5) ----
+    weeklyReviews: [
+      {
+        key: 'wrLastWeek',
+        created: 2,
+        weekStart: monday(day(-7)),
+        accomplishments: 'Held the Harborview coffee chat and sent a thank-you note. Cleaned the bike-share trip data.',
+        unfinished: 'Demand charts for the case study.',
+        blockers: 'Midterm reports took two evenings.',
+        nextFocus: 'Finish the charts and draft the case study summary; practice one market-sizing case.',
+      },
+      {
+        key: 'wrTwoWeeksAgo',
+        created: 9,
+        weekStart: monday(day(-14)),
+        accomplishments: 'Finished the SQL window functions course.',
+        nextFocus: 'Prepare questions for the Harborview chat.',
+        notes: 'Studying in the morning worked better than at night.',
+      },
+    ],
+
     // ---- V0.4: Interview Preparation (fictional) ----
     interviewPreparations: [
       {
@@ -911,6 +938,11 @@ function buildTemplate({ id, day, ts }) {
         status: 'in_progress',
         notes: 'Most programs open applications three to four months ahead.',
         linkedInboxItemIds: [id('ibGoal'), id('ibQuestion')],
+        // V0.4 SMART (§4.6.4)
+        specific: 'A data analyst internship at a tech or analytics company in Taipei.',
+        measurable: 'At least one offer, or three final-round interviews.',
+        achievable: 'SQL course done; two portfolio case studies published before applying.',
+        relevant: 'Tests whether I enjoy analytics work before choosing my thesis topic.',
       },
       {
         key: 'goalConsulting',
@@ -942,10 +974,43 @@ function buildTemplate({ id, day, ts }) {
     roadmapActions: [
       { key: 'acSqlCourse', created: 44, updated: 16, milestoneId: id('msSkills'), title: 'Finish the SQL window functions course', dueDate: day(-16), status: 'completed', sortOrder: 0 },
       { key: 'acPythonPractice', created: 44, updated: 15, milestoneId: id('msSkills'), title: 'Solve 20 pandas practice exercises', dueDate: day(-15), status: 'completed', sortOrder: 1 },
-      { key: 'acCaseStudy', created: 30, updated: 4, milestoneId: id('msPortfolio'), title: 'Write the bike-share case study', dueDate: day(7), status: 'in_progress', sortOrder: 0 },
-      { key: 'acReview', created: 30, milestoneId: id('msPortfolio'), title: 'Ask a senior to review the case study', dueDate: day(14), status: 'not_started', sortOrder: 1 },
-      { key: 'acShortlist', created: 20, milestoneId: id('msApply'), title: 'Shortlist companies from the career fair', dueDate: day(21), status: 'not_started', sortOrder: 0 },
-      { key: 'acPrepQuestions', created: 15, updated: 7, milestoneId: id('msChats'), title: 'Prepare questions for the Harborview chat', dueDate: day(-7), status: 'completed', sortOrder: 0 },
+      // V0.4 (§4.6.3): priority, start date, hours, checklist, links
+      {
+        key: 'acCaseStudy',
+        created: 30,
+        updated: 4,
+        milestoneId: id('msPortfolio'),
+        title: 'Write the bike-share case study',
+        dueDate: day(7),
+        status: 'in_progress',
+        sortOrder: 0,
+        priority: 'high',
+        startDate: day(-10),
+        estimatedHours: 8,
+        checklist: [
+          { key: 'c1', text: 'Clean the trip data', done: true },
+          { key: 'c2', text: 'Draw the demand charts' },
+          { key: 'c3', text: 'Write the summary and README' },
+        ],
+        projectIds: [id('prBikeShare')],
+        knowledgeIds: [id('knSql')],
+      },
+      // V0.4: Blocked (actions only)
+      {
+        key: 'acReview',
+        created: 30,
+        updated: 4,
+        milestoneId: id('msPortfolio'),
+        title: 'Ask a senior to review the case study',
+        description: 'Waiting for the case study draft.',
+        dueDate: day(14),
+        status: 'blocked',
+        sortOrder: 1,
+        priority: 'medium',
+        estimatedHours: 1,
+      },
+      { key: 'acShortlist', created: 20, milestoneId: id('msApply'), title: 'Shortlist companies from the career fair', dueDate: day(21), status: 'not_started', sortOrder: 0, priority: 'low', opportunityIds: [id('oppLumen')] },
+      { key: 'acPrepQuestions', created: 15, updated: 7, milestoneId: id('msChats'), title: 'Prepare questions for the Harborview chat', dueDate: day(-7), status: 'completed', sortOrder: 0, estimatedHours: 2, completedAt: ts(7) },
       { key: 'acThankYou', created: 6, milestoneId: id('msChats'), title: 'Send a thank-you note after each chat', dueDate: day(2), status: 'not_started', sortOrder: 1 },
       // V0.4 FR-CH-12: created from a coffee chat follow-up
       {

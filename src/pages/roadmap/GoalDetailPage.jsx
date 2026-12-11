@@ -1,10 +1,11 @@
-import { ArrowLeft, CalendarDays, Coffee, FileSearch, Milestone, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, CalendarDays, FileSearch, Milestone, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageHeader from '../../components/layout/PageHeader.jsx'
 import Button from '../../components/ui/Button.jsx'
 import DetailList from '../../components/ui/DetailList.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
+import Tabs from '../../components/ui/Tabs.jsx'
 import RowActions from '../../components/ui/RowActions.jsx'
 import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.jsx'
 import LinkedRecords from '../../components/workspace/LinkedRecords.jsx'
@@ -17,19 +18,24 @@ import {
   linkedInboxItems,
   milestoneActions,
 } from '../../selectors/roadmap.js'
-import { chatTitle } from '../../selectors/coffeeChats.js'
 import { useToast } from '../../state/useToast.js'
 import { useWorkspace } from '../../state/useWorkspace.js'
 import { formatDate, formatTimestamp } from '../../utils/format.js'
+import ActionItem from './ActionItem.jsx'
+import BackwardPlan from './BackwardPlan.jsx'
 import GoalProgress from './GoalProgress.jsx'
 import MoveButtons from './MoveButtons.jsx'
 import RoadmapFormModal from './RoadmapFormModal.jsx'
 import RoadmapStatusSelect from './RoadmapStatusSelect.jsx'
 import { t } from '../../i18n/index.js'
 
+const VIEWS = ['plan', 'backward']
+const SMART = ['specific', 'measurable', 'achievable', 'relevant']
+
 /**
  * Goal details (V0.3 §3.3): milestones and their actions (add, edit, delete,
  * reorder, status), progress, and optional links to Career Inbox items.
+ * V0.4: SMART fields, a Backward view (FR-RM-03), and richer actions.
  */
 export default function GoalDetailPage() {
   const { id } = useParams()
@@ -40,6 +46,7 @@ export default function GoalDetailPage() {
   const [form, setForm] = useState(null)
   // { collection, record } while a delete confirmation is open.
   const [deleting, setDeleting] = useState(null)
+  const [view, setView] = useState('plan')
 
   const goal = workspace.roadmapGoals.find((g) => g.id === id)
 
@@ -127,6 +134,27 @@ export default function GoalDetailPage() {
           )}
         </section>
 
+        <section className="card detail-section" aria-labelledby="goal-smart">
+          <div className="section-heading-row">
+            <h2 id="goal-smart" className="section-title">
+              {t('roadmap.form.smartSection')}
+            </h2>
+            <Button size="sm" icon={Pencil} onClick={() => setForm({ collection: 'roadmapGoals', record: goal })}>
+              {t('common.edit')}
+            </Button>
+          </div>
+          {SMART.some((field) => goal[field]) ? (
+            <DetailList
+              items={[
+                ...SMART.map((field) => ({ label: t(`fields.roadmapGoals.${field}`), value: goal[field], wide: true })),
+                { label: t('roadmap.smartTimeBound'), value: goal.targetDate ? formatDate(goal.targetDate) : null, wide: true },
+              ]}
+            />
+          ) : (
+            <p className="text-muted">{t('roadmap.smartEmpty')}</p>
+          )}
+        </section>
+
         <section className="card detail-section" aria-labelledby="goal-milestones">
           <div className="section-heading-row">
             <h2 id="goal-milestones" className="section-title">
@@ -134,10 +162,23 @@ export default function GoalDetailPage() {
             </h2>
             {milestones.length > 0 && addMilestoneButton}
           </div>
+          {milestones.length > 0 && (
+            <Tabs
+              tabs={VIEWS.map((key) => ({ key, label: t(`roadmap.views.${key}`) }))}
+              activeKey={view}
+              onChange={setView}
+              idPrefix="goal-view"
+              label={t('roadmap.views.label')}
+            />
+          )}
           {milestones.length === 0 ? (
             <EmptyState compact icon={Milestone} title={t('roadmap.noMilestones')} description={t('roadmap.milestones.emptyText')} action={addMilestoneButton} />
+          ) : view === 'backward' ? (
+            <div role="tabpanel" id="goal-view-panel" aria-labelledby="goal-view-tab-backward">
+              <BackwardPlan workspace={workspace} goal={goal} />
+            </div>
           ) : (
-            <>
+            <div role="tabpanel" id="goal-view-panel" aria-labelledby="goal-view-tab-plan">
               <p className="section-description milestone-hint">{t('roadmap.milestones.completeHint')}</p>
               <ol className="milestone-list">
                 {milestones.map((milestone, index) => (
@@ -152,7 +193,7 @@ export default function GoalDetailPage() {
                   />
                 ))}
               </ol>
-            </>
+            </div>
           )}
         </section>
 
@@ -247,28 +288,14 @@ function MilestoneItem({ milestone, isFirst, isLast, workspace, onForm, onDelete
         ) : (
           <ol className="action-list" aria-label={t('roadmap.milestones.actionsTitle', { title: milestone.title })}>
             {actions.map((action, index) => (
-              <li key={action.id} className="action-item">
-                <MoveButtons
-                  collection="roadmapActions"
-                  record={action}
-                  isFirst={index === 0}
-                  isLast={index === actions.length - 1}
-                />
-                <div className="action-main">
-                  <span className={`action-title${action.status === 'completed' ? ' action-title--done' : ''}`}>{action.title}</span>
-                  <div className="roadmap-meta">
-                    <RoadmapStatusSelect collection="roadmapActions" record={action} />
-                    {action.dueDate && <span>{t('roadmap.dueOn', { date: formatDate(action.dueDate) })}</span>}
-                  </div>
-                  {action.description && <p className="roadmap-description">{action.description}</p>}
-                  {action.coffeeChatId && <SourceChat workspace={workspace} chatId={action.coffeeChatId} />}
-                </div>
-                <RowActions
-                  recordLabel={action.title}
-                  onEdit={() => onForm({ collection: 'roadmapActions', record: action })}
-                  onDelete={() => onDelete({ collection: 'roadmapActions', record: action })}
-                />
-              </li>
+              <ActionItem
+                key={action.id}
+                action={action}
+                isFirst={index === 0}
+                isLast={index === actions.length - 1}
+                onEdit={() => onForm({ collection: 'roadmapActions', record: action })}
+                onDelete={() => onDelete({ collection: 'roadmapActions', record: action })}
+              />
             ))}
           </ol>
         )}
@@ -283,17 +310,5 @@ function MilestoneItem({ milestone, isFirst, isLast, workspace, onForm, onDelete
         </Button>
       </div>
     </li>
-  )
-}
-
-/** The coffee chat an action was created from (V0.4 FR-CH-12). */
-function SourceChat({ workspace, chatId }) {
-  const chat = workspace.coffeeChats.find((c) => c.id === chatId)
-  if (!chat) return null
-  return (
-    <p className="action-source">
-      <Coffee size={14} aria-hidden="true" />
-      <Link to={`/coffee-chats/${chat.id}`}>{t('roadmap.fromChat', { title: chatTitle(chat) })}</Link>
-    </p>
   )
 }

@@ -10,7 +10,7 @@ import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import ChecklistEditor from '../../components/workspace/ChecklistEditor.jsx'
 import DeleteRecordDialog from '../../components/workspace/DeleteRecordDialog.jsx'
 import { INTERVIEW_PREP_STATUSES, STATUS_TONES, getLabel } from '../../data/schema.js'
-import { experienceHref } from '../../selectors/knowledgeLinks.js'
+import { recordHref } from '../../selectors/recordLinks.js'
 import { interviewReviewsForPrep, PREP_LINKS, PREP_LIST_HREF, prepProgress, prepQuestions, prepSubtitle } from '../../selectors/interviewPrep.js'
 import { appendItem, moveItem, removeItem, updateItem } from '../../selectors/orderedItems.js'
 import { describeInterviewStage } from '../../selectors/reviews.js'
@@ -22,13 +22,6 @@ import ReviewFormModal from '../experience/ReviewFormModal.jsx'
 import InterviewPrepFormModal from './InterviewPrepFormModal.jsx'
 import PrepQuestionModal from './PrepQuestionModal.jsx'
 import { t } from '../../i18n/index.js'
-
-const LINK_HREFS = {
-  knowledgeItems: (id) => `/knowledge/${id}`,
-  internships: (id) => experienceHref('internships', id),
-  projects: (id) => experienceHref('projects', id),
-  coffeeChats: (id) => `/coffee-chats/${id}`,
-}
 
 /** One interview preparation (V0.4 FR-IP-03 … FR-IP-09, FR-IP-11). */
 export default function InterviewPrepDetailPage() {
@@ -329,7 +322,7 @@ function PrepLinks({ workspace, prep }) {
           <ul className="tag-list">
             {records.map((record) => (
               <li key={record.id}>
-                <Link className="tag tag--link" to={LINK_HREFS[collection](record.id)}>
+                <Link className="tag tag--link" to={recordHref(collection, record.id)}>
                   {recordName(record, collection)}
                 </Link>
               </li>
