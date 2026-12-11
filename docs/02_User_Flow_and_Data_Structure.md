@@ -439,3 +439,71 @@ Dashboard lists:
 - Generate Dashboard figures, overdue items, and derived deadline items from the current workspace data (B13).
 - Do not implement a separate `interviews` root collection in V0.1; interview rounds are `reviews` records with `type: "interview"`.
 - Unit tests (Vitest) cover pure logic only: date helpers, import validation (including located error messages), Personal/Demo isolation, Demo date generation, dashboard metrics/overdue/deadline dedup, reference cleanup on delete (`updatedAt` unchanged).
+
+---
+
+## Appendix — V0.4 changes
+
+This appendix lists the user flows that V0.4 adds or changes. The V0.4 data structure (schema 4: 22 collections, the 31 links between records, migration, delete and import rules) is described in [13_V0.4_Data_Architecture.md](13_V0.4_Data_Architecture.md), which replaces Part B wherever they differ. Requirements and decisions: [11_V0.4_Product_Spec.md](11_V0.4_Product_Spec.md), [12_V0.4_P0_Inventory.md](12_V0.4_P0_Inventory.md).
+
+### V0.4-A1. Organize knowledge by industry, company, and role
+1. Knowledge Library → Industries / Companies / Roles tab → add a record (name required; a company website must be a full `http(s)` URL).
+2. A name that is already used shows a hint with a link to the existing record; saving is still allowed.
+3. In an article form, pick existing industries, companies, and roles, or create one inline (an existing name is offered instead of a duplicate).
+4. An article's role keyword without a Role record offers **Create as Role**: the role is created on Save and linked; the keyword text stays.
+5. Each Industry / Company / Role page lists the articles, resources, contacts, coffee chats, and opportunities linked to it.
+
+### V0.4-A2. Link an opportunity to a company and role
+1. The opportunity keeps its company and position text.
+2. When the text matches a Company or Role record, the form suggests linking it; nothing is linked automatically.
+3. The opportunity page links to the Company and Role; their pages list the opportunity.
+
+### V0.4-A3. Collect resources
+1. Resource Directory → Add Resource: name, URL, and category are required; optional tags, notes, and links to industries, companies, and roles.
+2. A URL that matches an existing resource (ignoring http/https, a leading `www.`, the host's case, a default port, a trailing slash, and the `#` part) shows a hint; saving is still allowed.
+3. Filter by category tab, keyword, tag, or linked industry / company / role (kept in the URL).
+
+### V0.4-A4. Record a contact and a coffee chat
+1. Contacts → Add Contact (name required; LinkedIn and other links must be full URLs), or create one from a Career Inbox item.
+2. In a coffee chat form, choose a contact: empty name, company, and job title fields are filled; a different existing name is only replaced if the user chooses.
+3. The chat keeps its own name, company, and job title as recorded, even if the contact is later changed or deleted.
+4. A chat without a contact offers **Create Contact** (prefilled) or **Link Existing**.
+5. After the chat: general notes, key takeaways, and follow-ups (add, tick, reorder, remove).
+6. **Add to Roadmap** on a follow-up creates a Roadmap action under a chosen milestone; the action records the chat it came from. Adding the same follow-up again warns that another action will be created.
+
+### V0.4-A5. Prepare for an interview
+1. From an opportunity page: **Start Interview Prep** (company, position, title, and the opportunity are prefilled), or from the Interview Prep page.
+2. On the preparation page: status, company and role research, questions with answer drafts (reorder, remove after confirmation), skill gaps, and a checklist with progress.
+3. Link knowledge articles, internships, projects, and coffee chats; the opportunity's interview reviews are listed, and **Add Interview Review** creates one linked to the opportunity.
+4. Choosing another opportunity lists what would change; values are replaced only on request.
+5. Deleting the opportunity keeps the preparation and its company and position text; only the link is cleared.
+
+### V0.4-A6. Plan and review a career goal
+1. Goal form: optional SMART fields (Time-bound is the target date). Actions: priority, start date, due date, estimated hours, checklist, links, and the extra **Blocked** status.
+2. **Backward** view on a goal: from the target date back through milestones and actions, with dates that fall after their parent flagged. Editing happens in the Plan view.
+3. Roadmap → Weekly Reviews: one review per week (any date picks that week's Monday). While writing, the week's completed, due, and blocked actions are listed for reference.
+
+### V0.4-A7. Use an AI prompt
+1. Open an AI button (AI Planning on a goal, AI Summary on a coffee chat, AI Interview Prep, AI Resume Writing on an internship or project, AI Inbox Analysis).
+2. Review the data sections: each can be opened to read exactly what is included and unticked. Sections about other people are unticked by default.
+3. **Generate Prompt**, edit if needed, **Copy Prompt**, and run it in your own AI chat.
+4. Paste the answer back. Depending on the template: view and copy only; create a new Knowledge Article in the usual form; or append to a text field after a preview of the full result. Results are never written automatically and never replace existing text.
+
+### V0.4-A8. Plan a goal with AI (AI Roadmap Planning)
+1. AI Planning on a goal → copy the prompt → paste the AI's JSON plan back → **Check Plan**.
+2. The whole plan is checked first; any problem (type, date, value, more than 10 milestones, 10 actions per milestone, or 100 actions) rejects it with the location, and nothing is saved.
+3. Preview: edit, delete, and reorder milestones and actions on screen; nothing is written yet. **Back to JSON** keeps the pasted JSON but discards preview edits.
+4. **Confirm & Create** checks the preview again and creates everything in one save, after the goal's existing milestones, all as Not Started. A failed save keeps nothing and keeps the preview.
+
+### V0.4-A9. Export one record as Markdown
+1. On a knowledge article, coffee chat, internship, or project: **Export Markdown**.
+2. The preview shows exactly what will be copied or downloaded (the record's own fields only). Coffee chats show a reminder about other people's information.
+3. **Copy Markdown** or **Download .md**. The record is not changed.
+
+### V0.4-A10. Send feedback
+1. Help or Settings → **Open Feedback Form**: the external form opens in a new tab; Career Hub stays open.
+2. **Copy Version Info** copies the version, interface language, and browser to the clipboard only.
+
+### V0.4-A11. Upgrade from V0.3
+- Opening V0.4 upgrades V0.3 (and older) data in memory; the stored data is rewritten as schema 4 only after the next change. Existing records and their `updatedAt` are unchanged; new collections start empty.
+- V0.3 backups can be imported; a V0.4 backup with a link to a missing record is rejected as a whole.

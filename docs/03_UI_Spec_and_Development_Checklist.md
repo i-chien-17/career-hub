@@ -79,6 +79,8 @@ Order:
 7. Settings (anchored near the bottom)
 
 > V0.2 update: the sidebar is grouped (Dashboard; Job Search; Growth; Planning) — see 04_V0.2_Product_Spec §9.2 D18.
+>
+> V0.4 update: the sidebar is regrouped as Discover / Connect / Develop / Organize — see the V0.4 appendix at the end of this document.
 
 The current page should have a clear selected state. Each navigation item should have a consistent icon and text label.
 
@@ -715,3 +717,70 @@ When implementation begins:
 7. Do not overwrite user data during Demo reset, import, or schema changes.
 8. Ask before introducing a major dependency or changing the agreed data model.
 9. Run `npm test` and `npm run build` before reporting a phase as done.
+
+---
+
+## Appendix — V0.4 changes
+
+This appendix lists the UI changes in V0.4. Requirements: [11_V0.4_Product_Spec.md](11_V0.4_Product_Spec.md) (§4, §6); decisions: [12_V0.4_P0_Inventory.md](12_V0.4_P0_Inventory.md). Every screen is available in English and Traditional Chinese and works at 375px width.
+
+### V0.4-1. Sidebar (replaces §2.1 and the V0.2 grouping)
+
+| Group | Items |
+|---|---|
+| — | Dashboard |
+| Discover | Opportunities, Enterprise Events, Knowledge Library, Resource Directory |
+| Connect | Contacts, Coffee Chat |
+| Develop | Experience Hub, Career Roadmap, Interview Prep |
+| Organize | Career Inbox, Career Calendar |
+| bottom | Settings |
+
+- Industries, Companies, and Roles are tabs inside the Knowledge Library, not sidebar items.
+- Spacing is compact so the whole list fits a 720px-high window. On lower windows the sidebar scrolls on its own. The list is not collapsible.
+- Help and the feedback form are reached from Settings and Help, not from the sidebar.
+
+### V0.4-2. New routes
+
+| Route | Screen |
+|---|---|
+| `/knowledge/industries`, `/knowledge/companies`, `/knowledge/roles` | Taxonomy lists (tabs of the Knowledge Library) |
+| `/knowledge/industries/:id` (and companies, roles) | Details page: fields plus lists of the records linked to it |
+| `/resources`, `/resources/:id` | Resource Directory list (category tabs, search, tag and taxonomy filters) and details |
+| `/contacts`, `/contacts/:id` | Contacts list and details (with the contact's coffee chats) |
+| `/interview-prep`, `/interview-prep/:id` | Interview Prep list (status counts, search, filter) and preparation workspace |
+| `/roadmap?tab=weekly` | Weekly Reviews tab of the Career Roadmap |
+
+A missing record shows a "not found" state with a link back to its list, and an unknown path shows the Page Not Found screen.
+
+### V0.4-3. Changes to existing screens
+
+| Screen | Change |
+|---|---|
+| Dashboard | Two cards after Upcoming Coffee Chats: **Upcoming Interview Prep** (unfinished preparations, dated by the opportunity's next calendar interview) and **This Week's Actions** (overdue, due by Sunday, or blocked); max 5 rows each with a link to the full list |
+| Opportunity details | Company / Role links; Interview Preparation section with **Start Interview Prep** |
+| Knowledge article | Industry, company, and role chips; **Create as Role** for role keywords; **Export Markdown** |
+| Coffee Chat details | Contact link or Create / Link Contact; company, role, and knowledge links; Notes and Reflection (general notes, key takeaways); follow-ups checklist with **Add to Roadmap**; **AI Summary**; **Export Markdown** |
+| Experience Hub | Internship and project view dialogs: **AI Resume Writing** and **Export Markdown**. The view dialog closes first, then the new dialog opens; dialogs are never nested. |
+| Career Roadmap | Goals / Weekly Reviews tabs; goal page: SMART section, Plan / Backward views, **AI Planning**; action rows: priority, start and due dates, hours, warnings, links, checklist toggle, Blocked badge |
+| Career Inbox | **AI Inbox Analysis**; an item can create a contact |
+| Settings | Feedback section: **Open Feedback Form** (new tab) and **Copy Version Info** |
+| Help & Guide | Sections for every new module, the sidebar groups, AI helpers, Markdown export, and feedback |
+
+### V0.4-4. New dialogs
+
+| Dialog | Behaviour |
+|---|---|
+| AI prompt (5 templates) | Data sections with checkboxes and an expandable preview of each; Generate / Copy Prompt; editable prompt with an "outdated" notice after changes; answer area; result actions depend on the template |
+| Append preview | Shows the field's full text after appending (current text first, then the AI answer); **Back** keeps the answer; no replace option |
+| AI Planning → Review the plan | Editable milestones and actions with move up / down and delete; date hints; ignored-field list; counts in the footer; **Back to JSON** and **Confirm & Create** |
+| Export as Markdown | Reminders (third-party information for coffee chats), read-only Markdown preview, file name; **Copy Markdown** and **Download .md** only here |
+| Delete confirmation | Lists how many records lose a link, and for roadmap goals and milestones how many records are deleted with it |
+
+Dialog footers wrap onto a second line on narrow screens.
+
+### V0.4-5. Shared patterns
+
+- **Same-name and duplicate hints** appear under the field with a link to the existing record and never block saving.
+- **Link pickers** offer existing records and inline creation; picked records show as removable chips.
+- **Checklists** (action steps, preparation checklist, coffee chat follow-ups) share one component: add, tick, reorder with keyboard-accessible move buttons, remove.
+- **Text written in English uses straight quotes** (`'`, `"`): the font stack falls back to Chinese fonts, which draw curly quotes full-width.

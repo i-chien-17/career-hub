@@ -68,7 +68,7 @@ await ev(`($set('Meeting date', $day(3)), $set('Contact name', 'A. Chen'), true)
 await ev(`$set('Contact', '${amy.id}')`); await sleep(300)
 const filled = { name: await val('Contact name'), company: await val('Company'), job: await val('Job title') }
 const diff = await dlg()
-check(R, 'C7 choosing a contact fills empty fields only and offers to replace a different name', filled.name === 'A. Chen' && filled.company === 'Acme Bank' && filled.job === 'Analyst' && diff.includes('Contact name: “A. Chen” → “Amy Chen”') && !diff.includes('Company: “'), JSON.stringify(filled))
+check(R, 'C7 choosing a contact fills empty fields only and offers to replace a different name', filled.name === 'A. Chen' && filled.company === 'Acme Bank' && filled.job === 'Analyst' && diff.includes('Contact name: "A. Chen" → "Amy Chen"') && !diff.includes('Company: "'), JSON.stringify(filled))
 await realClick('dialog[open] .entity-suggestion button', 'Use Contact Details'); await sleep(200)
 const replaced = await val('Contact name')
 await ev(`$set('General notes', 'Talked about rotations.')`); await ev(`$set('Key takeaways', 'Learn dbt\\nAsk about mentoring')`)

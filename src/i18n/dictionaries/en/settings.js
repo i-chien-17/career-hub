@@ -78,7 +78,7 @@ export default {
     },
     weights: {
       title: 'Opportunity Evaluation',
-      note: 'Weights decide how much each dimension counts toward an opportunity’s priority score. They apply to the {workspace} workspace and are included in its backup. Set a dimension to 0% to leave it out.',
+      note: 'Weights decide how much each dimension counts toward an opportunity\'s priority score. They apply to the {workspace} workspace and are included in its backup. Set a dimension to 0% to leave it out.',
       total: 'Total: {total}%',
       mustBe100: '— must be 100%',
       restore: 'Restore Defaults',
@@ -89,7 +89,7 @@ export default {
     privacy: {
       title: 'Privacy and Storage',
       items: {
-        local: 'Career Hub stores your data only in this browser’s LocalStorage. There is no account, server, or cloud sync, and nothing is sent anywhere.',
+        local: 'Career Hub stores your data only in this browser\'s LocalStorage. There is no account, server, or cloud sync, and nothing is sent anywhere.',
         risk: 'Clearing browsing data, using private/incognito mode, or switching to another browser or device can remove your data or make it unavailable.',
         backup: 'Export a JSON backup regularly and keep it somewhere safe. You can import it later in this or another browser.',
       },
@@ -100,7 +100,7 @@ export default {
       choose: 'Choose Backup File',
       unreadable: 'The file could not be read.',
       saveFailed: 'The data could not be saved: {detail} Nothing was changed.',
-      failedNamed: 'Could not import “{file}”.',
+      failedNamed: 'Could not import "{file}".',
       failed: 'Could not import the file.',
       showing: 'Showing {shown} of {total} problems.',
       confirmTitle: 'Replace Personal data?',

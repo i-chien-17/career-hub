@@ -41,10 +41,10 @@ check(R, 'S2 sidebar fits a 720px window without scrolling; at 640px it scrolls 
 // ---- S3 Dashboard empty states (Personal is empty)
 await go(U + '/'); await waitFor(`!!${card('Upcoming Interview Prep')}`)
 const emptyPrep = await ev(`${card('Upcoming Interview Prep')}.innerText`)
-const emptyWeek = await ev(`${card('This Week’s Actions')}.innerText`)
+const emptyWeek = await ev(`${card('This Week\'s Actions')}.innerText`)
 const order = await ev(`[...document.querySelectorAll('.dashboard-list h2')].map((h) => h.childNodes[0].textContent)`)
 check(R, 'S3 two new Dashboard cards after Upcoming Coffee Chats and before Active Roadmap Goals, with empty states',
-  emptyPrep.includes('No interview preparation in progress') && emptyWeek.includes('Nothing due this week') && order.indexOf('Upcoming Interview Prep') === order.indexOf('Upcoming Coffee Chats') + 1 && order.indexOf('This Week’s Actions') + 1 === order.indexOf('Active Roadmap Goals'), JSON.stringify(order))
+  emptyPrep.includes('No interview preparation in progress') && emptyWeek.includes('Nothing due this week') && order.indexOf('Upcoming Interview Prep') === order.indexOf('Upcoming Coffee Chats') + 1 && order.indexOf('This Week\'s Actions') + 1 === order.indexOf('Active Roadmap Goals'), JSON.stringify(order))
 
 // ---- Demo
 await realClick('.workspace-switcher button', 'Demo'); await sleep(700)
@@ -56,10 +56,10 @@ const hv = d.interviewPreparations.find((p) => p.title === 'Harborview second ro
 const openPreps = d.interviewPreparations.filter((p) => p.status !== 'completed')
 check(R, 'S4 Upcoming Interview Prep: unfinished preparations, the one with the soonest calendar interview first, with its date and status',
   prepRows.length === openPreps.length && prepRows[0][0] === `/interview-prep/${hv.id}` && prepRows[0][1].includes('Interview ') && !prepRows.some((r) => r[1].includes('Completed')), JSON.stringify(prepRows))
-const weekRows = await ev(`[...${card('This Week’s Actions')}.querySelectorAll('.dashboard-row')].map((a) => [a.getAttribute('href'), a.innerText.replace(/\\s+/g, ' ')])`)
+const weekRows = await ev(`[...${card('This Week\'s Actions')}.querySelectorAll('.dashboard-row')].map((a) => [a.getAttribute('href'), a.innerText.replace(/\\s+/g, ' ')])`)
 const blocked = d.roadmapActions.find((a) => a.status === 'blocked')
 const blockedGoal = d.roadmapGoals.find((g) => g.id === d.roadmapMilestones.find((m) => m.id === blocked.milestoneId).goalId)
-check(R, 'S5 This Week’s Actions: includes the blocked action (badge, links to its goal); no completed or on-hold action',
+check(R, 'S5 This Week\'s Actions: includes the blocked action (badge, links to its goal); no completed or on-hold action',
   weekRows.some((r) => r[1].includes(blocked.title) && r[1].includes('Blocked') && r[0] === `/roadmap/${blockedGoal.id}`) &&
   !weekRows.some((r) => d.roadmapActions.some((a) => ['completed', 'on_hold'].includes(a.status) && r[1].includes(a.title))), JSON.stringify(weekRows))
 
@@ -90,7 +90,7 @@ const helpFb = await ev(`document.querySelector('#feedback a.btn')?.getAttribute
 const helpMd = await ev(`document.querySelector('#markdown-export')?.innerText ?? ''`)
 const helpSections = await ev(`document.querySelector('#sections')?.innerText ?? ''`)
 check(R, 'S9 Help: feedback section with the form link; Markdown export section; sidebar groups and module order explained',
-  toc.includes('Report a problem or suggestion') && toc.includes('Exporting one record as Markdown') && helpFb === FORM && helpMd.includes('Only the record’s own fields') && helpSections.includes('Discover, Connect, Develop, and Organize') &&
+  toc.includes('Report a problem or suggestion') && toc.includes('Exporting one record as Markdown') && helpFb === FORM && helpMd.includes('Only the record\'s own fields') && helpSections.includes('Discover, Connect, Develop, and Organize') &&
   helpSections.indexOf('Contacts') < helpSections.indexOf('Experience Hub') && helpSections.includes("this week's roadmap actions"), JSON.stringify(toc.slice(-4)))
 
 // ---- S10 Markdown: knowledge article (preview, copy, download = preview; record unchanged)
@@ -120,7 +120,7 @@ const chatDlg = await dlg()
 const chatMd = await ev(`document.querySelector('dialog[open] .markdown-preview').value`)
 const contact = d.contacts.find((c) => c.id === chat.contactId)
 check(R, 'S11 coffee chat: third-party reminder in the preview (copy and download are only there); snapshot name included, linked contact details not',
-  chatDlg.includes('may include other people’s personal information') && chatDlg.includes('Check the preview before you copy or download it') && chatMd.includes(chat.contactName) && chatMd.includes('## Questions and answers') && (!contact?.email || !chatMd.includes(contact.email)) && !chatMd.includes(chat.id), chatMd.slice(0, 160))
+  chatDlg.includes('may include other people\'s personal information') && chatDlg.includes('Check the preview before you copy or download it') && chatMd.includes(chat.contactName) && chatMd.includes('## Questions and answers') && (!contact?.email || !chatMd.includes(contact.email)) && !chatMd.includes(chat.id), chatMd.slice(0, 160))
 await realClick('dialog[open] .modal-footer button', 'Close'); await sleep(300)
 
 // ---- S12 internship and project views

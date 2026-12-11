@@ -13,7 +13,7 @@ export default {
     sortBy: 'Sort by',
     caption: 'Interview preparations',
     emptyTitle: 'No interview preparations yet',
-    emptyText: 'Start one here, or from an opportunity’s page with Start Interview Prep.',
+    emptyText: 'Start one here, or from an opportunity\'s page with Start Interview Prep.',
     noMatchTitle: 'No matching interview preparations',
     columns: { for: 'Company · position', progress: 'Progress', updated: 'Last updated' },
     progressSummary: '{answered}/{questions} answers drafted · {done}/{total} checklist done',
@@ -24,7 +24,7 @@ export default {
       section: 'Interview',
       opportunityHint: 'Optional. Choosing one fills the empty company, position, and title. Its interview reviews then show on this page.',
       snapshotHint: 'Kept as written, even if the opportunity changes later.',
-      snapshotDiffers: 'The opportunity’s details differ from the ones below. They stay as written unless you choose Use Opportunity Details, which replaces:',
+      snapshotDiffers: 'The opportunity\'s details differ from the ones below. They stay as written unless you choose Use Opportunity Details, which replaces:',
       useOpportunity: 'Use Opportunity Details',
       researchSection: 'Research',
       hints: {
@@ -53,7 +53,7 @@ export default {
       editAria: 'Edit question: {text}',
       removeAria: 'Remove question: {text}',
       removeTitle: 'Remove this question?',
-      removeMessage: '“{text}” and its answer draft will be removed. This cannot be undone.',
+      removeMessage: '"{text}" and its answer draft will be removed. This cannot be undone.',
     },
     checklist: {
       empty: 'No checklist items yet.',

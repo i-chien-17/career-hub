@@ -65,7 +65,7 @@ export default {
       caption: 'Evaluation dimensions and default weights',
       consider: 'What to consider',
       defaultWeight: 'Default weight',
-      formula: 'Score = the sum of (rating ÷ 5 × weight). All five ratings are needed; otherwise the opportunity shows “Not evaluated”.',
+      formula: 'Score = the sum of (rating ÷ 5 × weight). All five ratings are needed; otherwise the opportunity shows "Not evaluated".',
       weights: 'Change the weights in {settings}. A weight of 0% leaves that dimension out.',
       deadline: 'The score is shown next to the deadline, never combined with it — check both when deciding what to do first.',
     },
@@ -100,11 +100,11 @@ export default {
     aiPrompt: {
       intro:
         'Some pages have AI buttons that write a prompt from your own records for an AI chat you already use: {planning} on a roadmap goal, {summary} on a coffee chat, {prep} on an interview preparation, {resume} on an internship or project, and {inbox} on the Career Inbox. Career Hub never sends anything itself.',
-      sections: 'Before copying, you see each data section that will be included and can untick it or open it to read exactly what it contains. Sections about other people, such as a contact’s name, start unticked. You can also edit the prompt before copying it.',
+      sections: 'Before copying, you see each data section that will be included and can untick it or open it to read exactly what it contains. Sections about other people, such as a contact\'s name, start unticked. You can also edit the prompt before copying it.',
       results:
-        'Paste the AI’s answer back. Depending on the prompt, you can turn it into a new Knowledge Article (checked in the usual form first), append it to a text field after previewing the full result, or just read and copy it. An answer is only ever added after existing text — it never replaces anything.',
+        'Paste the AI\'s answer back. Depending on the prompt, you can turn it into a new Knowledge Article (checked in the usual form first), append it to a text field after previewing the full result, or just read and copy it. An answer is only ever added after existing text — it never replaces anything.',
       planning:
-        'AI Planning asks for new milestones and actions as JSON. The whole reply is checked first: one problem, or more than 10 milestones, 10 actions per milestone, or 100 actions in total, rejects it. Then you can edit, delete, and reorder everything before creating it all at once. New items start as Not Started and go after the goal’s existing milestones; existing ones are never changed.',
+        'AI Planning asks for new milestones and actions as JSON. The whole reply is checked first: one problem, or more than 10 milestones, 10 actions per milestone, or 100 actions in total, rejects it. Then you can edit, delete, and reorder everything before creating it all at once. New items start as Not Started and go after the goal\'s existing milestones; existing ones are never changed.',
     },
     roadmap: {
       intro: 'The {page} breaks a career goal into smaller steps.',
@@ -118,11 +118,11 @@ export default {
       blocked: 'Only actions can be Blocked. Blocked does not count as completed. When an action is completed, the completion time is recorded; it is cleared if the action is reopened.',
       smart: 'A goal can have SMART details (Specific, Measurable, Achievable, Relevant). Time-bound is its target date. All are optional.',
       backward: 'On a goal page, the Backward view works back from the target date and flags a milestone dated after the goal, or an action due after its milestone.',
-      weekly: 'Weekly Reviews (a tab on this page) hold one review per week. While writing, the week’s completed, due, and blocked actions are listed for reference; only what you write is saved.',
+      weekly: 'Weekly Reviews (a tab on this page) hold one review per week. While writing, the week\'s completed, due, and blocked actions are listed for reference; only what you write is saved.',
     },
     interviewPrep: {
       intro: '{page} gathers what you need before an interview: company and role research, skill gaps, practice questions, and a checklist.',
-      start: 'Start one from an opportunity’s page (Start Interview Prep) or from the Interview Prep page. Choosing an opportunity fills the empty company, position, and title; they stay as written if the opportunity changes later.',
+      start: 'Start one from an opportunity\'s page (Start Interview Prep) or from the Interview Prep page. Choosing an opportunity fills the empty company, position, and title; they stay as written if the opportunity changes later.',
       questions: 'Add the questions you expect, write an answer draft for each, and reorder them. Drafts are saved only in this browser; nothing is generated for you.',
       checklist: 'The checklist works like coffee chat follow-ups: add items, tick them off, and reorder them.',
       links: 'Link related knowledge, internships, projects, and coffee chats in the form, to have your material at hand.',
@@ -176,8 +176,8 @@ export default {
     markdownExport: {
       intro: 'A knowledge article, an internship, a project, or a coffee chat can be exported as a Markdown (.md) file with {name} on its page or in its view.',
       preview: 'You always see a preview first, and copying or downloading is only possible there. The preview is exactly what you get: Career Hub does not change, shorten, or hide your text.',
-      scope: 'Only the record’s own fields are included — not its linked records, and not reviews, contacts, or opportunities, which cannot be exported this way. For a full copy of your data, use the backup in Settings.',
-      thirdParty: 'A coffee chat may contain other people’s personal information. Its preview reminds you to check it before copying or downloading; edit the coffee chat first to leave something out.',
+      scope: 'Only the record\'s own fields are included — not its linked records, and not reviews, contacts, or opportunities, which cannot be exported this way. For a full copy of your data, use the backup in Settings.',
+      thirdParty: 'A coffee chat may contain other people\'s personal information. Its preview reminds you to check it before copying or downloading; edit the coffee chat first to leave something out.',
     },
     backup: {
       local: "All data is stored in this browser's LocalStorage. Nothing is sent to a server, and nothing syncs between devices.",

@@ -54,7 +54,7 @@ export default {
     columns: { articles: 'Articles' },
     tagsFor: 'Tags for {name}',
     showWithTag: 'Show items with tag {tag}',
-    sameName: 'Another {noun} is already named “{name}”.',
+    sameName: 'Another {noun} is already named "{name}".',
     sameNameHint: 'Another {noun} already uses this name: {link}. You can still save.',
     picker: {
       selected: 'Selected {label}',
@@ -90,7 +90,7 @@ export default {
     opportunity: {
       section: 'Company and role links',
       hint: 'Optional. The company and position above stay as written on the posting.',
-      suggest: 'Matching {noun} found: “{name}”.',
+      suggest: 'Matching {noun} found: "{name}".',
       linkIt: 'Link it',
     },
   },

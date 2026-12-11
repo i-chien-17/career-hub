@@ -26,7 +26,7 @@ export default {
     promptHint: 'Written in the interface language. Generate it again after changing the type or source.',
     promptOutdated: 'The type or source changed. Generate the prompt again.',
     json: 'Paste JSON',
-    jsonHint: 'Paste the AI’s answer here. A ```json code block is fine.',
+    jsonHint: 'Paste the AI\'s answer here. A ```json code block is fine.',
     preview: 'Preview',
     errorsTitle: 'This JSON cannot be imported',
     errorsText: 'Nothing was saved. Fix these problems, or ask the AI to, then paste again:',

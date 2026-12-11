@@ -94,8 +94,8 @@ export default {
       noDate: 'No date',
       goal: 'Goal: {title}',
       warnings: { one: '{count} date needs checking.', other: '{count} dates need checking.' },
-      milestoneLate: 'This milestone is dated after the goal’s target date.',
-      actionLate: 'This action is due after its milestone’s date.',
+      milestoneLate: 'This milestone is dated after the goal\'s target date.',
+      actionLate: 'This action is due after its milestone\'s date.',
     },
     action: {
       priority: '{priority} priority',
@@ -146,7 +146,7 @@ export default {
       },
     },
     reference: {
-      title: 'This week’s actions',
+      title: 'This week\'s actions',
       note: 'For reference only; nothing here is saved with the review.',
       completed: 'Completed this week ({count})',
       due: 'Due by the end of the week, not completed ({count})',

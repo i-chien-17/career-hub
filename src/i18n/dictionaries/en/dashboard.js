@@ -54,7 +54,7 @@ export default {
     noPrepsTitle: 'No interview preparation in progress',
     noPrepsText: 'Start preparing from an opportunity. Preparations that are not completed appear here, soonest interview first.',
     goToPreps: 'Go to Interview Prep',
-    weekActions: 'This Week’s Actions',
+    weekActions: 'This Week\'s Actions',
     weekActionsCountHidden: 'actions overdue, due this week, or blocked',
     overdueBadge: 'Overdue',
     noWeekActionsTitle: 'Nothing due this week',

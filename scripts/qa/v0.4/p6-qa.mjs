@@ -100,7 +100,7 @@ check(R, 'Q8 a failed checklist write shows an error and keeps the stored steps'
 await realClick('[role=tab]', 'Backward'); await sleep(300)
 const back = await main()
 check(R, 'Q9 Backward view: target date first, milestone after the goal flagged, edits only in Plan view',
-  back.includes('Goal: Data internship') && back.includes('This milestone is dated after the goal’s target date.') && back.includes('1 date needs checking.') && !(await ev(`!!document.querySelector('.backward-plan select')`)), back.slice(0, 300))
+  back.includes('Goal: Data internship') && back.includes('This milestone is dated after the goal\'s target date.') && back.includes('1 date needs checking.') && !(await ev(`!!document.querySelector('.backward-plan select')`)), back.slice(0, 300))
 await realClick('[role=tab]', 'Plan'); await sleep(300)
 check(R, 'Q10 Plan view returns with the milestone list', await ev(`!!document.querySelector('.milestone-list')`))
 

@@ -75,7 +75,7 @@ const confirmText = await dlg()
 await realClick('dialog[open] button', 'Delete'); await sleep(400)
 p = await personal(); prep = p.interviewPreparations[0]
 check(R, 'P7 remove asks for confirmation, then removes the question and its draft',
-  confirmText.includes('“Why banking?” and its answer draft will be removed') && prep.questions.length === 1 && prep.questions[0].sortOrder === 0, confirmText.slice(0, 160))
+  confirmText.includes('"Why banking?" and its answer draft will be removed') && prep.questions.length === 1 && prep.questions[0].sortOrder === 0, confirmText.slice(0, 160))
 
 // ---- Checklist (FR-IP-07)
 const addItem = async (text) => { await ev(`$set('New checklist item', ${JSON.stringify(text)})`); await realClick('main .checklist-add button[type=submit]', 'Add'); await sleep(350) }
@@ -108,7 +108,7 @@ const replaced = [await val('Company'), await val('Position')]
 await realClick('dialog[open] button', 'Cancel'); await sleep(300)
 p = await personal()
 check(R, 'P11 another opportunity lists each change; replaced only on request; Cancel saves nothing',
-  diff.includes('Company: “Acme Bank” → “Globex”') && diff.includes('Position: “Analyst Intern” → “Engineer”') && keptBefore === 'Acme Bank' && replaced.join() === 'Globex,Engineer' && p.interviewPreparations[0].opportunityId === acme.id, diff.slice(0, 250))
+  diff.includes('Company: "Acme Bank" → "Globex"') && diff.includes('Position: "Analyst Intern" → "Engineer"') && keptBefore === 'Acme Bank' && replaced.join() === 'Globex,Engineer' && p.interviewPreparations[0].opportunityId === acme.id, diff.slice(0, 250))
 
 // ---- Interview reviews (FR-IP-09)
 const noReviews = await main()

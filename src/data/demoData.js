@@ -708,7 +708,7 @@ function buildTemplate({ id, day, ts }) {
           {
             key: 'q1',
             question: 'Why consulting, and why Harborview?',
-            answerDraft: 'The case competition showed me I enjoy structuring messy problems. Harborview’s retail work matches my bike-share project.',
+            answerDraft: 'The case competition showed me I enjoy structuring messy problems. Harborview\'s retail work matches my bike-share project.',
           },
           {
             key: 'q2',

@@ -24,7 +24,7 @@ export default {
       linksSection: 'Links',
       companyHint: 'As you would write it. You can also link a company record below.',
       companyLink: 'Company record',
-      companyLinkHint: 'Optional. Lists this contact on the company’s page.',
+      companyLinkHint: 'Optional. Lists this contact on the company\'s page.',
     },
     detail: {
       details: 'Details',
